@@ -411,7 +411,7 @@
     'use strict';
     /* =====================================================================
        LibertyMoney.IA — versão instalável (PWA)
-       Porte fiel do app principal v35 (client/src/App.tsx,
+       Porte fiel do app principal v37 (client/src/App.tsx,
        QuickExpense.tsx e lib.ts): mesmas telas, mesmos textos e mesmos
        comportamentos.
        A ÚNICA diferença: a camada de servidor (server/src/actions.ts) foi
@@ -718,8 +718,7 @@
        gesto de 2 cliques ligado a ele nas Configurações do celular —
        vai direto para a tela avulsa de Gasto rápido, depois do login e
        da apresentação de sempre; de lá, a pessoa volta ao Início pelo
-       X ou por “Abrir o app”, como já era. Abrir pelo ícone “Gasto
-       rápido” não muda: continua abrindo a tela avulsa. A escolha fica
+       X ou por “Abrir o app”, como já era. A escolha fica
        salva por conta, neste aparelho, no mesmo padrão das outras
        preferências. */
     function getQuickOpenPref(accountId){ return lsGet('liberty-quick-open-'+accountId) === '1'; }
@@ -803,22 +802,25 @@
       }catch(e){ return 'error'; }
     }
     /* Textos do fluxo de criar o botão — um só lugar, para os dois botões. */
-    /* Enquanto o Android pergunta: a pessoa precisa confirmar no celular. */
-    var PIN_WAITING_MESSAGE = 'Tentando criar… Se o celular perguntar, toque em Adicionar. Se não perguntar nada, use o ícone Gasto rápido da gaveta de apps.';
+    /* O Gasto rápido mora DENTRO do app agora (um ícone só): nenhum texto
+       promete pergunta do Android nem manda arrastar ícone da gaveta —
+       o caminho verdadeiro é o botão grande “Gasto rápido” do Início, ou
+       o interruptor de 2 cliques dos Ajustes. */
+    var PIN_WAITING_MESSAGE = 'Tentando criar… Para abrir o Gasto rápido, abra o app e toque no botão “Gasto rápido” no Início.';
     /* Só vale depois que a pessoa confirmou na pergunta do celular. */
-    var PIN_SUCCESS_MESSAGE = 'Pronto! O botão Gasto rápido apareceu na tela inicial. Agora ligue os 2 cliques no botão a ele.';
+    var PIN_SUCCESS_MESSAGE = 'Pronto! O botão Gasto rápido apareceu na tela inicial.';
     /* O botão já estava lá antes de tocar. */
     var PIN_EXISTS_MESSAGE = 'Pronto! O botão Gasto rápido já está na tela inicial.';
-    /* O celular não deixou criar sozinho: o jeito manual, sem prometer
-       nada. Vale para negação, aparelho sem suporte, erro e tempo
-       esgotado — é sempre esta mesma frase honesta, sem variação. */
-    var PIN_FALLBACK_MESSAGE = 'O celular não deixou criar o botão sozinho. Abra a gaveta de apps, ache o ícone “Gasto rápido” e arraste ele para a tela inicial. Também dá para segurar o ícone do LibertyMoney e arrastar o “Gasto rápido” que aparece.';
+    /* O celular não deixou criar sozinho: o caminho verdadeiro, sem
+       prometer nada. Vale para negação, aparelho sem suporte, erro e
+       tempo esgotado — é sempre esta mesma frase honesta, sem variação. */
+    var PIN_FALLBACK_MESSAGE = 'Não deu para criar o botão sozinho. Para abrir o Gasto rápido, abra o app e toque no botão “Gasto rápido” no Início — ou ligue o interruptor “O botão de 2 cliques abre o Gasto rápido” nos Ajustes.';
     /* A tentativa secundária de criar o botão “Gasto rápido” no APK,
        igual nos dois lugares que pedem (a tela avulsa e os Ajustes):
        pede ao Android, espera a pessoa confirmar na pergunta do celular
        (no máximo 10 segundos — no Poco X8 a pergunta nem aparece) e só
-       então diz "Pronto!". O jeito principal é o ícone “Gasto rápido”
-       da gaveta de apps, que a pessoa arrasta para a tela inicial. Se o
+       então diz "Pronto!". O jeito principal é o botão “Gasto rápido”
+       dentro do app, no Início. Se o
        celular negar, se a pergunta não aparecer em 10 segundos ou se o
        aparelho nem aceitar o pedido, tenta o caminho antigo uma vez e
        mostra o jeito manual — sem nunca mentir um sucesso. Avisa cada
@@ -2456,6 +2458,14 @@
         if (!isEmpty && d.days_left_in_month !== null){
           h += dailyBudgetHTML(d);
         }
+        /* Gasto rápido DENTRO do app (principal v37): um botão só,
+           grande e dourado, logo abaixo do “quanto pode gastar hoje” —
+           um toque abre a tela avulsa (#gasto-rapido), e o X dela volta
+           para cá. Aparece também no Modo simples: anotar um gasto é
+           o essencial. */
+        h += '<button type="button" data-act="open-gx" style="width:100%; border-radius:24px; background:var(--gold); color:#3a2a00; padding:16px; text-align:center; box-shadow:var(--shadow-pop)">'
+          + '<span style="display:flex; align-items:center; justify-content:center; gap:8px; font-size:24px; font-weight:900">'+icon('zap',28)+' Gasto rápido</span>'
+          + '<span style="display:block; margin-top:2px; font-size:14px; font-weight:700; opacity:.8">Anotar um gasto em segundos, sem procurar no app</span></button>';
         if (isCurrentMonth && homeNotices){
           h += dueBillsCardHTML(homeNotices.due_bills, !appSimple);
           if (homeNotices.weekly_summary) h += weeklySummaryCardHTML(homeNotices.weekly_summary);
@@ -2668,6 +2678,9 @@
       root.querySelectorAll('[data-act="open-alerts"]').forEach(function(b){
         b.addEventListener('click', function(){ openAlertsSheet(); });
       });
+      /* Botão grande “Gasto rápido” do Início (v37): um toque abre a
+         tela avulsa; o X dela volta para cá, sem ciclo. */
+      bindClick(root, '[data-act="open-gx"]', function(){ openQuickExpense(); });
       /* Avisos do Início (v34): dispensar o resumo da semana e o
          lembrete de backup; "Guardar agora" abre os Ajustes direto
          no Backup, já expandido — vale até no Modo simples. */
@@ -3336,25 +3349,12 @@
        AJUSTES (SettingsScreen)
        ===================================================================== */
     var settingsState = { income:'', payday:'', loadedSig:'', saveError:null, saved:false, importError:null, imported:false, exported:false, voiceUri:null, voiceRate:null, testSpeaking:false, motionAsked:false, phoneKind:null, androidBrand:null, pinMessage:null, pinWaiting:false, folds:{ audio:false, backup:false, conta:false }, limitInputs:{}, limitsSig:'', limitsError:null, limitsSaved:false, showAll:false, simpleError:null, simpleBusy:false };
-    /* Dentro do APK instalado não há Chrome nem três pontinhos: o jeito
-       principal é arrastar o ícone “Gasto rápido” da gaveta de apps para
-       a tela inicial. Pedir direto ao Android, pela ponte do app, é só
-       uma tentativa secundária (no máximo 10 segundos — no Poco X8 a
-       pergunta nem aparece), e só vale "Pronto!" depois que a pessoa
-       confirma na pergunta do celular. Os dois botões de tentar criar o
-       botão (o do “2 cliques” e o do “Botão na tela inicial”) chamam
-       este mesmo fluxo. */
+    /* O Gasto rápido mora DENTRO do app agora (um ícone só): o botão
+       grande “Gasto rápido” do Início abre a tela. Os jeitos de abrir
+       direto pelo celular são o gesto de 2 cliques (com o interruptor
+       da seção), o widget 1x1 na tela inicial e balançar o celular com
+       o app aberto — nada de segundo ícone para arrastar. */
     var settingsPinCancel = null;
-    function pinShortcutNow(){
-      if (settingsState.pinWaiting) return;
-      if (settingsPinCancel){ settingsPinCancel(); settingsPinCancel = null; }
-      settingsState.pinMessage = null;
-      settingsPinCancel = runPinShortcutFlow(function(state){
-        settingsState.pinWaiting = state.kind === 'waiting';
-        settingsState.pinMessage = state.message;
-        if (currentTab === 'ajustes') rerenderTab(true);
-      });
-    }
     /* Sair dos Ajustes no meio da espera pela confirmação do atalho
        para a pergunta — sem ele, o temporizador continuaria rodando. */
     function cancelSettingsPinFlow(){
@@ -3449,7 +3449,7 @@
         /* gasto rápido */
         if (!simple || st.showAll){
         h += '<section class="card stack-sm"><h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('zap')+'</span> Gasto rápido</h3>'
-          + '<p style="color:var(--dim); line-height:1.55">Surgiu um gasto? Abra a tela direto, '+B+'sem procurar no app</strong>.</p>'
+          + '<p style="color:var(--dim); line-height:1.55">Surgiu um gasto? O botão grande '+B+'“Gasto rápido”</strong> fica logo no '+B+'Início</strong> — um toque e a tela abre. E dá para abrir direto pelo celular, pelos jeitos aqui embaixo.</p>'
           + '<button type="button" class="btn btn-acc" data-act="open-gx" style="padding:14px; font-size:18px">'+icon('zap')+' Abrir o gasto rápido agora</button>'
           + '<button type="button" class="btn btn-gold" data-act="add-shortcut">Adicionar atalho do Gasto rápido à tela inicial</button>'
           + '<button type="button" class="btn btn-alt" data-act="install-app">Instalar o app neste celular</button>'
@@ -3475,7 +3475,7 @@
           h += '<p style="font-weight:800">Como você quer abrir?</p>'
             + '<div style="display:flex; flex-direction:column; gap:8px" role="group" aria-label="Como abrir o gasto rápido no Android">'
             + optBtn('botao', '2 cliques no botão', 'O jeito principal — abre com o app fechado')
-            + optBtn('icone', 'Botão na tela inicial', 'Um toque no botão “Gasto rápido”')
+            + optBtn('icone', 'Botão no Início', 'Um toque no botão grande “Gasto rápido”')
             + optBtn('balancar', 'Balançar o celular', 'Só com o app aberto')
             + '</div>';
           if (gesture === 'botao'){
@@ -3497,25 +3497,16 @@
             else h += '<p>'+B+'Outras marcas:</strong> procure nas Configurações por '+B+'“botão lateral”</strong>, '+B+'“2 cliques”</strong> ou '+B+'“gestos”</strong>. Escolha '+B+'“Abrir aplicativo”</strong> → '+B+'“LibertyMoney.IA”</strong>.</p>';
             h += '<p style="border-radius:16px; background:var(--accent-soft); padding:12px 16px; font-weight:600; color:var(--text); line-height:1.55">O “Gasto rápido” não aparece nessa lista, porque ele é o mesmo aplicativo. Não procure por ele lá: escolha só o “LibertyMoney.IA”.</p>'
               + '<p style="font-weight:600; color:var(--text)">Pronto! Depois, 2 cliques no botão abrem o app já na tela de Gasto rápido.</p>'
-              + '<p style="font-size:14px; font-weight:600">Se a sua marca não deixar escolher um aplicativo, ou se você quiser o “Gasto rápido” na tela inicial, use a opção “Botão na tela inicial” aqui em cima — é outro jeito, sem o botão de 2 cliques.</p></div>';
+              + '<p style="font-size:14px; font-weight:600">Se a sua marca não deixar escolher um aplicativo, use a opção “Botão no Início” aqui em cima — é outro jeito, sem o botão de 2 cliques.</p></div>';
           } else if (gesture === 'icone'){
-            if (inApk){
-              h += '<div style="display:flex; flex-direction:column; gap:8px; color:var(--dim); line-height:1.55">'
-                + '<p>O jeito mais certo: abra a '+B+'gaveta de apps</strong> (a lista de todos os apps), ache o ícone '+B+'“Gasto rápido”</strong> e arraste ele para a tela inicial. Pronto: um toque abre a tela.</p>'
-                + '<p style="font-size:14px; font-weight:600">Também dá pelo widget: segure um espaço vazio da tela inicial, toque em Widgets, ache LibertyMoney e arraste o “Gasto rápido”.</p>'
-                + '<button type="button" class="btn btn-alt" data-act="gx-pin"'+(st.pinWaiting ? ' disabled' : '')+'>'+(st.pinWaiting ? 'Tentando criar…' : 'Tentar criar pelo celular')+'</button>'
-                + (st.pinMessage ? '<p style="border-radius:16px; background:var(--accent-soft); padding:12px 16px; font-weight:600; color:var(--text); line-height:1.55" role="status">'+esc(st.pinMessage)+'</p>' : '')
-                + '<p style="font-size:14px; font-weight:600">Este é o jeito da tela inicial. Para abrir com 2 cliques no botão, use a opção “2 cliques no botão” aqui em cima.</p></div>';
-            } else {
-              h += '<div style="display:flex; flex-direction:column; gap:8px; color:var(--dim); line-height:1.55">'
-                + '<p>Faça isto '+B+'uma vez só</strong>:</p>'
-                + '<ol style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px">'
-                + '<li>'+B+'1.</strong> Toque em '+B+'“Abrir o gasto rápido agora”</strong>, no topo desta parte.</li>'
-                + '<li>'+B+'2.</strong> Na tela que abrir, toque em '+B+'“Criar botão na tela inicial”</strong>.</li>'
-                + '<li>'+B+'3.</strong> Siga os '+B+'3 passos curtos</strong> que aparecem lá.</li></ol>'
-                + '<p style="font-weight:600; color:var(--text)">Pronto! Depois, é só tocar no botão “Gasto rápido” na tela inicial.</p>'
-                + '<p style="font-size:14px; font-weight:600">Este é o jeito da tela inicial. Para abrir com 2 cliques no botão, use a opção “2 cliques no botão” aqui em cima.</p></div>';
-            }
+            /* “Botão no Início” (principal v37): o Gasto rápido mora
+               dentro do app — o botão grande do Início abre a tela; o
+               widget 1x1 é a opção de tela inicial. Nada de segundo
+               ícone para arrastar da gaveta. */
+            h += '<div style="display:flex; flex-direction:column; gap:8px; color:var(--dim); line-height:1.55">'
+              + '<p>O Gasto rápido mora '+B+'dentro do app</strong>: abra o LibertyMoney e toque no botão grande '+B+'“Gasto rápido”</strong>, logo no Início. Um toque e a tela abre.</p>'
+              + '<p style="font-size:14px; font-weight:600">Quer ele na tela inicial do celular? Segure um espaço vazio da tela inicial, toque em Widgets, ache LibertyMoney e coloque o widget “Gasto rápido”.</p>'
+              + '<p style="font-size:14px; font-weight:600">Para abrir com 2 cliques no botão do celular, use a opção “2 cliques no botão” aqui em cima.</p></div>';
           } else {
             h += '<div style="display:flex; flex-direction:column; gap:8px; color:var(--dim); line-height:1.55">'
               + '<ol style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px">'
@@ -3786,9 +3777,6 @@
       });
       var brandSel = root.querySelector('#androidBrand');
       if (brandSel) brandSel.addEventListener('change', function(){ st.androidBrand = brandSel.value; rerenderTab(true); });
-      bindClick(root, '[data-act="gx-pin"]', function(){
-        pinShortcutNow();
-      });
       bindClick(root, '[data-act="motion-perm"]', function(){
         requestMotionPermission();
         settingsState.motionAsked = true;
@@ -4415,14 +4403,6 @@
        GASTO RÁPIDO AVULSO (QuickExpense.tsx) — abre direto por #gasto-rapido
        ===================================================================== */
     var gxState = null;
-    /* Espera da confirmação do atalho nesta tela avulsa: sair da tela no
-       meio da espera para a pergunta do celular — sem cancelar, o
-       temporizador continuaria rodando. */
-    var gxPinCancel = null;
-    function cancelGxPinFlow(){
-      if (gxPinCancel){ gxPinCancel(); gxPinCancel = null; }
-      if (gxState) gxState.pinWaiting = false;
-    }
     function quickExpenseRequested(){
       try{
         var hash = new URLSearchParams(window.location.hash.slice(1));
@@ -4441,7 +4421,6 @@
       renderGx();
     }
     function closeQuickExpense(silent){
-      cancelGxPinFlow();
       $('gx').classList.remove('show');
       if (silent) return;
       try{
@@ -4456,61 +4435,21 @@
     $('gxClose').innerHTML = icon('x');
     $('gxClose').addEventListener('click', function(){ closeQuickExpense(false); });
     function gxCents(){ return gxState.digits === '' ? 0 : parseInt(gxState.digits, 10); }
-    /* Criar o botão “Gasto rápido” na tela inicial do celular
-       (AddToHomeButton do principal): é esse botão que os gestos do
-       aparelho (2 cliques no botão lateral, Toque rápido) abrem depois,
-       nas configurações de cada marca. Dentro do APK instalado não
-       existe Chrome nem menu de três pontinhos: o jeito principal é
-       arrastar o ícone “Gasto rápido” da gaveta de apps (um app
-       próprio) para a tela inicial. Pedir o atalho direto ao Android,
-       pela ponte do app (window.LibertyBridge), é só uma tentativa
-       secundária (no máximo 10 segundos — no Poco X8 a pergunta nem
-       aparece), e só diz "Pronto!" depois que a pessoa confirma na
-       pergunta do celular. No navegador (Chrome/PWA/iPhone), ele
-       mostra os 3 passos curtos de sempre. */
-    function gxAddHomeHTML(st){
-      var inApk = isApkApp();
-      var steps = isIOS()
-        ? '<li><strong style="color:#fff">1.</strong> Toque em <strong style="color:#fff">Compartilhar</strong>, embaixo da tela.</li>'
-          + '<li><strong style="color:#fff">2.</strong> Toque em <strong style="color:#fff">“Adicionar à Tela de Início”</strong>.</li>'
-          + '<li><strong style="color:#fff">3.</strong> Toque em <strong style="color:#fff">“Adicionar”</strong>.</li>'
-        : '<li><strong style="color:#fff">1.</strong> Toque nos <strong style="color:#fff">três pontinhos ⋮</strong> do navegador.</li>'
-          + '<li><strong style="color:#fff">2.</strong> Toque em <strong style="color:#fff">“Adicionar à tela inicial”</strong>.</li>'
-          + '<li><strong style="color:#fff">3.</strong> Toque em <strong style="color:#fff">“Adicionar”</strong>.</li>';
-      return '<div style="margin-top:16px">'
-        + (inApk ? '<p style="border-radius:16px; background:rgb(255 255 255 / .1); padding:12px 16px; font-weight:600; color:rgb(255 255 255 / .9); line-height:1.55">Para deixar na tela inicial: abra a gaveta de apps, ache o ícone “Gasto rápido” e arraste ele para a tela inicial.</p>' : '')
-        + '<button type="button" id="gxAddHome"'+(inApk ? (st.pinWaiting ? ' disabled' : '') : ' aria-expanded="'+!!st.addHomeOpen+'"')+' style="width:100%; border-radius:16px; background:rgb(255 255 255 / .1); padding:14px 16px; font-size:16px; font-weight:800; color:#fff'+(inApk ? '; margin-top:12px' : '')+(inApk && st.pinWaiting ? '; opacity:.6' : '')+'">'+icon('plus',20)+' '+(inApk ? (st.pinWaiting ? 'Tentando criar…' : 'Tentar criar pelo celular') : 'Criar botão na tela inicial')+'</button>'
-        + (st.pinMessage ? '<p class="anim-fade-up" style="margin-top:12px; border-radius:16px; background:rgb(255 255 255 / .1); padding:12px 16px; font-weight:600; color:rgb(255 255 255 / .9); line-height:1.55" role="status">'+esc(st.pinMessage)+'</p>' : '')
-        + (!inApk && st.addHomeOpen ? '<div class="anim-fade-up" style="margin-top:12px; border-radius:16px; background:rgb(255 255 255 / .1); padding:16px">'
-          + '<p style="font-size:16px; font-weight:800">Faça assim:</p>'
-          + '<ol style="list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.5">'+steps+'</ol>'
-          + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .55)">Pronto: o botão “Gasto rápido” fica na tela inicial e abre direto esta tela.</p></div>' : '')
-        + '</div>';
-    }
-    function wireGxAddHome(body, st){
-      var b = body.querySelector('#gxAddHome');
-      if (!b) return;
-      b.addEventListener('click', function(){
-        if (isApkApp()){
-          if (st.pinWaiting) return;
-          if (gxPinCancel){ gxPinCancel(); gxPinCancel = null; }
-          st.pinMessage = null;
-          gxPinCancel = runPinShortcutFlow(function(state){
-            st.pinWaiting = state.kind === 'waiting';
-            st.pinMessage = state.message;
-            if ($('gx').classList.contains('show')) renderGx();
-          });
-          return;
-        }
-        st.addHomeOpen = !st.addHomeOpen;
-        renderGx();
-      });
+    /* O Gasto rápido mora DENTRO do app agora (principal v37) — um
+       ícone só do LibertyMoney no celular, sem segundo ícone na
+       gaveta de apps. Este aviso curto diz o caminho de volta para
+       esta tela: abrir o app e tocar no botão grande “Gasto rápido”
+       do Início (ou ligar o interruptor “O botão de 2 cliques abre o
+       Gasto rápido” nos Ajustes, para a abertura do app cair direto
+       aqui). A seção antiga “Criar botão na tela inicial” saiu. */
+    function gxHomeHintHTML(){
+      return '<p style="margin-top:16px; border-radius:16px; background:rgb(255 255 255 / .1); padding:12px 16px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">Para abrir de novo: abra o app e toque no botão <strong style="color:#fff">“Gasto rápido”</strong> no Início.</p>';
     }
     function renderGx(){
       var body = $('gxBody');
       var st = gxState;
       if (!session){
-        body.innerHTML = gxAddHomeHTML(st) + '<div class="anim-fade-up" style="margin-top:24px; display:flex; flex-direction:column; flex:1">'
+        body.innerHTML = gxHomeHintHTML() + '<div class="anim-fade-up" style="margin-top:24px; display:flex; flex-direction:column; flex:1">'
           + '<h1 style="text-align:center; font-size:24px; font-weight:900">Entre para anotar o gasto</h1>'
           + '<p style="margin:8px auto 0; max-width:320px; text-align:center; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Esta tela salva o gasto direto na sua conta. Entre uma vez neste aparelho e, das próximas vezes, ela já abre direto no gasto — sem login, sem menu.</p>'
           + (st.loginNotice ? '<p style="margin-top:16px; border-radius:16px; background:rgb(255 255 255 / .1); padding:12px 16px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85)" role="status">'+esc(st.loginNotice)+'</p>' : '')
@@ -4522,7 +4461,6 @@
           + (st.loginError ? '<p style="border-radius:16px; background:rgb(239 68 68 / .2); padding:12px 16px; font-weight:600; color:#fee2e2" role="alert">'+esc(st.loginError)+'</p>' : '')
           + '<button type="submit" class="gx-save" '+(st.busy?'disabled':'')+'>'+icon('lock',18)+' '+(st.busy ? 'Entrando…' : 'Entrar e anotar o gasto')+'</button></form>'
           + '<button type="button" id="gxGoApp" style="margin-top:16px; align-self:center; font-weight:700; color:rgb(255 255 255 / .75); text-decoration:underline">Ainda não tem conta? Abra o app completo</button></div>';
-        wireGxAddHome(body, st);
         body.querySelector('#gxGoApp').addEventListener('click', function(){ closeQuickExpense(false); });
         body.querySelector('#gxLoginForm').addEventListener('submit', function(ev){
           ev.preventDefault();
@@ -4577,7 +4515,7 @@
       var cents = gxCents();
       var cats = st.kind === 'despesa' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       var firstName = firstNameOf(session.name);
-      var h = gxAddHomeHTML(st) + '<div class="anim-fade-up" style="margin-top:20px; display:flex; flex-direction:column; flex:1">'
+      var h = gxHomeHintHTML() + '<div class="anim-fade-up" style="margin-top:20px; display:flex; flex-direction:column; flex:1">'
         + '<div class="gx-toggle" role="group" aria-label="Tipo do lançamento">'
         + '<button type="button" data-gx-kind="despesa" aria-pressed="'+(st.kind==='despesa')+'" class="'+(st.kind==='despesa'?'out-on':'')+'">Saída</button>'
         + '<button type="button" data-gx-kind="receita" aria-pressed="'+(st.kind==='receita')+'" class="'+(st.kind==='receita'?'in-on':'')+'">Entrada</button></div>'
@@ -4605,7 +4543,6 @@
         + '<p style="margin-top:12px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .45)">Salvando na conta de '+esc(firstName)+' · entra no extrato de hoje</p>'
         + '</div>';
       body.innerHTML = h;
-      wireGxAddHome(body, st);
       body.querySelectorAll('[data-gx-kind]').forEach(function(b){
         b.addEventListener('click', function(){
           st.kind = b.getAttribute('data-gx-kind');
@@ -4767,7 +4704,7 @@
           'Feche o app e ache o ícone do <b>LibertyMoney</b> na tela inicial do celular.',
           '<b>Segure o ícone</b> por um instante, até aparecer o menu dele.',
           'Toque em <b>“Gasto rápido”</b> — a tela avulsa abre direto, sem abrir o app.',
-          'Em muitos celulares dá para <b>arrastar</b> esse “Gasto rápido” para a tela inicial: ele vira um ícone próprio, de um toque só.'
+          'É o <b>mesmo app</b>, sem segundo ícone: esse atalho abre direto a tela de Gasto rápido.'
         ];
         return { title:'Você já está no app instalado', html: ol() };
       }
