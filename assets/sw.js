@@ -1,0 +1,47 @@
+/* LibertyMoney.IA — service worker: guarda o app no aparelho para abrir offline. */
+var CACHE = 'libertymoney-v20';
+var CORE = [
+  '../index.html',
+  './manifest.webmanifest',
+  './liberty-hero.webp',
+  './logo.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './icon-180.png',
+  './icon-152.png',
+  './icon-144.png',
+  './icon-128.png',
+  './icon-96.png',
+  './icon-72.png',
+  './icon-48.png',
+  './icon-384.png'
+];
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); })
+  );
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(e.request).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        return res;
+      }).catch(function () {
+        if (e.request.mode === 'navigate') return caches.match('../index.html');
+        return new Response('', { status: 504 });
+      });
+    })
+  );
+});
