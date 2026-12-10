@@ -439,10 +439,15 @@
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v27)
-       Porte fiel do app principal v52 (client/src/App.tsx,
+       LibertyMoney.IA — versão instalável (PWA v28)
+       Porte fiel do app principal v53 (client/src/App.tsx,
        QuickExpense.tsx, lib.ts e libertyFinance.ts): mesmas telas, mesmos
-       textos e mesmos comportamentos. v27: + passada de simplicidade
+       textos e mesmos comportamentos. v28: + correção do microfone da
+       v53 — vigia anti-travamento de 12 s (a escuta para sozinha com
+       "Não consegui ouvir. Tente de novo ou escreva." e o botão sempre
+       volta ao normal) e transcrição AO VIVO nos 4 microfones (o texto
+       vai aparecendo no campo enquanto a pessoa fala; só o final
+       envia/salva). v27: + passada de simplicidade
        (conversa e "Gastei de novo" no topo do Início, resto do mês
        atrás da dobra "Ver mais do mês"; busca por nome em Contas),
        + resposta curta ao que falta na conta parcelada no Gasto rápido
@@ -995,7 +1000,7 @@
     }
     function recognitionSupported(){ return getRecognitionCtor() !== null; }
     /* Microfone — máquina de estados da permissão + passo a passo.
-       (Porte fiel do módulo de lib.ts do app principal, v48.)
+       (Porte fiel do módulo de lib.ts do app principal, v53.)
        CAUSA RAIZ (dez/2026): o app só usava a Web Speech API e, quando
        ela falhava com `not-allowed`, mostrava uma frase genérica
        mandando mexer nas configurações do navegador — sem dizer onde,
@@ -1008,7 +1013,21 @@
        reconhecimento nativo, usar a ponte LibertyBridge; se nada
        funcionar, mostrar DENTRO do app o passo a passo de como
        liberar. Escrever continua funcionando igual. Áudio opt-in,
-       desligado por padrão: nada ouve sozinho. */
+       desligado por padrão: nada ouve sozinho.
+       TRANSCRIÇÃO AO VIVO (v53): enquanto a pessoa fala, o texto
+       provisório já aparece escrito no campo — no navegador, com os
+       resultados provisórios da Web Speech API (interimResults); no
+       APK, com os resultados parciais do SpeechRecognizer, que a
+       ponte devolve por window.__libertyVoicePartial. O parcial só
+       preenche o campo: enviar, salvar ou perguntar só acontece com
+       o texto final.
+       ANTI-TRAVAMENTO (v53, Poco X8): o botão fazia o som de acionado
+       e ficava em "ouvindo" para sempre, porque nada garantia o fim
+       da escuta quando o reconhecimento não respondia. Agora
+       startDictationAsync tem um vigia: sem fala nem resultado em
+       12 s, para sozinho e avisa "Não consegui ouvir. Tente de novo
+       ou escreva.", e se o fim da escuta não voltar, ele é forçado —
+       o botão sempre volta ao normal. */
     function detectMicEnvironment(){
       if (typeof window === 'undefined') return 'other';
       try{ if (window.self !== window.top) return 'embedded'; }catch(e){ return 'embedded'; }
@@ -1058,12 +1077,13 @@
       if (state === 'no-mic') return 'Não achei um microfone neste aparelho. Você pode escrever, que funciona igual.';
       if (state === 'no-speech') return 'Não ouvi nada. Toque no microfone e fale de novo, um pouquinho mais alto.';
       if (state === 'busy') return 'O microfone está ocupado por outro app. Feche o outro app e toque no microfone de novo — ou escreva, que funciona igual.';
+      if (state === 'timeout') return 'Não consegui ouvir. Tente de novo ou escreva.';
       return 'Não consegui ouvir agora. Tente de novo — ou escreva, que funciona igual.';
     }
     function micProblem(state, env){
       env = env || detectMicEnvironment();
       return { state: state, title: micProblemTitle(state, env), steps: micGuideSteps(state, env),
-        canRetry: state === 'denied' || state === 'no-speech' || state === 'busy' || state === 'error' };
+        canRetry: state === 'denied' || state === 'no-speech' || state === 'busy' || state === 'timeout' || state === 'error' };
     }
     function classifyMicError(errorName, permissionState){
       if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError' || errorName === 'OverconstrainedError') return 'no-mic';
@@ -1112,17 +1132,28 @@
       var ended = false;
       function finish(){ if (ended) return; ended = true; cb.onEnd(); }
       window.__libertyVoiceResult = function(text){
+        if (ended) return; // retorno tardio de uma escuta já encerrada: ignora
         var clean = String(text || '').trim();
         if (clean) cb.onResult(clean);
         finish();
       };
       window.__libertyVoiceError = function(code){
+        if (ended) return; // erro tardio de uma escuta já encerrada: ignora
         if (code === 'aborted') return;
         var problem = micProblem(NATIVE_VOICE_ERROR_STATE[code] || 'error');
         cb.onError(problem.title, problem);
         finish();
       };
       window.__libertyVoiceEnd = function(){ finish(); };
+      /* Transcrição ao vivo: cada pedaço provisório que o Android
+         entende já aparece escrito no campo, antes do resultado
+         final. Não encerra nada — só mostra o que está sendo
+         entendido enquanto a pessoa fala. */
+      window.__libertyVoicePartial = function(text){
+        if (ended) return;
+        var clean = String(text || '').trim();
+        if (clean && cb.onPartial) cb.onPartial(clean);
+      };
       var started;
       try{ started = bridge.startVoiceRecognition(); }catch(e){ return null; }
       if (started !== 'started'){
@@ -1149,6 +1180,16 @@
       h += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:'+(dark ? 'rgb(255 255 255 / .6)' : 'var(--dim)')+'">Escrever funciona igual — é só digitar.</p></div>';
       return h;
     }
+    /* Junta o que já ficou pronto com o que ainda está sendo
+       entendido: o texto ao vivo que aparece no campo enquanto a
+       pessoa fala. */
+    function liveTranscriptText(finalText, interimText){
+      var a = String(finalText || '').trim();
+      var b = String(interimText || '').trim();
+      if (!a) return b;
+      if (!b) return a;
+      return a + ' ' + b;
+    }
     function startDictation(cb){
       var Ctor = getRecognitionCtor();
       if (!Ctor) return null;
@@ -1156,17 +1197,49 @@
       try{ rec = new Ctor(); }catch(e){ return null; }
       var ended = false;
       function finish(){ if (ended) return; ended = true; cb.onEnd(); }
-      rec.lang = 'pt-BR'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+      rec.lang = 'pt-BR';
+      // Resultados provisórios LIGADOS: sem eles, o texto só apareceria
+      // no fim — com eles, cada pedaço entendido já vai para o campo ao
+      // vivo, pelo onPartial, enquanto a pessoa ainda está falando.
+      rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+      // O que já ficou pronto, acumulado: o texto ao vivo é ele + o
+      // pedaço provisório do momento. O resultado final (onResult) só
+      // sai quando um pedaço fecha — e é só ele que confirma/envia.
+      var finalText = '';
       rec.onresult = function(e){
-        var text = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript || '').trim();
-        if (text) cb.onResult(text);
+        var results = e.results;
+        if (!results) return;
+        var interim = '';
+        var hasFinal = false;
+        for (var i = 0; i < results.length; i++){
+          var result = results[i];
+          var transcript = ((result && result[0] && result[0].transcript) || '').trim();
+          if (!transcript) continue;
+          if (result && result.isFinal){
+            if (!finalText || finalText.slice(-transcript.length) !== transcript){
+              finalText = liveTranscriptText(finalText, transcript);
+            }
+            hasFinal = true;
+          } else {
+            interim = transcript;
+          }
+        }
+        if (hasFinal){
+          var text = finalText.trim();
+          if (text) cb.onResult(text);
+        } else if (interim && cb.onPartial){
+          cb.onPartial(liveTranscriptText(finalText, interim));
+        }
       };
       rec.onerror = function(e){
         if (e.error === 'aborted') return;
         // A permissão já foi conferida antes (startDictationAsync): se a
         // Web Speech ainda recusa, é o serviço de voz — não a permissão.
+        // Dentro da janela do artefato (iframe), porém, a recusa é a
+        // política da janela: o pedido nunca aparece lá dentro, então o
+        // aviso certo é o passo a passo da janela, não um genérico.
         var problem;
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') problem = micProblem('error');
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') problem = detectMicEnvironment() === 'embedded' ? micProblem('blocked', 'embedded') : micProblem('error');
         else if (e.error === 'no-speech') problem = micProblem('no-speech');
         else if (e.error === 'audio-capture') problem = micProblem('no-mic');
         else problem = micProblem('error');
@@ -1176,23 +1249,141 @@
       try{ rec.start(); }catch(e){ return null; }
       return { stop: function(){ try{ rec.stop(); }catch(e){ finish(); } } };
     }
-    /* Caminho completo do microfone: pede a permissão antes
-       (getUserMedia), ouve pela Web Speech, ou cai para o
-       reconhecimento nativo do APK. Nunca resolve null em silêncio:
-       quando não há handle, o onError já foi chamado. */
+    /* Sem fala nem resultado por este tempo, a escuta para sozinha:
+       era o travamento relatado no Poco X8 (dez/2026) — o botão fazia
+       o som de acionado e ficava em "ouvindo" para sempre, porque nada
+       garantia o fim da escuta quando o reconhecimento não respondia. */
+    var MIC_NO_SPEECH_TIMEOUT_MS = 12000;
+    /* Depois do resultado final, este respiro para o fim da escuta chegar. */
+    var MIC_END_GRACE_MS = 2500;
+    /* Caminho completo do microfone, usado por todos os botões de voz
+       do app: sem transcrição no navegador mas com o reconhecimento
+       nativo do APK, vai direto ao nativo (ele pede a própria
+       permissão); nos outros ambientes, pede a permissão de verdade
+       primeiro (getUserMedia) e ouve pela Web Speech API, com o nativo
+       como segunda chance. Dentro da janela do artefato, onde o pedido
+       de permissão nunca aparece, o aviso é o passo a passo da janela.
+       Se nada funcionar, avisa com o problema estruturado (título +
+       passo a passo) e resolve null. Nunca resolve null em silêncio:
+       quando não há handle, o onError já foi chamado.
+       ANTI-TRAVAMENTO (v53): nenhuma escuta fica em "ouvindo" para
+       sempre. Um vigia recomeça a cada pedacinho ouvido (parcial ou
+       final) — falar sem parar não corta a escuta no meio — e, se nada
+       chegar em 12 s, para a escuta sozinho e avisa "Não consegui
+       ouvir. Tente de novo ou escreva." Se a plataforma nem devolver o
+       fim da escuta depois do stop, o fim é forçado aqui: o botão
+       sempre volta ao normal. Tocar de novo no botão continua
+       cancelando na hora. */
     function startDictationAsync(cb){
+      var errorFired = false;
+      var settled = false; // onEnd já foi chamado (uma vez só)
+      var timedOut = false; // o vigia já avisou que não ouviu nada
+      var heardAnything = false; // chegou parcial ou resultado final
+      var timer = null;
+      var liveHandle = null;
+      function clearTimer(){ if (timer){ clearTimeout(timer); timer = null; } }
+      /* Se o fim da escuta não voltar sozinho, força ele — o botão nunca fica travado. */
+      function forceEndSoon(){
+        setTimeout(function(){
+          if (settled) return;
+          settled = true;
+          cb.onEnd();
+        }, 2000);
+      }
+      function armTimer(ms){
+        clearTimer();
+        timer = setTimeout(function(){
+          timer = null;
+          if (settled) return;
+          if (heardAnything){
+            // Já ouviu alguma coisa (ou o resultado final já chegou):
+            // só destrava, sem erro — o que foi ouvido já está no campo.
+            forceEndSoon();
+            return;
+          }
+          timedOut = true;
+          try{ if (liveHandle) liveHandle.stop(); }catch(e){}
+          var problem = micProblem('timeout');
+          cb.onError(problem.title, problem);
+          forceEndSoon();
+        }, ms);
+      }
+      /* Envolve o handle com o vigia: toda escuta que começa passa por aqui. */
+      function watch(handle){
+        liveHandle = handle;
+        armTimer(MIC_NO_SPEECH_TIMEOUT_MS);
+        return { stop: function(){
+          clearTimer();
+          try{ handle.stop(); }catch(e){}
+        } };
+      }
+      var wrapped = {
+        onResult: function(text){
+          heardAnything = true;
+          // O resultado final chegou: a escuta está terminando — só um
+          // respiro para o fim oficial chegar, sem erro se ele atrasar.
+          armTimer(MIC_END_GRACE_MS);
+          cb.onResult(text);
+        },
+        onPartial: function(text){
+          heardAnything = true;
+          armTimer(MIC_NO_SPEECH_TIMEOUT_MS);
+          if (cb.onPartial) cb.onPartial(text);
+        },
+        onError: function(message, problem){
+          if (timedOut || settled) return; // o aviso do tempo esgotado já foi dado
+          errorFired = true;
+          cb.onError(message, problem);
+        },
+        onEnd: function(){
+          clearTimer();
+          if (settled) return;
+          settled = true;
+          cb.onEnd();
+        }
+      };
+      // Sem transcrição no navegador, mas com o reconhecimento nativo
+      // do APK: vai DIRETO ao nativo, sem passar pelo getUserMedia. Era
+      // aqui que o microfone morria no app instalado: a WebView pode
+      // nem expor mediaDevices.getUserMedia, e o caminho antigo
+      // desistia com "sem suporte" sem nunca tentar a ponte do
+      // Android — que pede a permissão do microfone sozinha.
+      if (!recognitionSupported() && nativeVoiceSupported()){
+        var nativeFirst = startNativeDictation(wrapped);
+        if (nativeFirst) return Promise.resolve(watch(nativeFirst));
+        if (!errorFired){
+          var problemU = micProblem('unsupported');
+          cb.onError(problemU.title, problemU);
+        }
+        return Promise.resolve(null);
+      }
       return ensureMicAccess().then(function(access){
-        if (!access.ok){ cb.onError(access.problem.title, access.problem); return null; }
-        var errorFired = false;
-        var wrapped = {
-          onResult: cb.onResult,
-          onError: function(message, problem){ errorFired = true; cb.onError(message, problem); },
-          onEnd: cb.onEnd
-        };
+        if (!access.ok){
+          // Dentro da janela do artefato (iframe), o pedido de
+          // permissão NUNCA aparece: um "negado" ali é, na prática,
+          // "bloqueado nesta janela" — e o aviso certo é o passo a
+          // passo da janela (abrir o app instalado ou o navegador),
+          // não "toque de novo e permita".
+          if (detectMicEnvironment() === 'embedded' && (access.problem.state === 'denied' || access.problem.state === 'blocked')){
+            var problemE = micProblem('blocked', 'embedded');
+            cb.onError(problemE.title, problemE);
+            return null;
+          }
+          // Segunda chance real antes de desistir: o reconhecimento
+          // nativo do Android pede a própria permissão — se ele
+          // funcionar, o getUserMedia ter falhado não importa.
+          if (nativeVoiceSupported()){
+            var nativeRetry = startNativeDictation(wrapped);
+            if (nativeRetry) return watch(nativeRetry);
+            if (errorFired) return null; // o nativo já explicou o que houve
+          }
+          cb.onError(access.problem.title, access.problem);
+          return null;
+        }
         var handle = startDictation(wrapped);
-        if (handle) return handle;
+        if (handle) return watch(handle);
         var native = startNativeDictation(wrapped);
-        if (native) return native;
+        if (native) return watch(native);
         if (!errorFired){
           var problem = micProblem('unsupported');
           cb.onError(problem.title, problem);
@@ -3814,7 +4005,7 @@
       var id = 'mic-' + (++micSeq);
       return '<button type="button" class="mic-btn" id="'+id+'" aria-label="'+esc(label)+'" style="'+(extraStyle||'')+'">'+icon('mic')+'</button>';
     }
-    function wireMicButton(btn, onText, onError, onListeningChange){
+    function wireMicButton(btn, onText, onError, onListeningChange, onPartial){
       if (!btn) return function(){};
       if (!micAvailable()){ btn.style.display = 'none'; return function(){}; }
       var handle = null, listening = false, starting = false;
@@ -3832,12 +4023,21 @@
         starting = true;
         startDictationAsync({
           onResult: function(text){ onText(text); },
+          // Ao vivo: o texto vai aparecendo no campo enquanto a pessoa
+          // fala — sem enviar, sem salvar; o envio é só com o final.
+          onPartial: function(text){ if (onPartial) onPartial(text); },
           onError: function(msg, problem){ if (onError) onError(problem || msg); },
           onEnd: function(){ handle = null; setUI(false); }
         }).then(function(h){
           starting = false;
           if (!h) return; // o onError acima já avisou o que aconteceu
           handle = h; setUI(true);
+        }).catch(function(){
+          // Mesmo que a escuta falhe de um jeito inesperado, o botão
+          // não fica preso em "começando": dá para tocar de novo.
+          starting = false;
+          handle = null;
+          setUI(false);
         });
       });
       return function(){ if (handle){ try{ handle.stop(); }catch(e){} handle = null; } };
@@ -4423,7 +4623,15 @@
           homeState.micError = null;
           homeState.phrase = text;
           qtSubmitPhrase(text);
-        }, function(msg){ homeState.micError = msg; rerenderTab(true); });
+        }, function(msg){ homeState.micError = msg; rerenderTab(true); }, null, function(text){
+          /* Ao vivo: só preenche o campo — anotar é só com o texto
+             final, quando a pessoa parar de falar. Sem reconstruir a
+             tela no meio da escuta: só o valor do campo muda. */
+          homeState.micError = null;
+          homeState.phrase = text;
+          var liveEl = root.querySelector('#qtPhrase');
+          if (liveEl && liveEl.value !== text) liveEl.value = text;
+        });
       }
       var qtForm = root.querySelector('#qtForm');
       if (qtForm) qtForm.addEventListener('submit', function(ev){
@@ -5180,7 +5388,16 @@
       var stopBtn = root.querySelector('#stopSpeakBtn');
       if (stopBtn) stopBtn.addEventListener('click', function(){ stopSpeaking(); st.speaking = false; rerenderTab(true); });
       var micBtn = root.querySelector('.mic-btn');
-      wireMicButton(micBtn, function(text){ send(text); }, function(msg){ st.audioError = msg; rerenderTab(true); }, function(on){ st.listening = on; if (!on) rerenderTab(true); });
+      wireMicButton(micBtn, function(text){ send(text); }, function(msg){ st.audioError = msg; rerenderTab(true); }, function(on){ st.listening = on; if (!on) rerenderTab(true); }, function(text){
+        /* Ao vivo: a pergunta vai aparecendo escrita no campo — a
+           Liberty só recebe quando a pessoa parar de falar. Sem
+           reconstruir a tela no meio da escuta: só o campo muda. */
+        st.input = text;
+        var liveInput = root.querySelector('#chatInput');
+        if (liveInput && liveInput.value !== text) liveInput.value = text;
+        var sendBtn = root.querySelector('#chatForm button[type="submit"]');
+        if (sendBtn){ sendBtn.disabled = st.pending || !text.trim(); sendBtn.style.opacity = sendBtn.disabled ? '.5' : ''; }
+      });
       var bottom = root.querySelector('#chatBottom');
       if (bottom) setTimeout(function(){ bottom.scrollIntoView({ block:'end' }); }, 30);
     }
@@ -5446,7 +5663,7 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
-        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v27</p>';
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v28</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -5748,7 +5965,20 @@
           state.micError = null;
           applyPhrase(text);
           remount(bodyEl);
-        }, function(msg){ state.micError = msg; remount(bodyEl); });
+        }, function(msg){ state.micError = msg; remount(bodyEl); }, null, function(text){
+          /* Ao vivo: a frase vai aparecendo no campo e os campos
+             abaixo (valor, descrição) já vão se preenchendo — a
+             pessoa confere e corrige antes de salvar. Sem remontar a
+             folha no meio da escuta: só os valores dos campos mudam. */
+          state.micError = null;
+          applyPhrase(text);
+          var livePhrase = bodyEl.querySelector('#txPhrase');
+          if (livePhrase && livePhrase.value !== state.phrase) livePhrase.value = state.phrase;
+          var liveAmount = bodyEl.querySelector('#txAmount');
+          if (liveAmount && liveAmount.value !== state.amount) liveAmount.value = state.amount;
+          var liveDesc = bodyEl.querySelector('#txDesc');
+          if (liveDesc && liveDesc.value !== state.description) liveDesc.value = state.description;
+        });
         bodyEl.querySelectorAll('[data-tx-kind]').forEach(function(b){
           b.addEventListener('click', function(){
             syncForm(bodyEl);
@@ -6500,7 +6730,27 @@
       wireMicButton(body.querySelector('.mic-btn'), function(text){
         gxApplyWhat(text);
         renderGx();
-      }, function(problem){ st.micProblem = problem; renderGx(); });
+      }, function(problem){ st.micProblem = problem; renderGx(); }, null, function(text){
+        /* Ao vivo: o que a pessoa fala vai aparecendo no campo "O que
+           foi?" e o valor/categoria já vão se ajustando — salvar é só
+           com o texto final. Sem renderGx() no meio da escuta:
+           reconstruir a tela destruiria o botão que está ouvindo. */
+        gxApplyWhat(text);
+        var liveWhat = body.querySelector('#gxWhat');
+        if (liveWhat && liveWhat.value !== st.what) liveWhat.value = st.what;
+        gxSyncAmount();
+        var catField = body.querySelector('#gxCatField');
+        if (catField && st.category){
+          var catSpan = catField.querySelector('span');
+          if (catSpan && catSpan.textContent !== st.category) catSpan.textContent = st.category;
+          catField.setAttribute('aria-label', 'Categoria: ' + st.category + '. Toque para trocar.');
+        }
+        var saveBtn = body.querySelector('#gxSaveBtn');
+        if (saveBtn){
+          var saveLabel = st.installment ? 'Salvar conta parcelada' : st.category ? (st.kind === 'despesa' ? 'Anotar gasto' : 'Anotar entrada') : 'Escolha a categoria';
+          if (saveBtn.textContent !== saveLabel) saveBtn.textContent = saveLabel;
+        }
+      });
       body.querySelector('#gxCatField').addEventListener('click', function(){ st.pickerOpen = !st.pickerOpen; renderGx(); });
       body.querySelectorAll('[data-gx-cat]').forEach(function(b){
         b.addEventListener('click', function(){
