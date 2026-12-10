@@ -439,16 +439,20 @@
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v26)
-       Porte fiel do app principal v50 (client/src/App.tsx,
+       LibertyMoney.IA — versão instalável (PWA v27)
+       Porte fiel do app principal v52 (client/src/App.tsx,
        QuickExpense.tsx, lib.ts e libertyFinance.ts): mesmas telas, mesmos
-       textos e mesmos comportamentos. v26: + cadastro de conta pela
-       conversa (fixa e parcelada, com o dia do vencimento perguntado
-       quando falta), formulário de contas simplificado, Contas agrupada,
-       Liberty financeira local com os números da conta e texto da
-       "Próxima fatura" corrigido. v25: + migração única dos dados locais
-       legados (v38) para a nuvem, após o login — ver "MIGRAÇÃO ÚNICA
-       v38 → NUVEM".
+       textos e mesmos comportamentos. v27: + passada de simplicidade
+       (conversa e "Gastei de novo" no topo do Início, resto do mês
+       atrás da dobra "Ver mais do mês"; busca por nome em Contas),
+       + resposta curta ao que falta na conta parcelada no Gasto rápido
+       ("10" vira dia do vencimento, nunca gasto de R$ 10,00). v26: +
+       cadastro de conta pela conversa (fixa e parcelada, com o dia do
+       vencimento perguntado quando falta), formulário de contas
+       simplificado, Contas agrupada, Liberty financeira local com os
+       números da conta e texto da "Próxima fatura" corrigido. v25: +
+       migração única dos dados locais legados (v38) para a nuvem,
+       após o login — ver "MIGRAÇÃO ÚNICA v38 → NUVEM".
        A ÚNICA diferença: o app principal fala com o Supabase pelo
        servidor do artefato; a PWA não tem servidor — então a camada de
        dados (server/src/actions.ts + server/src/supabase.ts) foi
@@ -1554,6 +1558,19 @@
        faltava. Também serve para o contexto: "comprei uma geladeira hoje,
        passei o cartão hoje" confirma a compra de hoje e o nome, sem mexer
        no resto do rascunho. */
+    /* "10", "dia 10", "dez", "dia dez": o dia do vencimento numa
+       resposta curta. (v52 — estava faltando no porte: "dia 10" não
+       juntava ao rascunho e a conta nunca era criada.) */
+    function tryDayAnswer(raw){
+      var tokens = normalizeBillText(raw).split(' ').filter(Boolean);
+      var due = findDueDay(tokens);
+      if (due) return due.day;
+      var rest = tokens[0] === 'dia' || tokens[0] === 'vencimento' ? tokens.slice(1) : tokens;
+      if (rest.length === 0) return null;
+      var bare = tryBareNumber(rest.join(' '));
+      if (bare !== null && bare >= 1 && bare <= 31) return bare;
+      return null;
+    }
     function mergeBillAnswer(draft, raw){
       var fresh = parseBillPhrase(raw);
       var next = draft;
@@ -1580,6 +1597,11 @@
           } else if (next.dueDay === null && bare >= 1 && bare <= 31){
             next = updateBillDraft(next, { dueDay:bare });
           }
+        } else if (next.dueDay === null){
+          /* "dia 10", "dia dez": o dia com a palavra "dia" na frente —
+             o número sozinho acima não alcança essa forma. */
+          var day = tryDayAnswer(raw);
+          if (day !== null) next = updateBillDraft(next, { dueDay:day });
         }
       }
       return next;
@@ -3989,6 +4011,8 @@
         + '<button type="button" data-act="backup-later" class="btn btn-alt" style="flex:1; padding:12px 16px">Depois</button>'
         + '</div></section>';
     }
+    /* "Ver mais do mês" (v52): dobra fechada por padrão; um toque abre. */
+    var showMoreMonth = false;
     function renderHome(){
       var token = session.token;
       /* Avisos do Início (backup, resumo da semana, vencimentos): são
@@ -4012,6 +4036,9 @@
         var unpaidBills = d.bills.filter(function(b){ return !b.paid && b.active_this_month; });
         var nextBills = unpaidBills.slice(0,3);
         var firstGoal = d.goals[0];
+        /* O resto do mês (v52): salário, contas, meta e lançamentos
+           vão para moreHTML e só aparecem atrás da dobra. */
+        var moreHTML = '';
         var h = '<div class="stack">';
         h += '<div style="display:flex; align-items:flex-start; gap:8px"><div style="min-width:0; flex:1">'
           + brandHeaderHTML(firstNameOf(session.name))
@@ -4022,6 +4049,17 @@
           + '</button></div>';
         if (!isEmpty && d.days_left_in_month !== null){
           h += dailyBudgetHTML(d);
+        }
+        /* Falar ou escrever é O jeito principal de colocar qualquer
+           coisa — por isso a conversa vem logo depois da resposta do
+           dia, no topo, e não enterrada no meio da tela. (v52) */
+        h += quickTalkHTML();
+        h += repeatChipsHTML();
+        /* A conversa acima é o caminho principal; o formulário fica aqui
+           como alternativa, numa linha discreta — sem dois botões grandes
+           competindo com o "Anote como numa conversa". (v52) */
+        if (!appSimple){
+          h += '<p style="text-align:center; color:var(--dim)">Prefere preencher o formulário? <button type="button" data-act="add-despesa" style="font-weight:700; color:var(--accent); text-decoration:underline">Anotar gasto</button> · <button type="button" data-act="add-receita" style="font-weight:700; color:var(--accent); text-decoration:underline">Anotar entrada</button></p>';
         }
         h += nextBillCardHTML(d);
         if (isCurrentMonth && homeNotices){
@@ -4066,20 +4104,13 @@
             + '<section class="card-sm"><p style="display:flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--dim)">'+icon('trendUp',16)+' Entrou</p><p style="font-size:24px; font-weight:800; color:var(--accent)">'+fmtBRL(d.income_cents)+'</p></section>'
             + '<section class="card-sm"><p style="display:flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--dim)">'+icon('trendDown',16)+' Saiu</p><p style="font-size:24px; font-weight:800; color:var(--danger)">'+fmtBRL(d.spent_cents)+'</p></section></div>';
           if (!appSimple){
-          h += '<section class="card-sm"><p style="font-size:18px; font-weight:800">Até o próximo salário</p><p style="margin-top:4px; color:var(--dim); line-height:1.5">'
+          moreHTML += '<section class="card-sm"><p style="font-size:18px; font-weight:800">Até o próximo salário</p><p style="margin-top:4px; color:var(--dim); line-height:1.5">'
             + (d.days_until_payday === 0 ? 'Hoje é dia de pagamento!' : 'Faltam <strong style="color:var(--text)">'+d.days_until_payday+' '+(d.days_until_payday===1?'dia':'dias')+'</strong> (dia '+d.payday_day+'). Dá para gastar uns <strong style="color:var(--text)">'+fmtBRL(d.per_day_cents)+' por dia</strong> sem apertar.')
             + '</p></section>';
           }
         }
-        h += quickTalkHTML();
-        h += repeatChipsHTML();
-        if (!appSimple){
-        h += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
-          + '<button type="button" data-act="add-despesa" style="border-radius:24px; background:var(--danger); padding:20px 16px; font-size:18px; font-weight:800; color:#fff">'+icon('plus',24)+' Anotar gasto</button>'
-          + '<button type="button" data-act="add-receita" style="border-radius:24px; background:var(--surface); padding:20px 16px; font-size:18px; font-weight:800; color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)">'+icon('plus',24)+' Anotar entrada</button></div>';
-        }
         if (!appSimple && nextBills.length){
-          h += '<section class="card-sm"><h3 style="font-size:18px; font-weight:800">Contas para pagar</h3><ul class="divider-list" style="margin-top:4px">'
+          moreHTML += '<section class="card-sm"><h3 style="font-size:18px; font-weight:800">Contas para pagar</h3><ul class="divider-list" style="margin-top:4px">'
             + nextBills.map(function(b){
                 return '<li class="txrow"><span class="tic" style="background:var(--warn-soft); color:var(--warn)">'+icon('calendar')+'</span>'
                   + '<div class="tmid"><b>'+esc(b.name)+'</b><span>'
@@ -4091,15 +4122,24 @@
         }
         if (!appSimple && firstGoal){
           var gpct = firstGoal.target_cents > 0 ? Math.floor((firstGoal.saved_cents/firstGoal.target_cents)*100) : 0;
-          h += '<section class="card-sm"><h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('piggy')+'</span> Sua meta: '+esc(firstGoal.name)+'</h3>'
+          moreHTML += '<section class="card-sm"><h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('piggy')+'</span> Sua meta: '+esc(firstGoal.name)+'</h3>'
             + '<div style="margin-top:12px">'+progressBarHTML(gpct)+'</div>'
             + '<p style="margin-top:8px; color:var(--dim)">Você já guardou <strong style="color:var(--text)">'+fmtBRL(firstGoal.saved_cents)+'</strong> de '+fmtBRL(firstGoal.target_cents)+'.</p>'
             + '<button type="button" data-act="goto-metas" style="font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Guardar dinheiro na meta</button></section>';
         }
         if (!appSimple && d.recent.length){
-          h += '<section class="card-sm"><h3 style="font-size:18px; font-weight:800">Últimos lançamentos</h3><ul class="divider-list">'
+          moreHTML += '<section class="card-sm"><h3 style="font-size:18px; font-weight:800">Últimos lançamentos</h3><ul class="divider-list">'
             + d.recent.map(function(t){ return txRowHTML(t, false); }).join('')
             + '</ul><button type="button" data-act="goto-extrato" style="font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Ver o extrato completo</button></section>';
+        }
+        /* O resto do mês, fechado: nada foi tirado do app — só saiu da
+           frente de quem abre o app para o dia a dia. Um toque abre. (v52) */
+        if (!appSimple && !isEmpty){
+          h += '<button type="button" data-act="toggle-more-month" aria-expanded="'+showMoreMonth+'" style="display:flex; width:100%; align-items:center; gap:8px; border-radius:24px; background:var(--surface); padding:16px 20px; text-align:left; font-size:18px; font-weight:800; color:var(--text)">'
+            + '<span style="flex:1">Ver mais do mês</span>'
+            + '<span style="font-size:14px; font-weight:700; color:var(--dim)">salário, contas, meta e lançamentos</span>'
+            + '<span style="flex:none; color:var(--dim); display:inline-block; '+(showMoreMonth ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></button>';
+          if (showMoreMonth) h += '<div class="stack">' + moreHTML + '</div>';
         }
         h += '</div>';
         return h;
@@ -4308,6 +4348,8 @@
          serve aos Ajustes (“Abrir o gasto rápido agora”); a tela avulsa
          volta ao Início pelo X, sem ciclo. */
       bindClick(root, '[data-act="open-gx"]', function(){ openQuickExpense(); });
+      /* "Ver mais do mês" (v52): abre/fecha a dobra do resto do mês. */
+      bindClick(root, '[data-act="toggle-more-month"]', function(){ showMoreMonth = !showMoreMonth; rerenderTab(true); });
       /* Avisos do Início (v34): dispensar o resumo da semana e o
          lembrete de backup; "Guardar agora" abre os Ajustes direto
          no Backup, já expandido — vale até no Modo simples. */
@@ -4600,6 +4642,9 @@
     var billGroupsExpanded = {};
     var billExpandedId = null;
     var billShowFinished = false;
+    /* Busca por nome em Contas (v52): só aparece com mais de 3 contas. */
+    var billSearch = '';
+    var billSearchDeb = null;
     function renderContas(){
       var token = session.token;
       return api.getMonthSummary({ session_token: token, month: currentMonth }).then(function(d){
@@ -4609,6 +4654,26 @@
         var pctIncome = d.monthly_income_cents > 0 ? Math.round((total/d.monthly_income_cents)*100) : null;
         var parcelaRemaining = d.bills.filter(function(b){ return b.kind === 'parcela' && !b.finished; }).reduce(function(a,b){ return a + (b.remaining_cents||0); }, 0);
         var parcelaRemainingCount = d.bills.filter(function(b){ return b.kind === 'parcela' && !b.finished; }).reduce(function(a,b){ return a + (b.remaining_installments||0); }, 0);
+        var today = new Date();
+        var isCurrentMonth = currentMonth === monthKey(today);
+        var todayDay = today.getDate();
+        var daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        function daysUntilDue(b){ return (b.due_day - todayDay + daysInMonth) % daysInMonth; }
+        /* Busca por nome (v52): filtra todos os grupos na hora, sem acento
+           e sem maiúscula importar; os totais da aba continuam do mês. */
+        function plainBillText(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        var billQuery = plainBillText(billSearch.trim());
+        var billSearching = billQuery.length > 0;
+        function matchesBillSearch(b){ return !billSearching || plainBillText(b.name).indexOf(billQuery) >= 0; }
+        var openBills = d.bills.filter(function(b){ return !b.finished && matchesBillSearch(b); });
+        var dueThisWeek = isCurrentMonth ? openBills.filter(function(b){ return !b.paid && (b.due_day < todayDay || daysUntilDue(b) <= 7); }) : [];
+        var weekIds = {};
+        dueThisWeek.forEach(function(b){ weekIds[b.id] = 1; });
+        var billGroups = [
+          { key:'semana', title:'Vence nesta semana', bills:dueThisWeek },
+          { key:'fixas', title:'Fixas — todo mês', bills:openBills.filter(function(b){ return b.kind === 'fixa' && !weekIds[b.id]; }) },
+          { key:'parcelas', title:'Parceladas', bills:openBills.filter(function(b){ return b.kind === 'parcela' && !weekIds[b.id]; }) }
+        ].filter(function(g){ return g.bills.length > 0; });
         var h = '<div class="stack">';
         h += monthSwitcherHTML(currentMonth);
         h += '<section class="card"><p style="font-size:14px; font-weight:700; color:var(--dim)">SUAS CONTAS FIXAS E PARCELAS SOMAM</p>'
@@ -4616,6 +4681,15 @@
           + (pctIncome !== null ? '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Isso é <strong style="color:var(--text)">'+pctIncome+'% da sua renda</strong>. '+(pctIncome > 50 ? 'Passou da metade — vale olhar com carinho para essas contas.' : 'Está sob controle.')+'</p>' : '')
           + (parcelaRemaining > 0 ? '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Nas compras parceladas, ainda faltam <strong style="color:var(--text)">'+parcelaRemainingCount+' '+(parcelaRemainingCount===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(parcelaRemaining)+'</strong> no total, até acabar.</p>' : '')
           + '</section>';
+        /* Muita conta? Busca pelo nome e a lista filtra na hora. Só
+           aparece quando há conta suficiente para valer a pena. (v52) */
+        if (d.bills.length > 3){
+          h += '<div style="position:relative"><span style="position:absolute; top:50%; left:16px; transform:translateY(-50%); color:var(--dim); pointer-events:none">'+icon('search')+'</span>'
+            + '<input id="billSearch" class="inp" style="padding-left:44px" placeholder="Buscar uma conta: energia, carro, celular…" value="'+esc(billSearch)+'" aria-label="Buscar uma conta pelo nome" /></div>';
+        }
+        if (billSearching && billGroups.length === 0 && d.bills.length > 0){
+          h += '<p style="border-radius:24px; background:var(--surface); padding:24px 16px; text-align:center; color:var(--dim)">Nenhuma conta com esse nome. Confira a escrita ou limpe a busca para ver todas.</p>';
+        }
         /* Jeito mais fácil primeiro: falar a conta na conversa do Início.
            O formulário aqui embaixo é só outra opção, não a obrigação. */
         h += '<section class="card" style="background:var(--accent-soft); padding:16px"><p style="font-weight:600; line-height:1.5"><strong>Jeito mais fácil:</strong> fale a conta no Início — “adiciona a conta de luz, 250 reais, vence dia 10”.</p>'
@@ -4625,26 +4699,15 @@
            termina, apagar) só aparece ao tocar na conta. Cada grupo
            mostra 3 de cada vez — com muitas contas, a tela não vira um
            paredão. */
-        var today = new Date();
-        var isCurrentMonth = currentMonth === monthKey(today);
-        var todayDay = today.getDate();
-        var daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-        function daysUntilDue(b){ return (b.due_day - todayDay + daysInMonth) % daysInMonth; }
-        var openBills = d.bills.filter(function(b){ return !b.finished; });
-        var dueThisWeek = isCurrentMonth ? openBills.filter(function(b){ return !b.paid && (b.due_day < todayDay || daysUntilDue(b) <= 7); }) : [];
-        var weekIds = {};
-        dueThisWeek.forEach(function(b){ weekIds[b.id] = 1; });
-        var billGroups = [
-          { key:'semana', title:'Vence nesta semana', bills:dueThisWeek },
-          { key:'fixas', title:'Fixas — todo mês', bills:openBills.filter(function(b){ return b.kind === 'fixa' && !weekIds[b.id]; }) },
-          { key:'parcelas', title:'Parceladas', bills:openBills.filter(function(b){ return b.kind === 'parcela' && !weekIds[b.id]; }) }
-        ].filter(function(g){ return g.bills.length > 0; });
+
         if (d.bills.length === 0){
           h += '<section class="card-sm" style="padding:4px 16px"><p style="padding:24px 0; text-align:center; color:var(--dim); line-height:1.5">Nenhuma conta ainda. Fale no Início ou toque em “Adicionar conta” aqui embaixo.</p></section>';
         } else {
           billGroups.forEach(function(g){
             var expanded = !!billGroupsExpanded[g.key];
-            var shown = expanded ? g.bills : g.bills.slice(0, 3);
+            /* Buscando, o grupo mostra todas as contas que casam — o
+               "Ver mais" é para a lista inteira, não para o resultado. */
+            var shown = expanded || billSearching ? g.bills : g.bills.slice(0, 3);
             var groupTotal = g.bills.reduce(function(a, b){ return a + b.amount_cents; }, 0);
             h += '<section class="card-sm" style="padding:4px 16px"><h3 style="padding-top:12px; font-size:18px; font-weight:800">' + esc(g.title) + ' (' + g.bills.length + ') · ' + fmtBRL(groupTotal) + '</h3>'
               + '<ul class="divider-list">' + shown.map(function(b){
@@ -4677,7 +4740,7 @@
                   }
                   return row + '</li>';
                 }).join('') + '</ul>'
-              + (g.bills.length > 3 ? '<button type="button" data-bill-group-more="'+g.key+'" aria-expanded="'+expanded+'" style="width:100%; padding:12px 0; text-align:center; font-weight:700; color:var(--accent)">'+(expanded ? 'Ver menos' : 'Ver mais ' + (g.bills.length - 3) + ' ' + (g.bills.length - 3 === 1 ? 'conta' : 'contas'))+'</button>' : '')
+              + (g.bills.length > 3 && !billSearching ? '<button type="button" data-bill-group-more="'+g.key+'" aria-expanded="'+expanded+'" style="width:100%; padding:12px 0; text-align:center; font-weight:700; color:var(--accent)">'+(expanded ? 'Ver menos' : 'Ver mais ' + (g.bills.length - 3) + ' ' + (g.bills.length - 3 === 1 ? 'conta' : 'contas'))+'</button>' : '')
               + '</section>';
           });
         }
@@ -4717,6 +4780,19 @@
       }).catch(function(){ return errorCardHTML('Não consegui carregar as contas.'); });
     }
     function wireContas(root){
+      var billSearchEl = root.querySelector('#billSearch');
+      if (billSearchEl){
+        billSearchEl.addEventListener('input', function(){
+          billSearch = billSearchEl.value;
+          clearTimeout(billSearchDeb);
+          billSearchDeb = setTimeout(function(){
+            rerenderTab(true).then(function(){
+              var el2 = $('tabMain').querySelector('#billSearch');
+              if (el2){ el2.focus(); try{ el2.setSelectionRange(el2.value.length, el2.value.length); }catch(e){} }
+            });
+          }, 350);
+        });
+      }
       root.querySelectorAll('[data-bill-row]').forEach(function(b){
         b.addEventListener('click', function(){
           var id = Number(b.getAttribute('data-bill-row'));
@@ -5370,7 +5446,7 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
-        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v26</p>';
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v27</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -6388,6 +6464,16 @@
         st.error = null;
         st.micProblem = null;
         if (!text.trim()){ st.installment = null; return; }
+        /* Com um rascunho de conta pendente, o campo é a resposta ao que
+           faltava — e a resposta só é juntada no botão: re-analisar a
+           cada tecla destruía o rascunho, porque "10" sozinho não é
+           frase de conta e virava gasto avulso de R$ 10,00. Uma frase
+           de conta nova, dita por cima, substitui o rascunho. (v52) */
+        if (st.installment && st.installment.missing !== null){
+          var fresh = parseBillPhrase(text);
+          if (fresh) st.installment = fresh;
+          return;
+        }
         /* Compra parcelada ("geladeira parcelada em 12x de 116"): vira conta
            parcelada, não gasto — e o teclado e a categoria ficam de fora. */
         var bill = parseBillPhrase(text);
@@ -6487,6 +6573,23 @@
       }
       body.querySelector('#gxSaveBtn').addEventListener('click', function(){
         st.error = null;
+        /* Resposta curta ao que faltava na conta parcelada ("10",
+           "dia 10", "dez" para o vencimento; "116" para o valor;
+           "12" para as parcelas): junta ao rascunho pendente — o
+           mesmo mecanismo da conversa do Início e da Liberty. (v52) */
+        var pendingGx = st.installment;
+        if (pendingGx && pendingGx.missing !== null){
+          var mergedGx = mergeBillAnswer(pendingGx, st.what);
+          if (mergedGx.amountCents === null && gxCents() > 0) mergedGx = updateBillDraft(mergedGx, { amountCents: gxCents() });
+          if (mergedGx.missing === null){
+            st.installment = mergedGx;
+          } else {
+            st.installment = mergedGx;
+            st.error = mergedGx.missingQuestion;
+            renderGx();
+            return;
+          }
+        }
         /* Compra parcelada pela conversa: cria a conta parcelada (a mesma
            ação do formulário de Contas). Sem o dia do vencimento, pergunta
            só isso — nunca assume um dia. O valor do teclado vale como valor
