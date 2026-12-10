@@ -433,15 +433,17 @@
     <div class="bk" id="sheetBk"><div class="sheet" role="dialog" aria-modal="true" id="sheetBox"></div></div>
     <div class="bk center" id="confirmBk"><div class="sheet" role="alertdialog" aria-modal="true" id="confirmBox" style="max-width:384px"></div></div>
     <div class="bk center" id="helpBk"><div class="sheet" role="dialog" aria-modal="true" id="helpBox" style="max-width:448px"></div></div>
+    <div class="bk center" id="migBk"><div class="sheet" role="dialog" aria-modal="true" id="migBox" style="max-width:448px"></div></div>
 
     <div id="toast" role="status"></div>
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v24)
+       LibertyMoney.IA — versão instalável (PWA v25)
        Porte fiel do app principal v45 (client/src/App.tsx,
        QuickExpense.tsx e lib.ts): mesmas telas, mesmos textos e mesmos
-       comportamentos.
+       comportamentos. v25: + migração única dos dados locais legados
+       (v38) para a nuvem, após o login — ver "MIGRAÇÃO ÚNICA v38 → NUVEM".
        A ÚNICA diferença: o app principal fala com o Supabase pelo
        servidor do artefato; a PWA não tem servidor — então a camada de
        dados (server/src/actions.ts + server/src/supabase.ts) foi
@@ -1665,6 +1667,388 @@
       return sbGetSettings(token, userId).then(function(row){
         if (!row) return sbSaveSettings(token, userId, { simpleMode: 1 }).catch(function(){});
       }).catch(function(){});
+    }
+
+    /* =====================================================================
+       MIGRAÇÃO ÚNICA v38 → NUVEM (PWA v25)
+       O aparelho que rodou a v38 (APK v38 / PWA v23) guarda tudo no
+       localStorage, na chave `libertymoney-local-db-v1` — um único JSON
+       com várias contas dentro (ver
+       goals/libertymoney-ia-app-development/files/migracao-v38-esquema.md).
+       A v24 com nuvem não lê esse banco: quem instalou a v45 por cima da
+       v38 abriu a conta da nuvem vazia, com os dados antigos ainda no
+       aparelho. Esta seção traz esses dados para a nuvem, uma única vez,
+       logo depois do login — e nunca mais.
+       Regras:
+       - só roda com sessão válida no Supabase e só se existir o banco
+         legado E a marca de migrado ainda não existir;
+       - nuvem vazia → sobe o dado legado sozinho, com progresso na tela;
+       - nuvem com dados → pergunta o que fazer (manter nuvem / trazer
+         do aparelho / juntar os dois) e nunca sobrescreve sem a pessoa
+         escolher;
+       - a marca `libertymoney-migrated-v1` só é gravada DEPOIS do sucesso
+         (qualquer escolha conta como sucesso); em erro, não marca nada
+         e mostra como tentar de novo;
+       - `limit_alerts` NÃO migra: o app regenera os avisos sozinho;
+       - a v38 não tinha crédito: todo lançamento migrado é débito.
+       ===================================================================== */
+    var LEGACY_DB_KEY = 'libertymoney-local-db-v1';
+    var MIGRATED_KEY = 'libertymoney-migrated-v1';
+    var migState = { running: false, skipped: false };
+    var migPending = null; /* { legacy, cloud } — espera a escolha da pessoa */
+    function isMigrated(){ return lsGet(MIGRATED_KEY) === '1'; }
+    function setMigrated(){ lsSet(MIGRATED_KEY, '1'); }
+
+    /* ---------- lógica pura: escolher a conta e mapear o dado legado ----------
+       Pura (sem DOM nem rede): dá para testar fora do navegador. */
+    /* Qual conta legada migrar. REGRA REGISTRADA: 1º a conta cujo e-mail é
+       igual ao e-mail logado no Supabase; 2º se não houver, a única conta
+       com dados; 3º se houver várias com dados e nenhuma com o e-mail, a
+       com mais lançamentos + contas fixas. (A senha local nunca migra: o
+       Supabase Auth exige senha nova.) */
+    function pickLegacyAccount(db, email){
+      var accounts = (db && Array.isArray(db.accounts)) ? db.accounts : [];
+      if (!accounts.length) return null;
+      var wanted = String(email || '').trim().toLowerCase();
+      function dataCount(acc){
+        var tx = 0, bills = 0;
+        (db.transactions || []).forEach(function(t){ if (t && t.accountId === acc.id) tx++; });
+        (db.bills || []).forEach(function(b){ if (b && b.accountId === acc.id) bills++; });
+        return tx + bills;
+      }
+      if (wanted){
+        for (var i = 0; i < accounts.length; i++){
+          if (String(accounts[i].email || '').trim().toLowerCase() === wanted) return { account: accounts[i], chosenBy: 'email' };
+        }
+      }
+      var withData = accounts.filter(function(a){ return dataCount(a) > 0; });
+      if (withData.length === 1) return { account: withData[0], chosenBy: 'only-with-data' };
+      var pool = withData.length ? withData : accounts;
+      var best = pool[0], bestCount = dataCount(pool[0]);
+      for (var j = 1; j < pool.length; j++){
+        var c = dataCount(pool[j]);
+        if (c > bestCount){ best = pool[j]; bestCount = c; }
+      }
+      return { account: best, chosenBy: withData.length > 1 ? 'most-data' : 'only-account' };
+    }
+    function legacyAccountData(db, accountId){
+      function mine(list){ return (Array.isArray(list) ? list : []).filter(function(r){ return r && r.accountId === accountId; }); }
+      var rawSettings = (db.settings && db.settings[accountId]) || null;
+      return {
+        settings: rawSettings,
+        transactions: mine(db.transactions),
+        goals: mine(db.goals),
+        bills: mine(db.bills),
+        billPayments: mine(db.billPayments)
+      };
+    }
+    function legacyHasAnyData(d){
+      if (!d) return false;
+      if (d.transactions.length || d.goals.length || d.bills.length) return true;
+      var s = d.settings;
+      return !!s && Number(s.monthlyIncomeCents || 0) > 0;
+    }
+    /* Parcelada só continua parcelada se kind + total + início existirem
+       (mesma regra do import); faltando um, vira fixa. */
+    function legacyBillKind(b){
+      return (b.kind === 'parcela' && b.totalInstallments != null && b.startMonth != null) ? 'parcela' : 'fixa';
+    }
+    function legacySettingsPatch(s){
+      s = s || {};
+      return {
+        monthlyIncomeCents: Number(s.monthlyIncomeCents || 0),
+        paydayDay: (Number(s.paydayDay) >= 1 && Number(s.paydayDay) <= 31) ? Number(s.paydayDay) : 5,
+        categoryLimits: (typeof s.categoryLimits === 'string' ? s.categoryLimits : null),
+        simpleMode: (s.simpleMode === 1 || s.simpleMode === 0) ? s.simpleMode : null,
+        favorites: (typeof s.favorites === 'string' ? s.favorites : null),
+        lastBackupExportAt: (typeof s.lastBackupExportAt === 'number' ? s.lastBackupExportAt : null),
+        lastBackupReminderAt: (typeof s.lastBackupReminderAt === 'number' ? s.lastBackupReminderAt : null),
+        weeklySummaryDismissedWeek: (typeof s.weeklySummaryDismissedWeek === 'string' ? s.weeklySummaryDismissedWeek : null)
+      };
+    }
+    /* A v38 não tinha forma de pagamento: todo lançamento migrado é débito. */
+    function legacyTxPayload(t){
+      return { kind: t.kind === 'receita' ? 'receita' : 'despesa', description: String(t.description || '').slice(0, 80), category: String(t.category || 'Outros').slice(0, 40), amountCents: t.amountCents, date: t.date, paymentMethod: 'debito' };
+    }
+    /* Chaves de duplicata ("juntar os dois"): transação igual = mesma
+       descrição + valor + data; meta/conta igual = mesmo nome. */
+    function txDupKey(t){
+      return String(t.description || '').trim().toLowerCase() + '|' + t.amountCents + '|' + t.date;
+    }
+    function nameDupKey(name){ return String(name || '').trim().toLowerCase(); }
+    function paymentDupKey(billId, month){ return billId + '|' + month; }
+    function migChunk(items, size, fn){
+      var out = Promise.resolve();
+      for (var i = 0; i < items.length; i += size){
+        (function(batch){
+          out = out.then(function(){ return Promise.all(batch.map(fn)); });
+        })(items.slice(i, i + size));
+      }
+      return out;
+    }
+
+    /* ---------- nuvem: ver se está vazia, subir, mesclar ---------- */
+    function migCloudCounts(token, userId){
+      function count(table){
+        return sbRest(token, 'GET', '/' + table + '?select=id&' + userEq(userId) + '&limit=1').then(function(body){ return asRows(body).length; });
+      }
+      return Promise.all([
+        sbGetSettings(token, userId),
+        count('transactions'), count('goals'), count('fixed_bills'),
+        count('bill_payments'), count('limit_alerts')
+      ]).then(function(res){
+        return { settings: res[0], tx: res[1], goals: res[2], bills: res[3], payments: res[4], alerts: res[5] };
+      });
+    }
+    /* Uma linha de settings sozinha não é "dado na nuvem": o login cria
+       a linha padrão (renda 0, dia 5, modo simples) para toda conta nova.
+       Só conta como dado real se tiver renda, limites, favoritos, algum
+       carimbo de backup/semana — ou o modo simples explicitamente
+       desligado. */
+    function migSettingsHasRealData(s){
+      if (!s) return false;
+      return Number(s.monthlyIncomeCents || 0) > 0
+        || s.categoryLimits != null || s.favorites != null
+        || s.simpleMode === 0
+        || s.lastBackupExportAt != null || s.lastBackupReminderAt != null
+        || s.weeklySummaryDismissedWeek != null;
+    }
+    function migCloudHasRealData(c){
+      return c.tx > 0 || c.goals > 0 || c.bills > 0 || c.payments > 0 || c.alerts > 0 || migSettingsHasRealData(c.settings);
+    }
+    function migLoadCloudAll(token, userId){
+      return Promise.all([
+        loadSettings(token, userId),
+        sbListTxAll(token, userId),
+        sbListGoals(token, userId),
+        sbListBills(token, userId),
+        sbListBillPayments(token, userId)
+      ]).then(function(res){
+        return { settings: res[0], transactions: res[1], goals: res[2], bills: res[3], billPayments: res[4] };
+      });
+    }
+    /* Sobe tudo do legado (nuvem vazia, ou "trazer do aparelho" depois
+       de apagar a nuvem). Devolve quantos itens subiu. Os ids locais são
+       descartados — o Supabase gera ids novos — e os pagamentos são
+       religados pelo mapa id antigo → id novo. */
+    function migUploadLegacy(token, userId, data, onStep){
+      var inserted = { tx: 0, goals: 0, bills: 0, payments: 0 };
+      return sbSaveSettings(token, userId, legacySettingsPatch(data.settings)).then(function(){
+        if (onStep) onStep('Enviando lançamentos…');
+        return migChunk(data.transactions, 25, function(t){
+          return sbInsertTx(token, userId, legacyTxPayload(t)).then(function(){ inserted.tx++; });
+        });
+      }).then(function(){
+        if (onStep) onStep('Enviando metas…');
+        return migChunk(data.goals, 25, function(g){
+          return sbInsertGoal(token, userId, { name: String(g.name || '').slice(0, 60), targetCents: g.targetCents }).then(function(row){
+            inserted.goals++;
+            if (g.savedCents > 0) return sbUpdateGoal(token, userId, row.id, { savedCents: g.savedCents });
+          });
+        });
+      }).then(function(){
+        if (onStep) onStep('Enviando contas…');
+        var billIdMap = {};
+        var seq = Promise.resolve();
+        data.bills.forEach(function(b){
+          seq = seq.then(function(){
+            var kind = legacyBillKind(b);
+            return sbInsertBill(token, userId, { name: String(b.name || '').slice(0, 60), amountCents: b.amountCents, dueDay: b.dueDay, kind: kind, totalInstallments: kind === 'parcela' ? b.totalInstallments : null, startMonth: kind === 'parcela' ? b.startMonth : null }).then(function(row){
+              billIdMap[b.id] = row.id;
+              inserted.bills++;
+            });
+          });
+        });
+        return seq.then(function(){ return billIdMap; });
+      }).then(function(billIdMap){
+        if (onStep) onStep('Enviando pagamentos…');
+        return migChunk(data.billPayments, 25, function(p){
+          var nb = billIdMap[p.billId];
+          if (nb === undefined) return Promise.resolve();
+          return sbInsertBillPayment(token, userId, { billId: nb, month: p.month }).then(function(){ inserted.payments++; });
+        }).then(function(){ return inserted; });
+      });
+    }
+    /* "Juntar os dois": insere só o que não duplica. Os ajustes da nuvem
+       ficam como estão — não há como mesclar uma linha só de ajustes.
+       Conta com o mesmo nome não é duplicada: os pagamentos do legado
+       passam a apontar para a conta que já está na nuvem. */
+    function migUploadMerge(token, userId, legacy, cloud, onStep){
+      var inserted = { tx: 0, goals: 0, bills: 0, payments: 0 };
+      var txKeys = {}, goalKeys = {}, payKeys = {};
+      var billIdMap = {};
+      cloud.transactions.forEach(function(t){ txKeys[txDupKey(t)] = true; });
+      cloud.goals.forEach(function(g){ goalKeys[nameDupKey(g.name)] = true; });
+      var newTx = legacy.transactions.filter(function(t){ return !txKeys[txDupKey(legacyTxPayload(t))]; });
+      var newGoals = legacy.goals.filter(function(g){ return !goalKeys[nameDupKey(g.name)]; });
+      if (onStep) onStep('Enviando lançamentos…');
+      return migChunk(newTx, 25, function(t){
+        return sbInsertTx(token, userId, legacyTxPayload(t)).then(function(){ inserted.tx++; });
+      }).then(function(){
+        if (onStep) onStep('Enviando metas…');
+        return migChunk(newGoals, 25, function(g){
+          return sbInsertGoal(token, userId, { name: String(g.name || '').slice(0, 60), targetCents: g.targetCents }).then(function(row){
+            inserted.goals++;
+            if (g.savedCents > 0) return sbUpdateGoal(token, userId, row.id, { savedCents: g.savedCents });
+          });
+        });
+      }).then(function(){
+        if (onStep) onStep('Enviando contas…');
+        var seq = Promise.resolve();
+        legacy.bills.forEach(function(b){
+          seq = seq.then(function(){
+            var existing = null;
+            for (var i = 0; i < cloud.bills.length; i++){
+              if (nameDupKey(cloud.bills[i].name) === nameDupKey(b.name)){ existing = cloud.bills[i]; break; }
+            }
+            if (existing){ billIdMap[b.id] = existing.id; return Promise.resolve(); }
+            var kind = legacyBillKind(b);
+            return sbInsertBill(token, userId, { name: String(b.name || '').slice(0, 60), amountCents: b.amountCents, dueDay: b.dueDay, kind: kind, totalInstallments: kind === 'parcela' ? b.totalInstallments : null, startMonth: kind === 'parcela' ? b.startMonth : null }).then(function(row){
+              billIdMap[b.id] = row.id;
+              inserted.bills++;
+            });
+          });
+        });
+        return seq;
+      }).then(function(){
+        cloud.billPayments.forEach(function(p){ payKeys[paymentDupKey(p.billId, p.month)] = true; });
+        if (onStep) onStep('Enviando pagamentos…');
+        return migChunk(legacy.billPayments, 25, function(p){
+          var nb = billIdMap[p.billId];
+          if (nb === undefined) return Promise.resolve();
+          if (payKeys[paymentDupKey(nb, p.month)]) return Promise.resolve();
+          return sbInsertBillPayment(token, userId, { billId: nb, month: p.month }).then(function(){ inserted.payments++; });
+        });
+      }).then(function(){ return inserted; });
+    }
+
+    /* ---------- tela da migração (progresso, escolha, erro) ---------- */
+    function migShow(html){ var box = $('migBox'); if (!box) return; box.innerHTML = html; $('migBk').classList.add('show'); }
+    function migHide(){ var bk = $('migBk'); if (bk) bk.classList.remove('show'); }
+    function migProgressHTML(step){
+      return '<h2 style="font-size:20px; font-weight:900">Trazendo seus dados antigos para a nuvem…</h2>'
+        + '<p style="margin-top:8px; color:var(--dim); line-height:1.55">Achei os dados do app antigo neste aparelho. Estou subindo tudo para a sua conta na nuvem — não feche o app.</p>'
+        + '<p style="margin-top:16px; font-weight:700" role="status">'+esc(step || 'Começando…')+'</p>';
+    }
+    function migProgress(step){ migShow(migProgressHTML(step)); }
+    function migSuccessHTML(text){
+      return '<h2 style="font-size:20px; font-weight:900">Pronto! Seus dados antigos já estão na nuvem.</h2>'
+        + '<p style="margin-top:8px; color:var(--dim); line-height:1.55">'+esc(text)+'</p>'
+        + '<button type="button" class="btn btn-acc" id="migOk" style="margin-top:20px; width:100%; padding:16px; font-size:18px">Ver meus dados</button>';
+    }
+    function migDone(text){
+      migShow(migSuccessHTML(text));
+      var btn = $('migOk');
+      if (btn) btn.addEventListener('click', function(){ migHide(); rerenderTab(true); });
+    }
+    function migErrorHTML(message){
+      return '<h2 style="font-size:20px; font-weight:900">Não consegui trazer seus dados antigos.</h2>'
+        + '<p style="margin-top:8px; color:var(--dim); line-height:1.55">'+esc(message)+'</p>'
+        + '<div style="margin-top:20px; display:flex; flex-direction:column; gap:8px">'
+        + '<button type="button" class="btn btn-acc" id="migRetry" style="padding:16px; font-size:18px">Tentar de novo</button>'
+        + '<button type="button" class="btn btn-alt" id="migLater">Agora não</button></div>';
+    }
+    function migFail(message, retryFn){
+      migShow(migErrorHTML(message));
+      var r = $('migRetry');
+      if (r) r.addEventListener('click', function(){ if (retryFn) retryFn(); });
+      var l = $('migLater');
+      if (l) l.addEventListener('click', function(){ migState.skipped = true; migHide(); });
+    }
+    function migChoiceHTML(legacy, cloud){
+      return '<h2 style="font-size:20px; font-weight:900">Achei seus dados antigos neste aparelho. O que você quer fazer?</h2>'
+        + '<p style="margin-top:8px; color:var(--dim); line-height:1.55">No aparelho: '+legacy.transactions.length+' lançamento(s), '+legacy.goals.length+' meta(s) e '+legacy.bills.length+' conta(s). Na nuvem: '+cloud.transactions.length+' lançamento(s), '+cloud.goals.length+' meta(s) e '+cloud.bills.length+' conta(s).</p>'
+        + '<div style="margin-top:20px; display:flex; flex-direction:column; gap:8px">'
+        + '<button type="button" class="btn btn-acc" id="migKeep" style="padding:16px; font-size:18px; text-align:left">Manter só o que já está na nuvem<span style="display:block; margin-top:2px; font-size:14px; font-weight:600; opacity:.8">Os dados do aparelho ficam de fora.</span></button>'
+        + '<button type="button" class="btn btn-acc" id="migDevice" style="padding:16px; font-size:18px; text-align:left">Trazer os dados do aparelho<span style="display:block; margin-top:2px; font-size:14px; font-weight:600; opacity:.8">Apaga o que está na nuvem e coloca os do aparelho no lugar.</span></button>'
+        + '<button type="button" class="btn btn-acc" id="migMerge" style="padding:16px; font-size:18px; text-align:left">Juntar os dois<span style="display:block; margin-top:2px; font-size:14px; font-weight:600; opacity:.8">Mantém a nuvem e traz só o que ainda não está lá.</span></button></div>'
+        + '<button type="button" class="btn btn-alt" id="migDecideLater" style="margin-top:8px; width:100%">Decidir depois</button>';
+    }
+    function migFinishUpload(inserted, verb){
+      setMigrated();
+      invalidateAllReads();
+      migDone(verb + ' ' + inserted.tx + ' lançamento(s), ' + inserted.goals + ' meta(s), ' + inserted.bills + ' conta(s) e ' + inserted.payments + ' pagamento(s).');
+    }
+    function migRunUpload(mode){
+      /* mode: 'device' (substituir) ou 'merge' (juntar). */
+      var pending = migPending;
+      if (!pending || !session){ migHide(); return; }
+      migProgress('Começando…');
+      callWithAuth(session.token, function(token){
+        var userId = requireUserId(token);
+        if (mode === 'device'){
+          return sbDeleteAllUserData(token, userId).then(function(){
+            return migUploadLegacy(token, userId, pending.legacy, migProgress);
+          });
+        }
+        return migUploadMerge(token, userId, pending.legacy, pending.cloud, migProgress);
+      }).then(function(inserted){
+        migPending = null;
+        migFinishUpload(inserted, mode === 'device' ? 'Trouxe do aparelho para a nuvem:' : 'Juntei os dois — trouxe o que faltava:');
+      }).catch(function(err){
+        migFail((err && err.message) || 'Não consegui falar com o servidor. Confira sua conexão e tente de novo.', function(){ migRunUpload(mode); });
+      });
+    }
+    function migChoose(mode){
+      if (mode === 'cloud'){
+        setMigrated();
+        migPending = null;
+        migHide();
+        toast('Tudo certo — seus dados da nuvem continuam como estavam.');
+        return;
+      }
+      migRunUpload(mode);
+    }
+    function migShowChoice(){
+      var pending = migPending;
+      if (!pending) return;
+      migShow(migChoiceHTML(pending.legacy, pending.cloud));
+      $('migKeep').addEventListener('click', function(){ migChoose('cloud'); });
+      $('migDevice').addEventListener('click', function(){ migChoose('device'); });
+      $('migMerge').addEventListener('click', function(){ migChoose('merge'); });
+      $('migDecideLater').addEventListener('click', function(){ migState.skipped = true; migPending = null; migHide(); });
+    }
+    /* Roda uma única vez, depois do login, sem travar o app: o Início já
+       está na tela quando a migração começa. Segunda abertura pula
+       silenciosamente (marca gravada). Erro não marca nada — tenta de
+       novo na próxima entrada. */
+    function maybeMigrateLegacy(){
+      if (migState.running || migState.skipped || isMigrated()) return;
+      if (!session || stage !== 'app') return;
+      var gx = $('gx');
+      if (gx && gx.classList.contains('show')) return; /* Gasto rápido aberto: tenta na próxima entrada */
+      var raw = lsGet(LEGACY_DB_KEY);
+      if (!raw) return;
+      var db;
+      try{ db = JSON.parse(raw); }catch(e){ return; } /* banco ilegível: nada a migrar */
+      var picked = pickLegacyAccount(db, session.email);
+      if (!picked) return;
+      var legacy = legacyAccountData(db, picked.account.id);
+      if (!legacyHasAnyData(legacy)){ setMigrated(); return; } /* só conta vazia: nada a trazer */
+      migState.running = true;
+      callWithAuth(session.token, function(token){
+        var userId = requireUserId(token);
+        return migCloudCounts(token, userId).then(function(counts){
+          if (!migCloudHasRealData(counts)) return { empty: true };
+          return migLoadCloudAll(token, userId).then(function(cloud){
+            return { empty: false, cloud: cloud };
+          });
+        });
+      }).then(function(res){
+        if (res.empty){
+          migProgress('Começando…');
+          return callWithAuth(session.token, function(token){
+            var userId = requireUserId(token);
+            return migUploadLegacy(token, userId, legacy, migProgress);
+          }).then(function(inserted){
+            migFinishUpload(inserted, 'Trouxe do aparelho para a nuvem:');
+          });
+        }
+        migPending = { legacy: legacy, cloud: res.cloud };
+        migShowChoice();
+      }).catch(function(err){
+        migFail((err && err.message) || 'Não consegui falar com o servidor. Confira sua conexão e tente de novo.', function(){ migState.running = false; maybeMigrateLegacy(); });
+      }).then(function(){ migState.running = false; });
     }
 
     /* ---------- Leituras em cache (v45): 5 min, só em memória ---------- */
@@ -4170,6 +4554,7 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v25</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -4656,6 +5041,9 @@
       /* Com o interruptor do Gasto rápido ligado, entrar cai direto na
          tela avulsa — o login aconteceu como sempre, só muda o destino. */
       if (!fromQuickExpense) openQuickIfEnabled();
+      /* Migração única v38 → nuvem (v25): roda por conta própria, sem
+         travar a entrada — o app já está na tela. */
+      maybeMigrateLegacy();
     }
     function leaveToLogin(){
       stopSpeaking();
