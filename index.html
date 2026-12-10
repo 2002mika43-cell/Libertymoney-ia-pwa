@@ -121,7 +121,7 @@
       .trail-coin{opacity:0; transform-box:fill-box; transform-origin:center; animation:lm-coin-pop .45s cubic-bezier(.22,1.4,.36,1) both}
       #splashName{font-size:36px; font-weight:900; letter-spacing:-.02em; margin-top:16px; color:#ffd34d}
       #splashName .anim-letter{display:inline-block; animation:lm-letter .42s cubic-bezier(.22,1.2,.36,1) both}
-      .splash-tag{margin-top:8px; font-size:16px; font-weight:700; color:rgb(255 255 255 / .7); animation:lm-fade-up .52s ease both; animation-delay:2.4s}
+      .splash-tag{margin-top:8px; font-size:16px; font-weight:700; color:rgb(255 255 255 / .7); animation:lm-fade-up .52s ease both; animation-delay:1.6s}
       /* apresentação */
       #welcome{background:var(--liberty-deep); color:#fff; position:relative}
       .w-hero{position:relative; height:26dvh; min-height:176px; overflow:hidden; flex:none}
@@ -161,6 +161,7 @@
       .w-count{margin-top:12px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .6)}
       /* login */
       #login{background:var(--liberty-deep); color:#fff; position:relative}
+      #cloud{background:var(--liberty-deep); color:#fff; position:relative}
       .l-hero{position:relative; height:24dvh; min-height:176px; overflow:hidden; flex:none}
       .l-hero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 18%}
       .l-hero .fade{position:absolute; left:0; right:0; bottom:0; height:112px; background:linear-gradient(to top, var(--liberty-deep), transparent)}
@@ -300,9 +301,9 @@
                profundidade, como luz derramada, sem mudar o desenho. -->
           <path d="M6 16 C 40 8, 55 8, 78 13 S 125 20, 150 16 S 195 9, 222 13 S 260 17, 274 16" pathLength="100" fill="none" stroke="#f5b942" stroke-width="7" stroke-linecap="round" opacity="0.18" class="trail-draw" />
           <path d="M6 16 C 40 8, 55 8, 78 13 S 125 20, 150 16 S 195 9, 222 13 S 260 17, 274 16" pathLength="100" fill="none" stroke="url(#splash-trail-gold)" stroke-width="2.5" stroke-linecap="round" class="trail-draw" />
-          <g class="trail-coin" style="animation-delay:1500ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="78" cy="13" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1" /><text x="78" y="13" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>
-          <g class="trail-coin" style="animation-delay:1750ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="150" cy="16" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1" /><text x="150" y="16" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>
-          <g class="trail-coin" style="animation-delay:2000ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="222" cy="13" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1" /><text x="222" y="13" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>
+          <g class="trail-coin" style="animation-delay:1000ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="78" cy="13" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1" /><text x="78" y="13" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>
+          <g class="trail-coin" style="animation-delay:1200ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="150" cy="16" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1" /><text x="150" y="16" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>
+          <g class="trail-coin" style="animation-delay:1400ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="222" cy="13" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1" /><text x="222" y="13" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>
         </svg>
         <h1 id="splashName" aria-label="LibertyMoney.IA"></h1>
         <p class="splash-tag">Assuma o controle do seu dinheiro</p>
@@ -376,9 +377,36 @@
           </form>
           <button type="button" id="loginForgot" style="margin-top:12px; width:100%; text-align:center; font-weight:700; color:var(--accent); text-decoration:underline; min-height:44px">Esqueci minha senha</button>
         </div>
-        <p class="l-note"><span data-icon="lock"></span><span>Seus dados ficam guardados na sua conta, com seu e-mail e senha. Sem entrar, o app não mostra nada; entrou, está tudo lá.</span></p>
-        <p class="l-note"><span data-icon="mail"></span><span>Guarde bem sua senha: ela é a chave dos seus dados e não dá para recuperar por e-mail. Sua senha nunca fica guardada escrita — só o resumo dela (uma impressão digital) é salvo.</span></p>
+        <p class="l-note"><span data-icon="lock"></span><span>Seus dados ficam guardados na sua conta, na nuvem — não neste aparelho. Sem entrar, o app não mostra nada; entrou, está tudo lá.</span></p>
+        <p class="l-note"><span data-icon="mail"></span><span>Guarde bem sua senha: ela é a chave dos seus dados e não dá para recuperar por e-mail. Sua senha fica guardada de forma segura no servidor da sua conta — nunca escrita neste aparelho.</span></p>
         <button type="button" id="loginReplay" style="margin-top:16px; align-self:center; font-weight:700; color:rgb(255 255 255 / .8); text-decoration:underline">Ver a apresentação de novo</button>
+      </div>
+    </section>
+
+    <!-- ============ PREPARAÇÃO DA NUVEM ============ -->
+    <section id="cloud" class="screen" aria-label="Preparação da nuvem">
+      <div class="doodles-slot" data-doodles="light"></div>
+      <div class="l-body">
+        <span class="logo-slot l-logo" data-logo="76"></span>
+        <h1 style="margin-top:12px; text-align:center; font-size:28px; font-weight:900; letter-spacing:-.02em">Falta um passo para a nuvem funcionar</h1>
+        <p style="margin-top:8px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.5">Seus dados ficam guardados na sua conta do Supabase, ligados ao seu e-mail. Para isso, o banco precisa das tabelas do app — e elas são criadas colando um código pronto lá no painel, <strong style="color:var(--gold)">uma vez só</strong>. Leva uns 2 minutos e você não precisa entender de código.</p>
+        <ol style="margin-top:20px; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px">
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">1</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Toque no botão dourado abaixo para abrir o SQL Editor do seu projeto no Supabase (entre com a sua conta, se ele pedir).</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">2</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Volte aqui, toque em “Copiar o código” e cole o código lá na área grande de texto.</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">3</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Toque em “Run” (Executar), no canto da tela do Supabase. Vai aparecer um aviso de sucesso.</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">4</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Volte para cá e toque em “Já fiz — verificar agora”.</span></li>
+        </ol>
+        <a href="https://supabase.com/dashboard/project/udrovpxnefzedwetmipn/sql/new" target="_blank" rel="noreferrer" class="btn btn-gold" style="margin-top:20px; width:100%; padding:16px; font-size:18px; text-decoration:none">Abrir o SQL Editor do meu projeto</a>
+        <section class="l-card" style="margin-top:20px">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+            <h2 style="font-size:16px; font-weight:800">O código — é só colar, sem mudar nada</h2>
+            <button type="button" id="cloudCopy" class="btn" style="flex:none; border-radius:999px; background:var(--accent-soft); padding:8px 16px; font-size:14px; font-weight:800; color:var(--gold-text)">Copiar o código</button>
+          </div>
+          <pre id="cloudSql" tabindex="0" aria-label="Código SQL de preparação da nuvem" style="margin-top:12px; max-height:224px; overflow:auto; border-radius:12px; background:rgb(0 0 0 / .5); padding:12px; font-family:ui-monospace,monospace; font-size:11px; line-height:1.6; color:rgb(255 255 255 / .85); white-space:pre-wrap; word-break:break-word"></pre>
+        </section>
+        <button type="button" id="cloudVerify" class="btn btn-acc" style="margin-top:20px; width:100%; padding:16px; font-size:18px">Já fiz — verificar agora</button>
+        <p id="cloudMsg" style="display:none; margin-top:12px; border-radius:16px; background:var(--danger-soft); padding:12px 16px; font-weight:600" role="alert"></p>
+        <p style="margin-top:20px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .7)">Isso é uma vez só: quando as tabelas existirem, esta tela nunca mais aparece e seus dados passam a ficar salvos na nuvem, na sua conta.</p>
       </div>
     </section>
 
@@ -410,14 +438,17 @@
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v23)
-       Porte fiel do app principal v38 (client/src/App.tsx,
+       LibertyMoney.IA — versão instalável (PWA v24)
+       Porte fiel do app principal v45 (client/src/App.tsx,
        QuickExpense.tsx e lib.ts): mesmas telas, mesmos textos e mesmos
        comportamentos.
-       A ÚNICA diferença: a camada de servidor (server/src/actions.ts) foi
-       reimplementada aqui dentro, com as mesmas 23 ações, mesmas entradas
-       e mesmas respostas, guardando tudo em localStorage por conta,
-       neste aparelho — sem servidor e sem sincronização.
+       A ÚNICA diferença: o app principal fala com o Supabase pelo
+       servidor do artefato; a PWA não tem servidor — então a camada de
+       dados (server/src/actions.ts + server/src/supabase.ts) foi
+       reimplementada aqui dentro, falando direto com o MESMO projeto
+       Supabase (PostgREST + GoTrue Auth) a partir do cliente, com as
+       mesmas ações, entradas e respostas. localStorage só guarda a
+       sessão e as preferências deste aparelho — os dados vivem na nuvem.
        ===================================================================== */
     function $(id){ return document.getElementById(id); }
     function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1009,24 +1040,6 @@
       return Promise.resolve();
     }
 
-    /* ================= lib.ts — resumo da senha ================= */
-    function hashPassword(password){
-      var text = 'liberty:' + password;
-      try{
-        if (typeof crypto !== 'undefined' && crypto.subtle){
-          return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(digest){
-            return Array.prototype.map.call(new Uint8Array(digest), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
-          }).catch(function(){ return Promise.resolve(hashFallback(text)); });
-        }
-      }catch(e){}
-      return Promise.resolve(hashFallback(text));
-    }
-    function hashFallback(text){
-      var h = 5381;
-      for (var i=0;i<text.length;i++) h = ((h<<5) + h + text.charCodeAt(i)) | 0;
-      return 'local-' + (h>>>0).toString(16);
-    }
-
     /* ================= lib.ts — anotar conversando (frase → lançamento) ================= */
     function normalizeText(text){
       return String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
@@ -1062,7 +1075,7 @@
       }
       var tokens = normalized.split(' ').filter(Boolean);
       while (tokens.length > 0 && LEADING_FILLERS[tokens[0]]) tokens.shift();
-      var joined = tokens.filter(function(t){ return t !== 'reais' && t !== 'real' && t !== 'centavos' && t !== 'centavo' && !/^\d+$/.test(t); }).join(' ').trim();
+      var joined = tokens.filter(function(t){ return t !== 'reais' && t !== 'real' && t !== 'centavos' && t !== 'centavo' && t !== 'credito' && t !== 'debito' && t !== 'cartao' && !/^\d+$/.test(t); }).join(' ').trim();
       if (!joined) return '';
       return joined.charAt(0).toUpperCase() + joined.slice(1);
     }
@@ -1162,35 +1175,45 @@
       var amountCents = found ? found.cents : null;
       var amountRaw = found ? found.amountRaw : null;
       var amountSpanText = found ? found.spanText : null;
+      /* Forma de pagamento entendida da frase: “no crédito”/“crédito” →
+         credito; “no débito”/“débito” → debito; sem nada, debito. Entrada
+         (receita) não tem forma de pagamento: vem sempre "debito". */
+      var paymentMethod = /\bcredito\b/.test(normalized) ? 'credito' : 'debito';
       var isIncome = /\b(recebi|ganhei|entrou|entraram|caiu|depositaram|depositou|me pagaram|pagaram)\b/.test(normalized) || normalized.indexOf('salario') >= 0;
       var r, t2;
       if (isIncome){
         for (r=0;r<INCOME_KEYWORD_RULES.length;r++){
           for (t2=0;t2<INCOME_KEYWORD_RULES[r].terms.length;t2++){
-            if (matchTerm(normalized, INCOME_KEYWORD_RULES[r].terms[t2][0])) return { kind:'receita', amountCents:amountCents, description:INCOME_KEYWORD_RULES[r].terms[t2][1], category:INCOME_KEYWORD_RULES[r].category };
+            if (matchTerm(normalized, INCOME_KEYWORD_RULES[r].terms[t2][0])) return { kind:'receita', amountCents:amountCents, description:INCOME_KEYWORD_RULES[r].terms[t2][1], category:INCOME_KEYWORD_RULES[r].category, paymentMethod:'debito' };
           }
         }
         var fb1 = cleanFallbackDescription(raw, amountRaw, amountSpanText);
-        return { kind:'receita', amountCents:amountCents, description:fb1 || 'Entrada', category:'Outros' };
+        return { kind:'receita', amountCents:amountCents, description:fb1 || 'Entrada', category:'Outros', paymentMethod:'debito' };
       }
       for (r=0;r<EXPENSE_KEYWORD_RULES.length;r++){
         for (t2=0;t2<EXPENSE_KEYWORD_RULES[r].terms.length;t2++){
-          if (matchTerm(normalized, EXPENSE_KEYWORD_RULES[r].terms[t2][0])) return { kind:'despesa', amountCents:amountCents, description:EXPENSE_KEYWORD_RULES[r].terms[t2][1], category:EXPENSE_KEYWORD_RULES[r].category };
+          if (matchTerm(normalized, EXPENSE_KEYWORD_RULES[r].terms[t2][0])) return { kind:'despesa', amountCents:amountCents, description:EXPENSE_KEYWORD_RULES[r].terms[t2][1], category:EXPENSE_KEYWORD_RULES[r].category, paymentMethod:paymentMethod };
         }
       }
       var fb2 = cleanFallbackDescription(raw, amountRaw, amountSpanText);
-      return { kind:'despesa', amountCents:amountCents, description:fb2 || 'Gasto', category:'Outros' };
+      return { kind:'despesa', amountCents:amountCents, description:fb2 || 'Gasto', category:'Outros', paymentMethod:paymentMethod };
     }
 
-    /* ================= sessão da conta (mesmas chaves do app principal) ================= */
+    /* ================= sessão da conta (Supabase Auth, v41) =================
+       A sessão é o que o Supabase Auth devolve: access token (1 h),
+       refresh token e o usuário. Só ela fica neste aparelho (localStorage);
+       os dados vivem na nuvem. Conta local antiga não existe mais: sem
+       sessão válida aqui, a pessoa entra com e-mail e senha. */
     var SESSION_KEY = 'libertymoney-session-v2';
     function loadSession(){
       try{
         var raw = localStorage.getItem(SESSION_KEY);
         if (!raw) return null;
         var p = JSON.parse(raw);
-        if (typeof p.id === 'number' && typeof p.name === 'string' && typeof p.email === 'string' && typeof p.token === 'string' && p.token.length >= 20)
-          return { id:p.id, name:p.name, email:p.email, token:p.token };
+        if (typeof p.id === 'string' && p.id && typeof p.name === 'string' && typeof p.email === 'string'
+            && typeof p.token === 'string' && p.token.length >= 20
+            && typeof p.refresh_token === 'string' && p.refresh_token.length >= 10)
+          return { id:p.id, name:p.name, email:p.email, token:p.token, refresh_token:p.refresh_token };
         return null;
       }catch(e){ return null; }
     }
@@ -1200,30 +1223,475 @@
       lsSet('libertymoney-session-v1', null);
     }
     function clearSession(){ lsSet(SESSION_KEY, null); }
+    function currentSavedSession(){
+      try{
+        var raw = lsGet(SESSION_KEY);
+        if (!raw) return null;
+        var p = JSON.parse(raw);
+        if (p && typeof p.token === 'string' && typeof p.refresh_token === 'string') return p;
+        return null;
+      }catch(e){ return null; }
+    }
 
     /* =====================================================================
-       CAMADA DE DADOS LOCAL — as 27 ações de server/src/actions.ts,
-       com as mesmas entradas, respostas e regras, sobre localStorage.
-       Dinheiro sempre em centavos (inteiros).
+       SUPABASE DIRETO DO CLIENTE (v41–v45) — porte de server/src/supabase.ts
+       A PWA não tem servidor: ela fala com o MESMO projeto Supabase do app
+       principal por fetch — PostgREST para os dados e GoTrue para o Auth —
+       com a URL e a chave PUBLICÁVEL (anon), que são públicas por desenho:
+       sozinhas, não abrem nada; cada chamada de dados leva o access token
+       do usuário e o RLS garante que cada pessoa só vê as próprias linhas.
+       NUNCA coloque aqui a chave service_role nem a senha do banco.
        ===================================================================== */
-    var DB_KEY = 'libertymoney-local-db-v1';
-    var DB = loadLocalDB();
-    function emptyDB(){ return { seq:{ account:0, tx:0, goal:0, bill:0, payment:0, alert:0 }, accounts:[], sessions:{}, settings:{}, transactions:[], goals:[], bills:[], billPayments:[], limitAlerts:[], legacy:null }; }
-    function loadLocalDB(){
-      try{
-        var raw = localStorage.getItem(DB_KEY);
-        if (raw){ var d = JSON.parse(raw); if (d && d.accounts && d.seq) return d; }
-      }catch(e){}
-      return emptyDB();
+    var SUPABASE_URL = 'https://udrovpxnefzedwetmipn.supabase.co';
+    var SUPABASE_ANON_KEY = 'sb_publishable_POaNwPaKePXN0JrFwndQBQ_aQ9zhhYh';
+    /* Nenhuma chamada pode esperar para sempre (v44): 10 s e vira erro
+       amigável de conexão, em vez de “Um instante…” eterno. */
+    var FETCH_TIMEOUT_MS = 10000;
+    function SbError(message, status){
+      var e = new Error(message);
+      e.name = 'SupabaseError';
+      e.status = status || 0;
+      return e;
     }
-    /* Bancos salvos por versões anteriores não têm a tabela de avisos
-       de limite saudável: completa o que faltar, sem tocar no resto. */
-    if (!Array.isArray(DB.limitAlerts)) DB.limitAlerts = [];
-    if (!DB.seq) DB.seq = { account:0, tx:0, goal:0, bill:0, payment:0, alert:0 };
-    if (typeof DB.seq.alert !== 'number') DB.seq.alert = DB.limitAlerts.reduce(function(a, r){ return Math.max(a, r.id || 0); }, 0);
-    function persistDB(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }catch(e){} }
-    function nextId(kind){ DB.seq[kind] = (DB.seq[kind]||0) + 1; return DB.seq[kind]; }
+    function friendlyAuthMessage(raw, status){
+      var msg = raw || '';
+      if (/invalid login credentials/i.test(msg)) return 'E-mail ou senha não conferem. Confira e tente de novo.';
+      if (/user already registered/i.test(msg)) return 'Este e-mail já tem uma conta. Toque em “Entrar” e use a sua senha.';
+      if (/email not confirmed/i.test(msg)) return 'Confirme seu e-mail antes de entrar — enviamos um link para você.';
+      if (/password should be at least/i.test(msg)) return 'A senha precisa de pelo menos 6 caracteres.';
+      if (/expired|invalid.*token|jwt/i.test(msg) || status === 401) return 'Entre na sua conta para ver seus dados.';
+      if (msg) return msg;
+      return 'Não consegui falar com o servidor. Confira sua conexão e tente de novo.';
+    }
+    function errorMessageFromBody(body){
+      if (body !== null && typeof body === 'object'){
+        if (typeof body.message === 'string' && body.message) return body.message;
+        if (typeof body.msg === 'string' && body.msg) return body.msg;
+        if (typeof body.error_description === 'string' && body.error_description) return body.error_description;
+        if (typeof body.error === 'string' && body.error) return body.error;
+      }
+      return undefined;
+    }
+    function anonHeaders(){
+      return { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+    }
+    /* Uma chamada ao Supabase (Auth ou REST); erro vira SbError. */
+    function sbCall(path, init){
+      var res;
+      return fetch(SUPABASE_URL + path, {
+        method: init.method,
+        headers: init.headers,
+        body: init.body,
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+      }).catch(function(){
+        throw SbError('Não consegui falar com o servidor. Confira sua conexão e tente de novo.', 0);
+      }).then(function(r){
+        res = r;
+        return res.text();
+      }).then(function(text){
+        var body = null;
+        if (text){ try{ body = JSON.parse(text); }catch(e){ body = null; } }
+        if (!res.ok) throw SbError(friendlyAuthMessage(errorMessageFromBody(body), res.status), res.status);
+        return body;
+      });
+    }
+    function sbRest(token, method, path, body, prefer){
+      var headers = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+      if (prefer) headers.Prefer = prefer;
+      var res;
+      return fetch(SUPABASE_URL + '/rest/v1' + path, {
+        method: method,
+        headers: headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+      }).catch(function(){
+        throw SbError('Não consegui falar com o servidor. Confira sua conexão e tente de novo.', 0);
+      }).then(function(r){
+        res = r;
+        return res.text();
+      }).then(function(text){
+        var parsed = null;
+        if (text){ try{ parsed = JSON.parse(text); }catch(e){ parsed = null; } }
+        if (!res.ok){
+          var code = parsed !== null && typeof parsed === 'object' ? parsed.code : undefined;
+          if (code === 'PGRST205' || code === '42P01'){
+            /* A tabela nem existe no projeto: a preparação única da nuvem
+               ainda não foi feita — e a sonda guardada não vale mais. */
+            clearCloudReadyStored();
+            throw SbError('A nuvem ainda não está pronta: faltam as tabelas do app no Supabase. Abra o LibertyMoney.IA pela tela inicial que ele mostra o passo a passo.', 404);
+          }
+          throw SbError(errorMessageFromBody(parsed) || ('O servidor devolveu ' + res.status + '. Tente de novo.'), res.status);
+        }
+        return parsed;
+      });
+    }
+    /* ---------- JWT (só leitura do `sub` e do `exp`, sem verificar
+       assinatura — a validade já foi conferida pelo Auth no login; o
+       RLS é quem protege os dados de verdade) ---------- */
+    function jwtPayload(token){
+      try{
+        var parts = String(token || '').split('.');
+        if (parts.length !== 3 || !parts[1]) return null;
+        var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        return JSON.parse(atob(b64));
+      }catch(e){ return null; }
+    }
+    function jwtSub(token){
+      var p = jwtPayload(token);
+      return p && typeof p.sub === 'string' ? p.sub : null;
+    }
+    function jwtExpiryMs(token){
+      var p = jwtPayload(token);
+      return p && typeof p.exp === 'number' ? p.exp * 1000 : null;
+    }
 
+    /* ---------- Auth (GoTrue) ---------- */
+    function userFromAuth(u){
+      var meta = (u && u.user_metadata) || {};
+      var email = typeof u.email === 'string' ? u.email : '';
+      var name = typeof meta.name === 'string' && meta.name.trim() ? meta.name
+        : typeof meta.full_name === 'string' && meta.full_name.trim() ? meta.full_name
+        : (email.split('@')[0] || '');
+      return { id: String(u.id || ''), email: email, name: name };
+    }
+    function sessionFromAuth(body){
+      if (!body || typeof body.access_token !== 'string' || typeof body.refresh_token !== 'string' || body.user === undefined) return null;
+      return { accessToken: body.access_token, refreshToken: body.refresh_token, user: userFromAuth(body.user) };
+    }
+    function signUpSb(email, password, name){
+      return sbCall('/auth/v1/signup', {
+        method: 'POST',
+        headers: anonHeaders(),
+        body: JSON.stringify({ email: email, password: password, data: { name: name } })
+      }).then(function(body){
+        return { session: sessionFromAuth(body), user: userFromAuth(body.user) };
+      });
+    }
+    function signInSb(email, password){
+      return sbCall('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: anonHeaders(),
+        body: JSON.stringify({ email: email, password: password })
+      }).then(function(body){
+        var s = sessionFromAuth(body);
+        if (!s) throw SbError('Não consegui entrar. Tente de novo.', 0);
+        return s;
+      });
+    }
+    function refreshAccessTokenSb(refreshToken){
+      return sbCall('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        headers: anonHeaders(),
+        body: JSON.stringify({ refresh_token: refreshToken })
+      }).then(function(body){
+        var s = sessionFromAuth(body);
+        if (!s) throw SbError('Entre na sua conta para ver seus dados.', 401);
+        return s;
+      });
+    }
+    function signOutSb(accessToken){
+      return sbCall('/auth/v1/logout', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken }
+      }).catch(function(){ /* a sessão já pode ter expirado — sair, de todo jeito */ });
+    }
+    function deleteOwnAuthUserSb(accessToken){
+      return sbCall('/rest/v1/rpc/delete_own_account', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+    }
+    /* Guarda a sessão renovada (e a sessão global, se for a mesma conta). */
+    function persistRefreshedSession(ns){
+      var merged = { id: ns.user.id, name: ns.user.name, email: ns.user.email, token: ns.accessToken, refresh_token: ns.refreshToken };
+      saveSession(merged);
+      if (session && session.id === merged.id) session = merged;
+      return merged;
+    }
+    /* Chamada autenticada com renovação (v44/v45): token vencido nem é
+       tentado; 401 renova uma vez com o refresh token e tenta de novo.
+       Se a renovação falhar, a sessão morreu — volta para o login. */
+    var sessionExpiredHandled = false;
+    function handleSessionExpired(){
+      clearSession();
+      if (session) session = null;
+      if ((stage === 'app' || stage === 'welcome') && !sessionExpiredHandled){
+        sessionExpiredHandled = true;
+        try{ leaveToLogin(); }catch(e){}
+        setTimeout(function(){ sessionExpiredHandled = false; }, 1000);
+      }
+    }
+    function refreshAndRetry(fn, origErr){
+      var saved = currentSavedSession();
+      if (!saved || !saved.refresh_token){
+        handleSessionExpired();
+        throw origErr || SbError('Entre na sua conta para ver seus dados.', 401);
+      }
+      return refreshAccessTokenSb(saved.refresh_token).then(function(ns){
+        var merged = persistRefreshedSession(ns);
+        return fn(merged.token);
+      }).catch(function(){
+        handleSessionExpired();
+        throw origErr || SbError('Entre na sua conta para ver seus dados.', 401);
+      });
+    }
+    function callWithAuth(token, fn){
+      var exp = jwtExpiryMs(token);
+      if (exp !== null && Date.now() > exp + 30000) return refreshAndRetry(fn);
+      return Promise.resolve().then(function(){ return fn(token); }).catch(function(err){
+        if (!err || err.status !== 401) throw err;
+        return refreshAndRetry(fn, err);
+      });
+    }
+    function requireUserId(token){
+      var userId = jwtSub(token);
+      if (!userId) throw SbError('Entre na sua conta para ver seus dados.', 401);
+      return userId;
+    }
+
+    /* ---------- Preparação da nuvem (v43) ---------- */
+    var CLOUD_TABLES = ['settings', 'transactions', 'goals', 'fixed_bills', 'bill_payments', 'limit_alerts'];
+    var CLOUD_READY_KEY = 'libertymoney-cloud-ready-v1';
+    function isCloudReadyStored(){ return lsGet(CLOUD_READY_KEY) === '1'; }
+    function setCloudReadyStored(){ lsSet(CLOUD_READY_KEY, '1'); }
+    function clearCloudReadyStored(){ lsSet(CLOUD_READY_KEY, null); }
+    /* O código de preparação única da nuvem (o mesmo de supabase-setup.sql
+       do app principal): quem ainda não rodou cola isto no SQL Editor. */
+    var CLOUD_SETUP_SQL = "-- LibertyMoney.IA — preparação única da nuvem (Supabase)\n--\n-- Cole este código inteiro no SQL Editor do seu projeto Supabase\n-- (menu \"SQL Editor\" > \"New query\"), toque em \"Run\" e pronto:\n-- ele cria as tabelas do app, liga a proteção (RLS) para cada\n-- pessoa só ver os próprios dados e cria a função que apaga a\n-- própria conta. Pode rodar de novo sem medo: nada é duplicado\n-- nem apagado.\n\ncreate table if not exists public.settings (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users (id) on delete cascade,\n  monthly_income_cents integer not null default 0,\n  payday_day integer not null default 5,\n  category_limits text,\n  simple_mode integer,\n  favorites text,\n  last_backup_export_at bigint,\n  last_backup_reminder_at bigint,\n  weekly_summary_dismissed_week text\n);\ncreate unique index if not exists settings_user_id_key\n  on public.settings (user_id);\n\ncreate table if not exists public.transactions (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users (id) on delete cascade,\n  kind text not null,\n  description text not null default '',\n  category text not null default '',\n  amount_cents integer not null default 0,\n  date text not null,\n  payment_method text not null default 'debito'\n);\n\ncreate table if not exists public.goals (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users (id) on delete cascade,\n  name text not null,\n  target_cents integer not null default 0,\n  saved_cents integer not null default 0\n);\n\ncreate table if not exists public.fixed_bills (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users (id) on delete cascade,\n  name text not null,\n  amount_cents integer not null default 0,\n  due_day integer not null default 1,\n  kind text not null default 'fixa',\n  total_installments integer,\n  start_month text\n);\n\ncreate table if not exists public.bill_payments (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users (id) on delete cascade,\n  bill_id bigint not null references public.fixed_bills (id) on delete cascade,\n  month text not null\n);\n\ncreate table if not exists public.limit_alerts (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users (id) on delete cascade,\n  month text not null,\n  category text not null,\n  level integer not null,\n  spent_cents integer not null default 0,\n  limit_cents integer not null default 0,\n  pct integer not null default 0,\n  read integer not null default 0\n);\ncreate unique index if not exists limit_alerts_user_month_category_level_key\n  on public.limit_alerts (user_id, month, category, level);\n\n-- Quem usa a API (pessoas logadas) pode mexer nas tabelas;\n-- a proteção abaixo garante que cada uma só alcança o que é dela.\ngrant select, insert, update, delete\n  on public.settings, public.transactions, public.goals,\n     public.fixed_bills, public.bill_payments, public.limit_alerts\n  to authenticated;\ngrant usage, select on all sequences in schema public to authenticated;\n\nalter table public.settings enable row level security;\nalter table public.transactions enable row level security;\nalter table public.goals enable row level security;\nalter table public.fixed_bills enable row level security;\nalter table public.bill_payments enable row level security;\nalter table public.limit_alerts enable row level security;\n\ndrop policy if exists \"cada um mexe so no que e seu\" on public.settings;\ncreate policy \"cada um mexe so no que e seu\" on public.settings\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\n\ndrop policy if exists \"cada um mexe so no que e seu\" on public.transactions;\ncreate policy \"cada um mexe so no que e seu\" on public.transactions\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\n\ndrop policy if exists \"cada um mexe so no que e seu\" on public.goals;\ncreate policy \"cada um mexe so no que e seu\" on public.goals\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\n\ndrop policy if exists \"cada um mexe so no que e seu\" on public.fixed_bills;\ncreate policy \"cada um mexe so no que e seu\" on public.fixed_bills\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\n\ndrop policy if exists \"cada um mexe so no que e seu\" on public.bill_payments;\ncreate policy \"cada um mexe so no que e seu\" on public.bill_payments\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\n\ndrop policy if exists \"cada um mexe so no que e seu\" on public.limit_alerts;\ncreate policy \"cada um mexe so no que e seu\" on public.limit_alerts\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\n\n-- Apagar a própria conta: a função roda com privilégio de sistema,\n-- mas só apaga quem está logado nela (auth.uid()); as tabelas de\n-- dados somem juntas, pelo \"on delete cascade\" acima.\ncreate or replace function public.delete_own_account()\nreturns void\nlanguage plpgsql\nsecurity definer\nset search_path = ''\nas $$\nbegin\n  if auth.uid() is null then\n    raise exception 'not authenticated';\n  end if;\n  delete from auth.users where id = auth.uid();\nend;\n$$;\nrevoke execute on function public.delete_own_account() from public, anon;\ngrant execute on function public.delete_own_account() to authenticated;\n";
+    function probeCloudTables(){
+      return Promise.all(CLOUD_TABLES.map(function(table){
+        return fetch(SUPABASE_URL + '/rest/v1/' + table + '?select=id&limit=1', {
+          headers: { apikey: SUPABASE_ANON_KEY },
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+        }).then(function(res){
+          return res.status === 404 ? table : null;
+        }).catch(function(){ return 'unreachable'; });
+      })).then(function(results){
+        if (results.indexOf('unreachable') >= 0) return { ready: false, reachable: false, missing: [] };
+        var missing = results.filter(function(r){ return typeof r === 'string'; });
+        return { ready: missing.length === 0, reachable: true, missing: missing };
+      });
+    }
+
+    /* ---------- Dados (PostgREST) — linhas em camelCase, como o servidor ---------- */
+    function num(v){ return typeof v === 'number' && isFinite(v) ? v : 0; }
+    function strOrNull(v){ return typeof v === 'string' ? v : null; }
+    function numOrNull(v){ return typeof v === 'number' && isFinite(v) ? v : null; }
+    function asRows(body){ return Array.isArray(body) ? body : []; }
+    function firstRowId(body){
+      var rows = asRows(body);
+      if (!rows[0] || typeof rows[0].id !== 'number') throw SbError('Não consegui salvar. Tente de novo.', 0);
+      return rows[0].id;
+    }
+    function userEq(userId){ return 'user_id=eq.' + encodeURIComponent(userId); }
+    var SETTINGS_COLUMNS = 'id,user_id,monthly_income_cents,payday_day,category_limits,simple_mode,favorites,last_backup_export_at,last_backup_reminder_at,weekly_summary_dismissed_week';
+    var TX_COLUMNS = 'id,user_id,kind,description,category,amount_cents,date,payment_method';
+    var GOAL_COLUMNS = 'id,user_id,name,target_cents,saved_cents';
+    var BILL_COLUMNS = 'id,user_id,name,amount_cents,due_day,kind,total_installments,start_month';
+    var BILL_PAYMENT_COLUMNS = 'id,user_id,bill_id,month';
+    var LIMIT_ALERT_COLUMNS = 'id,user_id,month,category,level,spent_cents,limit_cents,pct,read';
+    function mapSettingsRow(r){
+      return { id:num(r.id), accountId:String(r.user_id || ''), monthlyIncomeCents:num(r.monthly_income_cents), paydayDay:num(r.payday_day) || 5, categoryLimits:strOrNull(r.category_limits), simpleMode:numOrNull(r.simple_mode), favorites:strOrNull(r.favorites), lastBackupExportAt:numOrNull(r.last_backup_export_at), lastBackupReminderAt:numOrNull(r.last_backup_reminder_at), weeklySummaryDismissedWeek:strOrNull(r.weekly_summary_dismissed_week) };
+    }
+    function mapTxRow(r){
+      return { id:num(r.id), accountId:String(r.user_id || ''), kind: r.kind === 'receita' ? 'receita' : 'despesa', description: typeof r.description === 'string' ? r.description : '', category: typeof r.category === 'string' ? r.category : '', amountCents:num(r.amount_cents), date: typeof r.date === 'string' ? r.date : '', paymentMethod: r.payment_method === 'credito' ? 'credito' : 'debito' };
+    }
+    function mapGoalRow(r){
+      return { id:num(r.id), accountId:String(r.user_id || ''), name: typeof r.name === 'string' ? r.name : '', targetCents:num(r.target_cents), savedCents:num(r.saved_cents) };
+    }
+    function mapBillRow(r){
+      return { id:num(r.id), accountId:String(r.user_id || ''), name: typeof r.name === 'string' ? r.name : '', amountCents:num(r.amount_cents), dueDay:num(r.due_day) || 1, kind: r.kind === 'parcela' ? 'parcela' : 'fixa', totalInstallments:numOrNull(r.total_installments), startMonth:strOrNull(r.start_month) };
+    }
+    function mapBillPaymentRow(r){
+      return { id:num(r.id), accountId:String(r.user_id || ''), billId:num(r.bill_id), month: typeof r.month === 'string' ? r.month : '' };
+    }
+    function mapLimitAlertRow(r){
+      return { id:num(r.id), accountId:String(r.user_id || ''), month: typeof r.month === 'string' ? r.month : '', category: typeof r.category === 'string' ? r.category : '', level:num(r.level), spentCents:num(r.spent_cents), limitCents:num(r.limit_cents), pct:num(r.pct), read:num(r.read) };
+    }
+    function sbGetSettings(token, userId){
+      return sbRest(token, 'GET', '/settings?select=' + SETTINGS_COLUMNS + '&' + userEq(userId) + '&limit=1').then(function(body){
+        var row = asRows(body)[0];
+        return row ? mapSettingsRow(row) : null;
+      });
+    }
+    function loadSettings(token, userId){
+      return sbGetSettings(token, userId).then(function(row){
+        return row || { id:0, accountId:userId, monthlyIncomeCents:0, paydayDay:5, categoryLimits:null, simpleMode:null, favorites:null, lastBackupExportAt:null, lastBackupReminderAt:null, weeklySummaryDismissedWeek:null };
+      });
+    }
+    /* Um upsert (1 chamada); sem índice único no projeto, cai para o
+       caminho antigo (ler, PATCH se existe, POST se não). */
+    function sbSaveSettings(token, userId, patch){
+      var snake = {};
+      if (patch.monthlyIncomeCents !== undefined) snake.monthly_income_cents = patch.monthlyIncomeCents;
+      if (patch.paydayDay !== undefined) snake.payday_day = patch.paydayDay;
+      if (patch.categoryLimits !== undefined) snake.category_limits = patch.categoryLimits;
+      if (patch.simpleMode !== undefined) snake.simple_mode = patch.simpleMode;
+      if (patch.favorites !== undefined) snake.favorites = patch.favorites;
+      if (patch.lastBackupExportAt !== undefined) snake.last_backup_export_at = patch.lastBackupExportAt;
+      if (patch.lastBackupReminderAt !== undefined) snake.last_backup_reminder_at = patch.lastBackupReminderAt;
+      if (patch.weeklySummaryDismissedWeek !== undefined) snake.weekly_summary_dismissed_week = patch.weeklySummaryDismissedWeek;
+      if (Object.keys(snake).length === 0) return Promise.resolve();
+      var payload = { user_id: userId };
+      Object.keys(snake).forEach(function(k){ payload[k] = snake[k]; });
+      return sbRest(token, 'POST', '/settings?on_conflict=user_id', payload, 'resolution=merge-duplicates,return=representation').catch(function(err){
+        if (!(err instanceof Error) || (err.status !== 409 && err.status !== 400)) throw err;
+        /* Sem índice único: o caminho antigo (ler, PATCH se existe, POST se não). */
+        return sbGetSettings(token, userId).then(function(existing){
+          if (existing){
+            return sbRest(token, 'PATCH', '/settings?id=eq.' + existing.id + '&' + userEq(userId), snake);
+          }
+          var full = { user_id: userId, monthly_income_cents: patch.monthlyIncomeCents !== undefined ? patch.monthlyIncomeCents : 0, payday_day: patch.paydayDay !== undefined ? patch.paydayDay : 5 };
+          Object.keys(snake).forEach(function(k){ full[k] = snake[k]; });
+          return sbRest(token, 'POST', '/settings', full, 'return=representation');
+        });
+      });
+    }
+    function sbListTxInRange(token, userId, from, to){
+      return sbRest(token, 'GET', '/transactions?select=' + TX_COLUMNS + '&' + userEq(userId) + '&date=gte.' + from + '&date=lt.' + to + '&order=date.desc,id.desc&limit=10000').then(function(body){
+        return asRows(body).map(mapTxRow);
+      });
+    }
+    function sbListRecentExpenses(token, userId){
+      return sbRest(token, 'GET', '/transactions?select=' + TX_COLUMNS + '&' + userEq(userId) + '&kind=eq.despesa&order=date.desc,id.desc&limit=200').then(function(body){
+        return asRows(body).map(mapTxRow);
+      });
+    }
+    function sbListTxAll(token, userId){
+      return sbRest(token, 'GET', '/transactions?select=' + TX_COLUMNS + '&' + userEq(userId) + '&order=date.desc,id.desc&limit=20000').then(function(body){
+        return asRows(body).map(mapTxRow);
+      });
+    }
+    function sbHasAnyTx(token, userId){
+      return sbRest(token, 'GET', '/transactions?select=id&' + userEq(userId) + '&limit=1').then(function(body){
+        return asRows(body).length > 0;
+      });
+    }
+    function sbInsertTx(token, userId, v){
+      return sbRest(token, 'POST', '/transactions', { user_id: userId, kind: v.kind, description: v.description, category: v.category, amount_cents: v.amountCents, date: v.date, payment_method: v.paymentMethod }, 'return=representation').then(function(body){
+        return { id: firstRowId(body) };
+      });
+    }
+    function sbDeleteTx(token, userId, id){
+      return sbRest(token, 'DELETE', '/transactions?id=eq.' + id + '&' + userEq(userId));
+    }
+    function sbListGoals(token, userId){
+      return sbRest(token, 'GET', '/goals?select=' + GOAL_COLUMNS + '&' + userEq(userId) + '&order=id.asc&limit=500').then(function(body){
+        return asRows(body).map(mapGoalRow);
+      });
+    }
+    function sbInsertGoal(token, userId, v){
+      return sbRest(token, 'POST', '/goals', { user_id: userId, name: v.name, target_cents: v.targetCents, saved_cents: 0 }, 'return=representation').then(function(body){
+        return { id: firstRowId(body) };
+      });
+    }
+    function sbUpdateGoal(token, userId, id, patch){
+      return sbRest(token, 'PATCH', '/goals?id=eq.' + id + '&' + userEq(userId), { saved_cents: patch.savedCents });
+    }
+    function sbDeleteGoal(token, userId, id){
+      return sbRest(token, 'DELETE', '/goals?id=eq.' + id + '&' + userEq(userId));
+    }
+    function sbListBills(token, userId){
+      return sbRest(token, 'GET', '/fixed_bills?select=' + BILL_COLUMNS + '&' + userEq(userId) + '&order=due_day.asc,id.asc&limit=500').then(function(body){
+        return asRows(body).map(mapBillRow);
+      });
+    }
+    function sbInsertBill(token, userId, v){
+      return sbRest(token, 'POST', '/fixed_bills', { user_id: userId, name: v.name, amount_cents: v.amountCents, due_day: v.dueDay, kind: v.kind, total_installments: v.totalInstallments, start_month: v.startMonth }, 'return=representation').then(function(body){
+        return { id: firstRowId(body) };
+      });
+    }
+    function sbDeleteBill(token, userId, id){
+      return sbRest(token, 'DELETE', '/fixed_bills?id=eq.' + id + '&' + userEq(userId));
+    }
+    function sbListBillPayments(token, userId){
+      return sbRest(token, 'GET', '/bill_payments?select=' + BILL_PAYMENT_COLUMNS + '&' + userEq(userId) + '&order=id.asc&limit=20000').then(function(body){
+        return asRows(body).map(mapBillPaymentRow);
+      });
+    }
+    function sbFindBillPayment(token, userId, billId, month){
+      return sbRest(token, 'GET', '/bill_payments?select=' + BILL_PAYMENT_COLUMNS + '&' + userEq(userId) + '&bill_id=eq.' + billId + '&month=eq.' + encodeURIComponent(month) + '&limit=1').then(function(body){
+        var row = asRows(body)[0];
+        return row ? mapBillPaymentRow(row) : null;
+      });
+    }
+    function sbInsertBillPayment(token, userId, v){
+      return sbRest(token, 'POST', '/bill_payments', { user_id: userId, bill_id: v.billId, month: v.month }, 'return=representation').then(function(body){
+        return { id: firstRowId(body) };
+      });
+    }
+    function sbDeleteBillPayment(token, userId, id){
+      return sbRest(token, 'DELETE', '/bill_payments?id=eq.' + id + '&' + userEq(userId));
+    }
+    function sbDeleteBillPaymentsForBill(token, userId, billId){
+      return sbRest(token, 'DELETE', '/bill_payments?bill_id=eq.' + billId + '&' + userEq(userId));
+    }
+    function sbListLimitAlerts(token, userId, month){
+      return sbRest(token, 'GET', '/limit_alerts?select=' + LIMIT_ALERT_COLUMNS + '&' + userEq(userId) + '&month=eq.' + encodeURIComponent(month) + '&order=id.desc&limit=500').then(function(body){
+        return asRows(body).map(mapLimitAlertRow);
+      });
+    }
+    function sbInsertLimitAlert(token, userId, v){
+      return sbRest(token, 'POST', '/limit_alerts', { user_id: userId, month: v.month, category: v.category, level: v.level, spent_cents: v.spentCents, limit_cents: v.limitCents, pct: v.pct, read: 0 }, 'return=representation').then(function(body){
+        return { id: firstRowId(body) };
+      });
+    }
+    function sbUpdateLimitAlert(token, userId, id, patch){
+      var snake = {};
+      if (patch.spentCents !== undefined) snake.spent_cents = patch.spentCents;
+      if (patch.limitCents !== undefined) snake.limit_cents = patch.limitCents;
+      if (patch.pct !== undefined) snake.pct = patch.pct;
+      if (patch.read !== undefined) snake.read = patch.read;
+      return sbRest(token, 'PATCH', '/limit_alerts?id=eq.' + id + '&' + userEq(userId), snake);
+    }
+    function sbDeleteLimitAlert(token, userId, id){
+      return sbRest(token, 'DELETE', '/limit_alerts?id=eq.' + id + '&' + userEq(userId));
+    }
+    function sbDeleteAllUserData(token, userId){
+      return Promise.all([
+        sbRest(token, 'DELETE', '/limit_alerts?' + userEq(userId)),
+        sbRest(token, 'DELETE', '/bill_payments?' + userEq(userId)),
+        sbRest(token, 'DELETE', '/transactions?' + userEq(userId)),
+        sbRest(token, 'DELETE', '/goals?' + userEq(userId)),
+        sbRest(token, 'DELETE', '/fixed_bills?' + userEq(userId)),
+        sbRest(token, 'DELETE', '/settings?' + userEq(userId))
+      ]);
+    }
+    /* Conta nova nasce no Modo simples; falhar aqui nunca pode travar
+       um cadastro ou um login — a linha nasce na primeira gravação. */
+    function ensureSettingsRow(token, userId){
+      return sbGetSettings(token, userId).then(function(row){
+        if (!row) return sbSaveSettings(token, userId, { simpleMode: 1 }).catch(function(){});
+      }).catch(function(){});
+    }
+
+    /* ---------- Leituras em cache (v45): 5 min, só em memória ---------- */
+    var readCache = {};
+    var READ_TTL_MS = 5 * 60 * 1000;
+    function cachedRead(key, fn){
+      var hit = readCache[key];
+      if (hit && Date.now() - hit.at < READ_TTL_MS) return Promise.resolve(hit.data);
+      return Promise.resolve().then(fn).then(function(data){
+        readCache[key] = { at: Date.now(), data: data };
+        return data;
+      });
+    }
+    function invalidateReads(prefixes){
+      Object.keys(readCache).forEach(function(k){
+        for (var i = 0; i < prefixes.length; i++){
+          if (k.indexOf(prefixes[i]) === 0){ delete readCache[k]; break; }
+        }
+      });
+    }
+    function invalidateTxReads(){ invalidateReads(['summary:', 'txlist:', 'alerts:', 'notices:']); }
+    function invalidateSettingsReads(){ invalidateReads(['settings', 'summary:', 'alerts:', 'notices:']); }
+    function invalidateBillReads(){ invalidateReads(['summary:', 'notices:']); }
+    function invalidateGoalReads(){ invalidateReads(['summary:']); }
+    function invalidateAllReads(){ readCache = {}; }
+
+    /* ================= Lógica pura (server/src/budget.ts) ================= */
     function todayParts(){
       var parts = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Campo_Grande', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date());
       function get(t){ for (var i=0;i<parts.length;i++) if (parts[i].type === t) return Number(parts[i].value || 0); return 0; }
@@ -1237,51 +1705,35 @@
     }
     function monthIndex(month){ var p = String(month).split('-'); return Number(p[0]||0)*12 + (Number(p[1]||0)-1); }
     function monthFromIndex(idx){ var y = Math.floor(idx/12), m = (idx%12)+1; return y+'-'+String(m).padStart(2,'0'); }
-    function createSessionLocal(accountId){
-      function uuid(){ return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c==='x'? r : (r&0x3|0x8)).toString(16); })); }
-      var token = (uuid()+uuid()).replace(/-/g,'');
-      DB.sessions[token] = accountId;
-      persistDB();
-      return token;
+    function monthNameShortLocal(key){
+      var p = String(key || '').split('-');
+      return MONTH_NAMES[Number(p[1] || 1) - 1] || '';
     }
-    function requireSessionLocal(token){
-      var accountId = DB.sessions[token];
-      if (!accountId) throw new Error('Entre na sua conta para ver seus dados.');
-      var account = null;
-      for (var i=0;i<DB.accounts.length;i++) if (DB.accounts[i].id === accountId) account = DB.accounts[i];
-      if (!account) throw new Error('Entre na sua conta para ver seus dados.');
-      return account;
-    }
-    function loadSettingsLocal(accountId){
-      var s = DB.settings[accountId];
-      return s ? { monthlyIncomeCents:s.monthlyIncomeCents, paydayDay:s.paydayDay, categoryLimits:(typeof s.categoryLimits === 'string' ? s.categoryLimits : null), simpleMode:(s.simpleMode === undefined || s.simpleMode === null ? null : s.simpleMode), favorites:(typeof s.favorites === 'string' ? s.favorites : null), lastBackupExportAt:(typeof s.lastBackupExportAt === 'number' ? s.lastBackupExportAt : null), lastBackupReminderAt:(typeof s.lastBackupReminderAt === 'number' ? s.lastBackupReminderAt : null), weeklySummaryDismissedWeek:(typeof s.weeklySummaryDismissedWeek === 'string' ? s.weeklySummaryDismissedWeek : null) } : { monthlyIncomeCents:0, paydayDay:5, categoryLimits:null, simpleMode:null, favorites:null, lastBackupExportAt:null, lastBackupReminderAt:null, weeklySummaryDismissedWeek:null };
-    }
-    /* Salva campos dos ajustes da conta, criando a linha se ela ainda
-       não existe — igual ao updateSettingsRow do principal v34. */
-    function updateSettingsRowLocal(accountId, patch){
-      var row = DB.settings[accountId];
-      if (row){ Object.keys(patch).forEach(function(k){ row[k] = patch[k]; }); }
-      else {
-        DB.settings[accountId] = { monthlyIncomeCents:0, paydayDay:5, categoryLimits:null, simpleMode:null, favorites:null, lastBackupExportAt:null, lastBackupReminderAt:null, weeklySummaryDismissedWeek:null };
-        Object.keys(patch).forEach(function(k){ DB.settings[accountId][k] = patch[k]; });
-      }
-      persistDB();
-    }
-    /* ---------- Lógica pura das 3 melhorias (server/src/budget.ts) ----------
-       Sem banco, sem servidor — o cálculo é o mesmo do principal v32:
-       1. "Posso gastar hoje?": o que sobra no mês (renda + entradas −
-       gastos − contas fixas que faltam pagar) dividido pelos dias que
-       faltam no mês, contando hoje. A reserva de meta NÃO entra na
-       conta: o app não guarda quanto a pessoa separou para a meta EM
-       CADA MÊS (só o total guardado até hoje), então inventar um
-       desconto mensal mentiria.
-       2. "Gastei de novo": favoritos fixos no topo + gastos recentes
-       distintos (mesma descrição e mesmo valor contam uma vez só).
-       3. Modo simples: só o interruptor; a tela é o cliente que decide. */
     function daysLeftInMonth(dayOfMonth, daysInMonth){ return Math.max(1, daysInMonth - dayOfMonth + 1); }
     function computeDailyBudget(remainingCents, daysLeft){
       if (daysLeft <= 0) return Math.max(0, remainingCents);
       return Math.max(0, Math.floor(remainingCents / daysLeft));
+    }
+    /* ---------- Crédito à vista: o mês que vale é o do vencimento ----------
+       Débito conta no mês do lançamento. Crédito à vista cai na fatura do
+       mês seguinte (mesma data, um mês depois) — e é lá que passa a contar
+       no saldo, no resumo da semana e nos limites. EXCEÇÃO (v40): o cartão
+       "Hoje você pode gastar" desconta TAMBÉM o crédito lançado neste mês. */
+    function effectiveDateLocal(date, paymentMethod){
+      if (paymentMethod !== 'credito') return date;
+      var p = String(date).split('-');
+      var y = Number(p[0] || 0), m = Number(p[1] || 0), d = Number(p[2] || 0);
+      var ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+      var nd = Math.min(d, daysInMonthLocal(ny, nm));
+      return toISODateLocal({ y: ny, m: nm, d: nd });
+    }
+    function effectiveMonthLocal(date, paymentMethod){
+      return effectiveDateLocal(date, paymentMethod).slice(0, 7);
+    }
+    function nextMonthKeyLocal(month){
+      var p = String(month).split('-');
+      var y = Number(p[0] || 0), m = Number(p[1] || 0);
+      return m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0');
     }
     function parseFavorites(raw){
       if (!raw) return [];
@@ -1297,12 +1749,14 @@
           var amount = item.amount_cents;
           if (!description || !category || typeof amount !== 'number' || Math.floor(amount) !== amount || amount <= 0) continue;
           if (description.length > 80 || category.length > 40) continue;
-          out.push({ description:description, category:category, amount_cents:amount });
+          /* Favorito antigo, sem a forma de pagamento, é débito — como sempre foi. */
+          out.push({ description:description, category:category, amount_cents:amount, payment_method: item.payment_method === 'credito' ? 'credito' : 'debito' });
         }
         return out;
       }catch(e){ return []; }
     }
-    function repeatKey(e){ return String(e.description).trim().toLowerCase() + '|' + e.amount_cents; }
+    /* O mesmo gasto no débito e no crédito são repetições diferentes. */
+    function repeatKey(e){ return String(e.description).trim().toLowerCase() + '|' + e.amount_cents + '|' + (e.payment_method || 'debito'); }
     function mergeRepeats(favorites, recentExpenses, max){
       max = max || 6;
       var out = [], seen = {};
@@ -1310,14 +1764,14 @@
         var key = repeatKey(f);
         if (seen[key]) return;
         seen[key] = true;
-        out.push({ description:f.description, category:f.category, amount_cents:f.amount_cents, favorite:true });
+        out.push({ description:f.description, category:f.category, amount_cents:f.amount_cents, payment_method:f.payment_method || 'debito', favorite:true });
       });
       for (var i=0;i<recentExpenses.length;i++){
         if (out.length >= max) break;
         var e = recentExpenses[i], key = repeatKey(e);
         if (seen[key]) continue;
         seen[key] = true;
-        out.push({ description:e.description, category:e.category, amount_cents:e.amount_cents, favorite:false });
+        out.push({ description:e.description, category:e.category, amount_cents:e.amount_cents, payment_method:e.payment_method || 'debito', favorite:false });
       }
       return out.slice(0, max);
     }
@@ -1325,13 +1779,8 @@
       var key = repeatKey(item);
       var rest = favorites.filter(function(f){ return repeatKey(f) !== key; });
       if (!favorite) return rest;
-      return rest.concat([{ description:item.description, category:item.category, amount_cents:item.amount_cents }]);
+      return rest.concat([{ description:item.description, category:item.category, amount_cents:item.amount_cents, payment_method:item.payment_method || 'debito' }]);
     }
-    /* ---------- Avisos do Início (server/src/budget.ts do principal v34) ----------
-       Lembrete mensal de backup, resumo da semana (segunda a domingo) e
-       contas fixas que vencem hoje ou amanhã. As datas aqui são só
-       ano/mês/dia, calculadas em UTC para nenhum fuso ou horário de
-       verão mexer no dia. */
     function daysInMonthLocal(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
     function toISODateLocal(p){ return p.y + '-' + String(p.m).padStart(2,'0') + '-' + String(p.d).padStart(2,'0'); }
     function addDaysLocal(p, n){
@@ -1340,7 +1789,7 @@
     }
     function mondayOfWeekLocal(y, m, d){
       var dt = new Date(Date.UTC(y, m - 1, d));
-      var dow = dt.getUTCDay(); // 0 = domingo
+      var dow = dt.getUTCDay();
       var back = dow === 0 ? 6 : dow - 1;
       return addDaysLocal({ y:y, m:m, d:d }, -back);
     }
@@ -1356,22 +1805,12 @@
       function get(t){ for (var i=0;i<parts.length;i++) if (parts[i].type === t) return parts[i].value; return ''; }
       return get('year') + '-' + get('month');
     }
-    /* Regra do lembrete mensal de backup — no máximo 1 vez por mês, por
-       conta, e nunca para cobrar todo dia: só aparece quando há dados
-       para guardar, quando faz mais de 30 dias desde a última cópia
-       exportada (ou nunca exportou) e quando o lembrete ainda não
-       apareceu neste mês. */
     function shouldShowBackupReminderLocal(args){
       if (!args.hasData) return false;
       if (args.lastExportAtMs !== null && args.lastExportAtMs !== undefined && args.nowMs - args.lastExportAtMs < 30 * DAY_MS_LOCAL) return false;
       if (args.lastReminderAtMs !== null && args.lastReminderAtMs !== undefined && monthKeyFromMsLocal(args.lastReminderAtMs) === monthKeyFromMsLocal(args.nowMs)) return false;
       return true;
     }
-    /* Contas fixas que vencem hoje ou amanhã e ainda não foram pagas
-       neste mês. Só vale o vencimento DESTE mês: conta com dia 31 num
-       mês de 30 dias vence no dia 30; e no último dia do mês, "amanhã"
-       já é o mês seguinte — essa conta aparece como "hoje" quando o
-       dia 1 chegar. No máximo 4, com as de hoje primeiro. */
     function dueBillsForNoticeLocal(bills, today){
       var dim = daysInMonthLocal(today.y, today.m);
       var out = [];
@@ -1388,12 +1827,6 @@
       });
       return out.slice(0, 4);
     }
-    /* ---------- Limites saudáveis + avisos dentro do app ----------
-       Porte fiel de server/src/actions.ts do principal v28: limites
-       em % da renda, padrões pela regra 50/30/20 somando 85% (os
-       outros 15% ficam para guardar). Mercado e Compras nascem em 0
-       (sem limite) porque já estão dentro de Alimentação/Outros no
-       espírito da regra; a pessoa liga se quiser. */
     var LIMIT_DEFAULTS = { 'Moradia':30, 'Alimentação':15, 'Mercado':0, 'Transporte':10, 'Saúde':10, 'Lazer':10, 'Compras':0, 'Educação':5, 'Outros':5 };
     var LIMIT_ORDER = ['Moradia','Alimentação','Mercado','Transporte','Saúde','Lazer','Compras','Educação','Outros'];
     function loadLimitsLocal(s){
@@ -1408,7 +1841,7 @@
               if (typeof v === 'number' && isFinite(v)) out[k] = Math.min(100, Math.max(0, Math.round(v)));
             });
           }
-        }catch(e){ /* limites guardados ilegíveis: volta aos padrões, sem travar nada */ }
+        }catch(e){}
       }
       return out;
     }
@@ -1417,61 +1850,6 @@
       var extra = Object.keys(limits).filter(function(c){ return LIMIT_ORDER.indexOf(c) < 0; }).sort().map(function(c){ return { category:c, pct:limits[c] || 0 }; });
       return ordered.concat(extra);
     }
-    /* Confere os gastos do mês contra os limites saudáveis da conta e
-       deixa a lista de avisos igual à realidade: cria o aviso que
-       falta (um por categoria e nível — 80% atenção, 100% passou),
-       atualiza os valores dos que continuam valendo e apaga os que não
-       valem mais (a pessoa apagou gasto ou aumentou o limite). Devolve
-       os avisos CRIADOS nesta conferência — é assim que quem acabou
-       de salvar um gasto sabe na hora se ele cruzou um limite. Roda
-       ao abrir o app, ao trocar de mês e depois de cada lançamento. */
-    function evaluateLimitAlertsLocal(accountId, month){
-      var s = loadSettingsLocal(accountId);
-      var limits = loadLimitsLocal(s);
-      var income = s.monthlyIncomeCents;
-      var spentByCat = {};
-      accountTxs(accountId).forEach(function(t){
-        if (t.kind !== 'despesa' || t.date.indexOf(month) !== 0) return;
-        spentByCat[t.category] = (spentByCat[t.category] || 0) + t.amountCents;
-      });
-      var existing = DB.limitAlerts.filter(function(a){ return a.accountId === accountId && a.month === month; });
-      var catSet = {};
-      Object.keys(limits).forEach(function(c){ catSet[c] = true; });
-      existing.forEach(function(a){ catSet[a.category] = true; });
-      var created = [];
-      var changed = false;
-      Object.keys(catSet).forEach(function(category){
-        var pctLimit = limits[category] || 0;
-        var limitCents = income > 0 && pctLimit > 0 ? Math.floor((income * pctLimit) / 100) : 0;
-        var spent = spentByCat[category] || 0;
-        var ratio = limitCents > 0 ? spent / limitCents : 0;
-        var pctNow = limitCents > 0 ? Math.round(ratio * 100) : 0;
-        var desired = ratio >= 1 ? [100, 80] : (ratio >= 0.8 ? [80] : []);
-        existing.forEach(function(row){
-          if (row.category !== category) return;
-          if (desired.indexOf(row.level) < 0){
-            DB.limitAlerts = DB.limitAlerts.filter(function(a){ return a.id !== row.id; });
-            changed = true;
-          } else if (row.spentCents !== spent || row.limitCents !== limitCents || row.pct !== pctNow){
-            row.spentCents = spent; row.limitCents = limitCents; row.pct = pctNow;
-            changed = true;
-          }
-        });
-        desired.forEach(function(level){
-          var has = existing.some(function(a){ return a.category === category && a.level === level; });
-          if (has) return;
-          DB.limitAlerts.push({ id:nextId('alert'), accountId:accountId, month:month, category:category, level:level, spentCents:spent, limitCents:limitCents, pct:pctNow, read:0 });
-          changed = true;
-          created.push({ category:category, level:level, spent_cents:spent, limit_cents:limitCents, pct:pctNow });
-        });
-      });
-      if (changed) persistDB();
-      return created;
-    }
-    function accountTxs(accountId){ return DB.transactions.filter(function(t){ return t.accountId === accountId; }); }
-    function accountBills(accountId){ return DB.bills.filter(function(b){ return b.accountId === accountId; }); }
-    function accountGoals(accountId){ return DB.goals.filter(function(g){ return g.accountId === accountId; }); }
-    function accountPayments(accountId){ return DB.billPayments.filter(function(p){ return p.accountId === accountId; }); }
     function billInfoLocal(bill, paidCount, month){
       if (bill.kind !== 'parcela' || !bill.totalInstallments || !bill.startMonth){
         return { paidInstallments:paidCount, remainingInstallments:null, remainingCents:null, currentInstallment:null, endMonth:null, finished:false, activeThisMonth:true };
@@ -1491,8 +1869,7 @@
         activeThisMonth: !finished && current !== null
       };
     }
-    function paidMaps(accountId, month){
-      var payments = accountPayments(accountId);
+    function paidMapsFrom(payments, month){
       var paidIds = {}, paidCounts = {};
       payments.forEach(function(p){
         paidCounts[p.billId] = (paidCounts[p.billId]||0) + 1;
@@ -1500,19 +1877,47 @@
       });
       return { paidIds:paidIds, paidCounts:paidCounts };
     }
-    function monthDataLocal(accountId, month){
-      var s = loadSettingsLocal(accountId);
+    function txOutLocal(t){
+      return { id:t.id, kind:t.kind, description:t.description, category:t.category, amount_cents:t.amountCents, date:t.date, payment_method:t.paymentMethod, due_month: t.paymentMethod === 'credito' ? effectiveMonthLocal(t.date, t.paymentMethod) : null };
+    }
+    /* A "Próxima fatura" de um mês: os gastos no crédito LANÇADOS naquele
+       mês, que vencem no mês seguinte. */
+    function nextBillOfLocal(txs, month){
+      var items = txs.filter(function(t){ return t.kind === 'despesa' && t.paymentMethod === 'credito' && t.date.indexOf(month) === 0; })
+        .sort(function(a, b){ return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1); });
+      return { totalCents: items.reduce(function(a, t){ return a + t.amountCents; }, 0), dueMonth: nextMonthKeyLocal(month), items: items };
+    }
+    /* O intervalo que pode CONTAR no mês (pelo mês de vencimento): débito
+       lançado no mês + crédito lançado no mês anterior. */
+    function effectiveMonthDateRangeLocal(month){
+      var prev = monthFromIndex(monthIndex(month) - 1);
+      return { from: prev + '-01', to: nextMonthKeyLocal(month) + '-01' };
+    }
+    /* Tudo que o resumo do mês precisa, em 4 leituras PARALELAS (v45). */
+    function loadMonthParts(token, userId, month){
+      var range = effectiveMonthDateRangeLocal(month);
+      return Promise.all([
+        loadSettings(token, userId),
+        sbListTxInRange(token, userId, range.from, range.to),
+        sbListBills(token, userId),
+        sbListBillPayments(token, userId)
+      ]).then(function(res){
+        return { settings: res[0], txs: res[1], bills: res[2], payments: res[3] };
+      });
+    }
+    function computeMonthData(parts, month){
+      var s = parts.settings, txs = parts.txs, bills = parts.bills, payments = parts.payments;
       var receitas = 0, spent = 0;
-      accountTxs(accountId).forEach(function(t){
-        if (t.date.indexOf(month) !== 0) return;
+      txs.forEach(function(t){
+        if (effectiveMonthLocal(t.date, t.paymentMethod) !== month) return;
         if (t.kind === 'receita') receitas += t.amountCents; else spent += t.amountCents;
       });
-      var maps = paidMaps(accountId, month);
-      var unpaid = accountBills(accountId).filter(function(b){
+      var maps = paidMapsFrom(payments, month);
+      var unpaid = bills.filter(function(b){
         if (maps.paidIds[b.id]) return false;
         if (b.kind === 'parcela') return billInfoLocal(b, maps.paidCounts[b.id]||0, month).currentInstallment !== null;
         return true;
-      }).reduce(function(a,b){ return a + b.amountCents; }, 0);
+      }).reduce(function(a, b){ return a + b.amountCents; }, 0);
       var income = s.monthlyIncomeCents + receitas;
       return {
         incomeCents: income,
@@ -1522,497 +1927,616 @@
         pctUsed: income > 0 ? Math.min(100, Math.round((spent/income)*100)) : 0
       };
     }
-    function billShapeLocal(b, maps, month){
-      var info = billInfoLocal(b, maps.paidCounts[b.id]||0, month);
-      return {
-        id:b.id, name:b.name, amount_cents:b.amountCents, due_day:b.dueDay,
-        paid: !!maps.paidIds[b.id], kind:b.kind,
-        total_installments:b.totalInstallments, paid_installments:info.paidInstallments,
-        remaining_installments:info.remainingInstallments, remaining_cents:info.remainingCents,
-        current_installment:info.currentInstallment, start_month:b.startMonth,
-        end_month:info.endMonth, finished:info.finished, active_this_month:info.activeThisMonth
-      };
-    }
-    function txShapeLocal(t){
-      return { id:t.id, kind:t.kind, description:t.description, category:t.category, amount_cents:t.amountCents, date:t.date };
-    }
-    function deleteAccountAndDataLocal(accountId){
-      Object.keys(DB.sessions).forEach(function(tok){ if (DB.sessions[tok] === accountId) delete DB.sessions[tok]; });
-      DB.limitAlerts = DB.limitAlerts.filter(function(a){ return a.accountId !== accountId; });
-      DB.billPayments = DB.billPayments.filter(function(p){ return p.accountId !== accountId; });
-      DB.transactions = DB.transactions.filter(function(t){ return t.accountId !== accountId; });
-      DB.goals = DB.goals.filter(function(g){ return g.accountId !== accountId; });
-      DB.bills = DB.bills.filter(function(b){ return b.accountId !== accountId; });
-      delete DB.settings[accountId];
-      DB.accounts = DB.accounts.filter(function(a){ return a.id !== accountId; });
-      persistDB();
+    /* Confere os gastos do mês contra os limites saudáveis e deixa a
+       tabela de avisos igual à realidade (um por categoria e nível).
+       Devolve os avisos CRIADOS e a lista final do mês. */
+    function evaluateLimitAlerts(token, userId, month){
+      var range = effectiveMonthDateRangeLocal(month);
+      return Promise.all([
+        loadSettings(token, userId),
+        sbListTxInRange(token, userId, range.from, range.to),
+        sbListLimitAlerts(token, userId, month)
+      ]).then(function(res){
+        var s = res[0], txs = res[1], existing = res[2];
+        var limits = loadLimitsLocal(s);
+        var income = s.monthlyIncomeCents;
+        var spentByCat = {};
+        txs.forEach(function(t){
+          if (t.kind !== 'despesa' || effectiveMonthLocal(t.date, t.paymentMethod) !== month) return;
+          spentByCat[t.category] = (spentByCat[t.category] || 0) + t.amountCents;
+        });
+        var catSet = {};
+        Object.keys(limits).forEach(function(c){ catSet[c] = true; });
+        existing.forEach(function(a){ catSet[a.category] = true; });
+        var created = [];
+        var deletedIds = {};
+        var updated = {};
+        var writeOps = [];
+        var newInserts = [];
+        Object.keys(catSet).forEach(function(category){
+          var pctLimit = limits[category] || 0;
+          var limitCents = income > 0 && pctLimit > 0 ? Math.floor((income * pctLimit) / 100) : 0;
+          var spent = spentByCat[category] || 0;
+          var ratio = limitCents > 0 ? spent / limitCents : 0;
+          var pctNow = limitCents > 0 ? Math.round(ratio * 100) : 0;
+          var desired = ratio >= 1 ? [100, 80] : (ratio >= 0.8 ? [80] : []);
+          existing.forEach(function(row){
+            if (row.category !== category) return;
+            if (desired.indexOf(row.level) < 0){
+              deletedIds[row.id] = true;
+              writeOps.push(sbDeleteLimitAlert(token, userId, row.id));
+            } else if (row.spentCents !== spent || row.limitCents !== limitCents || row.pct !== pctNow){
+              updated[row.id] = { spentCents: spent, limitCents: limitCents, pct: pctNow };
+              writeOps.push(sbUpdateLimitAlert(token, userId, row.id, { spentCents: spent, limitCents: limitCents, pct: pctNow }));
+            }
+          });
+          desired.forEach(function(level){
+            var has = existing.some(function(a){ return a.category === category && a.level === level; });
+            if (has) return;
+            var info = { category: category, level: level, spent_cents: spent, limit_cents: limitCents, pct: pctNow };
+            created.push(info);
+            newInserts.push({ info: info, done: sbInsertLimitAlert(token, userId, { month: month, category: category, level: level, spentCents: spent, limitCents: limitCents, pct: pctNow }) });
+          });
+        });
+        return Promise.all(writeOps.concat(newInserts.map(function(n){ return n.done; }))).then(function(){
+          return Promise.all(newInserts.map(function(n){
+            return n.done.then(function(r){
+              return { id: r.id, accountId: userId, month: month, category: n.info.category, level: n.info.level, spentCents: n.info.spent_cents, limitCents: n.info.limit_cents, pct: n.info.pct, read: 0 };
+            });
+          })).then(function(createdRows){
+            var rows = existing.filter(function(a){ return !deletedIds[a.id]; }).map(function(a){
+              var u = updated[a.id];
+              if (!u) return a;
+              return { id:a.id, accountId:a.accountId, month:a.month, category:a.category, level:a.level, spentCents:u.spentCents, limitCents:u.limitCents, pct:u.pct, read:a.read };
+            }).concat(createdRows).sort(function(a, b){ return b.id - a.id; });
+            return { created: created, rows: rows };
+          });
+        });
+      });
     }
 
+    /* =====================================================================
+       CAMADA DE DADOS — as ações de server/src/actions.ts do principal v45,
+       com as mesmas entradas, respostas e regras, falando direto com o
+       Supabase. Dinheiro sempre em centavos (inteiros).
+       ===================================================================== */
     var api = {
+      getCloudStatus: function(){
+        return probeCloudTables();
+      },
       registerAccount: function(args){
         return Promise.resolve().then(function(){
-          var name = String(args.name||'').trim();
-          var email = String(args.email||'').trim().toLowerCase();
+          var name = String(args.name || '').trim();
+          var email = String(args.email || '').trim().toLowerCase();
           if (name.length < 2) throw new Error('Digite seu nome');
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Digite um e-mail válido');
-          for (var i=0;i<DB.accounts.length;i++) if (DB.accounts[i].email === email)
-            throw new Error('Este e-mail já tem uma conta. Toque em “Entrar” e use a sua senha.');
-          var id = nextId('account');
-          DB.accounts.push({ id:id, name:name, email:email, passHash:args.pass_hash });
-          /* Conta nova nasce no Modo simples (só o essencial na tela):
-             quem está chegando vê o app mais fácil; quem já tem conta
-             não muda nada, porque o modo simples dela continua sem
-             escolha (NULL) — igual ao principal v32. */
-          DB.settings[id] = { monthlyIncomeCents:0, paydayDay:5, categoryLimits:null, simpleMode:1, favorites:null, lastBackupExportAt:null, lastBackupReminderAt:null, weeklySummaryDismissedWeek:null };
-          var token = createSessionLocal(id);
-          persistDB();
-          return { id:id, name:name, email:email, session_token:token };
+          if (String(args.password || '').length < 6) throw new Error('A senha precisa de pelo menos 6 caracteres.');
+          return signUpSb(email, args.password, name).then(function(res){
+            if (!res.session){
+              /* Cadastro feito, mas sem sessão: o projeto pede confirmação
+                 de e-mail e a pessoa entra depois de abrir o link. */
+              return { id: res.user.id, name: name, email: email, session_token: '', refresh_token: '', needs_confirmation: true };
+            }
+            var s = res.session;
+            return ensureSettingsRow(s.accessToken, s.user.id).then(function(){
+              return { id: s.user.id, name: s.user.name || name, email: s.user.email, session_token: s.accessToken, refresh_token: s.refreshToken, needs_confirmation: false };
+            });
+          });
         });
       },
       loginAccount: function(args){
         return Promise.resolve().then(function(){
-          var email = String(args.email||'').trim().toLowerCase();
-          var account = null;
-          for (var i=0;i<DB.accounts.length;i++) if (DB.accounts[i].email === email) account = DB.accounts[i];
-          if (!account || account.passHash !== args.pass_hash)
-            throw new Error('E-mail ou senha não conferem. Confira e tente de novo.');
-          var token = createSessionLocal(account.id);
-          return { id:account.id, name:account.name, email:account.email, session_token:token };
+          var email = String(args.email || '').trim().toLowerCase();
+          if (String(args.password || '').length < 6) throw new Error('A senha precisa de pelo menos 6 caracteres.');
+          return signInSb(email, args.password).then(function(s){
+            return ensureSettingsRow(s.accessToken, s.user.id).then(function(){
+              return { id: s.user.id, name: s.user.name, email: s.user.email, session_token: s.accessToken, refresh_token: s.refreshToken, needs_confirmation: false };
+            });
+          });
+        });
+      },
+      refreshSession: function(args){
+        return refreshAccessTokenSb(args.refresh_token).then(function(s){
+          return { id: s.user.id, name: s.user.name, email: s.user.email, session_token: s.accessToken, refresh_token: s.refreshToken, needs_confirmation: false };
         });
       },
       deleteAccount: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          deleteAccountAndDataLocal(account.id);
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbDeleteAllUserData(token, userId).then(function(){
+            return deleteOwnAuthUserSb(token).catch(function(){});
+          }).then(function(){
+            return signOutSb(token).catch(function(){});
+          }).then(function(){ return { ok: true }; });
         });
       },
       endSession: function(args){
-        return Promise.resolve().then(function(){
-          delete DB.sessions[args.session_token];
-          persistDB();
-          return { ok:true };
-        });
+        return signOutSb(args.session_token).catch(function(){}).then(function(){ return { ok: true }; });
       },
       getMonthSummary: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id, month = args.month;
-          var s = loadSettingsLocal(accountId);
-          var data = monthDataLocal(accountId, month);
-          var bills = accountBills(accountId).slice().sort(function(a,b){ return a.dueDay - b.dueDay; });
-          var maps = paidMaps(accountId, month);
-          var goals = accountGoals(accountId).slice().sort(function(a,b){ return a.id - b.id; });
-          var txs = accountTxs(accountId).slice().sort(function(a,b){ return b.date === a.date ? b.id - a.id : (b.date < a.date ? -1 : 1); });
-          var recent = txs.filter(function(t){ return t.date.indexOf(month) === 0; }).slice(0,5);
-          var days = daysUntilPayday(s.paydayDay);
-          /* "Posso gastar hoje?": só vale no mês atual — em outro mês,
-             os dois ficam em null e a tela esconde o cartão. */
-          var tp = todayParts();
-          var currentMonthKey = tp.y + '-' + String(tp.m).padStart(2,'0');
-          var isCurrentMonth = month === currentMonthKey;
-          var daysInMonth = new Date(tp.y, tp.m, 0).getDate();
-          var daysLeft = isCurrentMonth ? daysLeftInMonth(tp.d, daysInMonth) : null;
-          var dailyCents = daysLeft === null ? 0 : computeDailyBudget(data.availableCents, daysLeft);
-          /* "Gastei de novo": os gastos mais recentes (de qualquer mês,
-             do mais novo para o mais antigo), com os favoritos fixos no topo. */
-          var favorites = parseFavorites(s.favorites);
-          var repeats = mergeRepeats(favorites, txs.filter(function(t){ return t.kind === 'despesa'; }).map(function(t){ return { description:t.description, category:t.category, amount_cents:t.amountCents }; }));
-          return {
-            monthly_income_cents: s.monthlyIncomeCents,
-            payday_day: s.paydayDay,
-            income_cents: data.incomeCents,
-            spent_cents: data.spentCents,
-            available_cents: data.availableCents,
-            unpaid_bills_cents: data.unpaidBillsCents,
-            pct_used: data.pctUsed,
-            days_until_payday: days,
-            per_day_cents: days > 0 ? Math.max(0, Math.floor(data.availableCents / days)) : data.availableCents,
-            remaining_cents: data.availableCents,
-            days_left_in_month: daysLeft,
-            daily_cents: dailyCents,
-            repeats: repeats,
-            bills: bills.map(function(b){ return billShapeLocal(b, maps, month); }),
-            goals: goals.map(function(g){ return { id:g.id, name:g.name, target_cents:g.targetCents, saved_cents:g.savedCents }; }),
-            recent: recent.map(txShapeLocal)
-          };
+        var month = args.month;
+        return cachedRead('summary:' + month, function(){
+          return callWithAuth(args.session_token, function(token){
+            var userId = requireUserId(token);
+            return Promise.all([
+              loadMonthParts(token, userId, month),
+              sbListGoals(token, userId),
+              sbListRecentExpenses(token, userId)
+            ]).then(function(res){
+              var parts = res[0], goals = res[1], recentTx = res[2];
+              var s = parts.settings;
+              var data = computeMonthData(parts, month);
+              var txs = parts.txs, bills = parts.bills, payments = parts.payments;
+              var tp = todayParts();
+              var currentMonthKey = tp.y + '-' + String(tp.m).padStart(2, '0');
+              var isCurrentMonth = month === currentMonthKey;
+              var daysInMonth = new Date(tp.y, tp.m, 0).getDate();
+              var daysLeft = isCurrentMonth ? daysLeftInMonth(tp.d, daysInMonth) : null;
+              var maps = paidMapsFrom(payments, month);
+              var recent = txs.filter(function(t){ return t.date.indexOf(month) === 0; }).slice(0, 5);
+              var days = daysUntilPayday(s.paydayDay);
+              var favorites = parseFavorites(s.favorites);
+              var repeats = mergeRepeats(favorites, recentTx.map(function(t){ return { description: t.description, category: t.category, amount_cents: t.amountCents, payment_method: t.paymentMethod }; }));
+              var nextBill = nextBillOfLocal(txs, month);
+              /* "Hoje você pode gastar" (v40): o cartão do dia desconta
+                 TAMBÉM o crédito lançado neste mês (a próxima fatura).
+                 Sem dupla contagem: esse crédito NÃO está nos gastos do
+                 mês por vencimento, e o crédito do mês passado que vence
+                 neste JÁ está lá e NÃO está na próxima fatura. */
+              var dailyRemainingCents = data.availableCents - nextBill.totalCents;
+              var dailyCents = daysLeft === null ? 0 : computeDailyBudget(dailyRemainingCents, daysLeft);
+              return {
+                monthly_income_cents: s.monthlyIncomeCents,
+                payday_day: s.paydayDay,
+                income_cents: data.incomeCents,
+                spent_cents: data.spentCents,
+                available_cents: data.availableCents,
+                unpaid_bills_cents: data.unpaidBillsCents,
+                pct_used: data.pctUsed,
+                days_until_payday: days,
+                per_day_cents: days > 0 ? Math.max(0, Math.floor(data.availableCents / days)) : data.availableCents,
+                remaining_cents: dailyRemainingCents,
+                days_left_in_month: daysLeft,
+                daily_cents: dailyCents,
+                repeats: repeats,
+                next_bill_cents: nextBill.totalCents,
+                next_bill_due_month: nextBill.dueMonth,
+                next_bill_items: nextBill.items.map(txOutLocal),
+                bills: bills.map(function(b){
+                  var info = billInfoLocal(b, maps.paidCounts[b.id] || 0, month);
+                  return { id:b.id, name:b.name, amount_cents:b.amountCents, due_day:b.dueDay, paid: !!maps.paidIds[b.id], kind:b.kind, total_installments:b.totalInstallments, paid_installments:info.paidInstallments, remaining_installments:info.remainingInstallments, remaining_cents:info.remainingCents, current_installment:info.currentInstallment, start_month:b.startMonth, end_month:info.endMonth, finished:info.finished, active_this_month:info.activeThisMonth };
+                }),
+                goals: goals.map(function(g){ return { id:g.id, name:g.name, target_cents:g.targetCents, saved_cents:g.savedCents }; }),
+                recent: recent.map(txOutLocal)
+              };
+            });
+          });
         });
       },
       listTransactions: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id, month = args.month;
-          var s = loadSettingsLocal(accountId);
-          var all = accountTxs(accountId).slice().sort(function(a,b){ return b.date === a.date ? b.id - a.id : (b.date < a.date ? -1 : 1); });
-          var inMonth = all.filter(function(t){ return t.date.indexOf(month) === 0; });
-          var receitas = 0, spent = 0, catSet = {};
-          inMonth.forEach(function(t){
-            catSet[t.category] = true;
-            if (t.kind === 'receita') receitas += t.amountCents; else spent += t.amountCents;
+        var month = args.month;
+        var cacheKey = 'txlist:' + month + '|' + (args.category || '') + '|' + (args.search || '');
+        return cachedRead(cacheKey, function(){
+          return callWithAuth(args.session_token, function(token){
+            var userId = requireUserId(token);
+            var range = effectiveMonthDateRangeLocal(month);
+            return Promise.all([
+              loadSettings(token, userId),
+              sbListTxInRange(token, userId, range.from, range.to)
+            ]).then(function(res){
+              var s = res[0], all = res[1];
+              /* Os TOTAIS do mês são pelo mês do vencimento; a LISTA
+                 mostra os dois lados: o lançado neste mês (o crédito
+                 marcado "fatura do mês que vem") e o crédito do mês
+                 passado que vence neste ("fatura deste mês"). */
+              var inMonth = all.filter(function(t){ return effectiveMonthLocal(t.date, t.paymentMethod) === month; });
+              var listed = all.filter(function(t){ return t.date.indexOf(month) === 0 || effectiveMonthLocal(t.date, t.paymentMethod) === month; });
+              var receitas = 0, spent = 0, catSet = {};
+              inMonth.forEach(function(t){
+                if (t.kind === 'receita') receitas += t.amountCents; else spent += t.amountCents;
+              });
+              listed.forEach(function(t){ catSet[t.category] = true; });
+              var search = String(args.search || '').trim().toLowerCase();
+              var filtered = listed.filter(function(t){
+                if (args.category && t.category !== args.category) return false;
+                if (search && t.description.toLowerCase().indexOf(search) < 0) return false;
+                return true;
+              });
+              /* O total do filtro soma só o que CONTA neste mês — o
+                 crédito que ainda vai vencer fica fora. */
+              var filteredTotal = filtered.filter(function(t){ return effectiveMonthLocal(t.date, t.paymentMethod) === month; })
+                .reduce(function(a, t){ return a + (t.kind === 'receita' ? t.amountCents : -t.amountCents); }, 0);
+              var byCategory = {};
+              inMonth.forEach(function(t){ if (t.kind === 'despesa') byCategory[t.category] = (byCategory[t.category] || 0) + t.amountCents; });
+              var expenseByCategory = Object.keys(byCategory).map(function(category){
+                return { category: category, total_cents: byCategory[category], pct: spent > 0 ? Math.round((byCategory[category] / spent) * 1000) / 10 : 0 };
+              }).sort(function(a, b){ return b.total_cents - a.total_cents; });
+              var nextBill = nextBillOfLocal(all, month);
+              return {
+                transactions: filtered.map(txOutLocal),
+                month_income_cents: receitas,
+                month_spent_cents: spent,
+                month_balance_cents: s.monthlyIncomeCents + receitas - spent,
+                filtered_total_cents: filteredTotal,
+                categories: Object.keys(catSet).sort(),
+                expense_by_category: expenseByCategory,
+                next_bill_cents: nextBill.totalCents,
+                next_bill_due_month: nextBill.dueMonth,
+                next_bill_items: nextBill.items.map(txOutLocal)
+              };
+            });
           });
-          var search = String(args.search || '').trim().toLowerCase();
-          var filtered = inMonth.filter(function(t){
-            if (args.category && t.category !== args.category) return false;
-            if (search && t.description.toLowerCase().indexOf(search) < 0) return false;
-            return true;
-          });
-          var filteredTotal = filtered.reduce(function(a,t){ return a + (t.kind === 'receita' ? t.amountCents : -t.amountCents); }, 0);
-          var byCategory = {};
-          inMonth.forEach(function(t){ if (t.kind === 'despesa') byCategory[t.category] = (byCategory[t.category]||0) + t.amountCents; });
-          var expenseByCategory = Object.keys(byCategory).map(function(category){
-            return { category:category, total_cents:byCategory[category], pct: spent > 0 ? Math.round((byCategory[category]/spent)*1000)/10 : 0 };
-          }).sort(function(a,b){ return b.total_cents - a.total_cents; });
-          return {
-            transactions: filtered.map(txShapeLocal),
-            month_income_cents: receitas,
-            month_spent_cents: spent,
-            month_balance_cents: s.monthlyIncomeCents + receitas - spent,
-            filtered_total_cents: filteredTotal,
-            categories: Object.keys(catSet).sort(),
-            expense_by_category: expenseByCategory
-          };
         });
       },
       addTransaction: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var description = String(args.description||'').trim();
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          var description = String(args.description || '').trim();
           if (!description) throw new Error('Escreva o que foi');
           if (!/^\d{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$/.test(args.date)) throw new Error('Data inválida');
           if (!(args.amount_cents > 0)) throw new Error('Valor inválido');
-          var id = nextId('tx');
-          DB.transactions.push({ id:id, accountId:account.id, kind:args.kind, description:description, category:String(args.category||'Outros'), amountCents:args.amount_cents, date:args.date });
-          persistDB();
-          /* Se ESTE gasto fez a categoria cruzar 80% ou 100% do limite
-             saudável, o aviso volta junto — a tela mostra na hora de salvar. */
-          var alert = null;
-          if (args.kind === 'despesa'){
-            var createdAlerts = evaluateLimitAlertsLocal(account.id, String(args.date).slice(0, 7));
-            var mine = createdAlerts.filter(function(a){ return a.category === String(args.category||'Outros'); }).sort(function(a, b){ return b.level - a.level; });
-            alert = mine[0] || null;
-          }
-          return { id:id, alert:alert };
+          /* Só vale para despesa; receita é sempre guardada como débito. */
+          var paymentMethod = args.kind === 'despesa' ? (args.payment_method === 'credito' ? 'credito' : 'debito') : 'debito';
+          return sbInsertTx(token, userId, { kind: args.kind, description: description, category: String(args.category || 'Outros'), amountCents: args.amount_cents, date: args.date, paymentMethod: paymentMethod }).then(function(inserted){
+            invalidateTxReads();
+            if (args.kind !== 'despesa') return { id: inserted.id, alert: null };
+            /* No crédito, a conferência é no mês da FATURA. */
+            return evaluateLimitAlerts(token, userId, effectiveMonthLocal(args.date, paymentMethod)).then(function(res){
+              var mine = res.created.filter(function(a){ return a.category === String(args.category || 'Outros'); }).sort(function(a, b){ return b.level - a.level; });
+              return { id: inserted.id, alert: mine[0] || null };
+            });
+          });
         });
       },
       deleteTransaction: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          DB.transactions = DB.transactions.filter(function(t){ return !(t.id === args.id && t.accountId === account.id); });
-          persistDB();
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbDeleteTx(token, userId, args.id).then(function(){
+            invalidateTxReads();
+            return { ok: true };
+          });
         });
       },
       addGoal: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var name = String(args.name||'').trim();
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          var name = String(args.name || '').trim();
           if (!name) throw new Error('Dê um nome para a meta');
-          var id = nextId('goal');
-          DB.goals.push({ id:id, accountId:account.id, name:name, targetCents:args.target_cents, savedCents:0 });
-          persistDB();
-          return { id:id };
+          return sbInsertGoal(token, userId, { name: name, targetCents: args.target_cents }).then(function(r){
+            invalidateGoalReads();
+            return { id: r.id };
+          });
         });
       },
       addToGoal: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var goal = null;
-          DB.goals.forEach(function(g){ if (g.id === args.id && g.accountId === account.id) goal = g; });
-          if (!goal) throw new Error('Meta não encontrada.');
-          goal.savedCents = Math.max(0, goal.savedCents + args.amount_cents);
-          persistDB();
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbListGoals(token, userId).then(function(goals){
+            var goal = null;
+            goals.forEach(function(g){ if (g.id === args.id) goal = g; });
+            if (!goal) throw new Error('Meta não encontrada.');
+            return sbUpdateGoal(token, userId, args.id, { savedCents: Math.max(0, goal.savedCents + args.amount_cents) }).then(function(){
+              invalidateGoalReads();
+              return { ok: true };
+            });
+          });
         });
       },
       deleteGoal: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          DB.goals = DB.goals.filter(function(g){ return !(g.id === args.id && g.accountId === account.id); });
-          persistDB();
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbDeleteGoal(token, userId, args.id).then(function(){
+            invalidateGoalReads();
+            return { ok: true };
+          });
         });
       },
       addBill: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
           var kind = args.kind || 'fixa';
           var isParcela = kind === 'parcela';
           if (isParcela && !args.total_installments) throw new Error('Para conta parcelada, diga quantas parcelas são no total.');
           var tp = todayParts();
-          var startMonth = isParcela ? (args.start_month || (tp.y+'-'+String(tp.m).padStart(2,'0'))) : null;
-          var id = nextId('bill');
-          DB.bills.push({ id:id, accountId:account.id, name:String(args.name||'').trim(), amountCents:args.amount_cents, dueDay:args.due_day, kind:kind, totalInstallments: isParcela ? args.total_installments : null, startMonth:startMonth });
-          if (isParcela && startMonth && args.total_installments){
-            var already = Math.min(args.already_paid || 0, args.total_installments);
-            for (var i=0;i<already;i++){
-              DB.billPayments.push({ id:nextId('payment'), accountId:account.id, billId:id, month:monthFromIndex(monthIndex(startMonth)+i) });
+          var startMonth = isParcela ? (args.start_month || (tp.y + '-' + String(tp.m).padStart(2, '0'))) : null;
+          return sbInsertBill(token, userId, { name: String(args.name || '').trim(), amountCents: args.amount_cents, dueDay: args.due_day, kind: kind, totalInstallments: isParcela ? args.total_installments : null, startMonth: startMonth }).then(function(inserted){
+            invalidateBillReads();
+            if (isParcela && startMonth && args.total_installments){
+              var already = Math.min(args.already_paid || 0, args.total_installments);
+              var ops = [];
+              for (var i = 0; i < already; i++){
+                ops.push(sbInsertBillPayment(token, userId, { billId: inserted.id, month: monthFromIndex(monthIndex(startMonth) + i) }));
+              }
+              return Promise.all(ops).then(function(){ return { id: inserted.id }; });
             }
-          }
-          persistDB();
-          return { id:id };
+            return { id: inserted.id };
+          });
         });
       },
       deleteBill: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          DB.billPayments = DB.billPayments.filter(function(p){ return p.billId !== args.id; });
-          DB.bills = DB.bills.filter(function(b){ return !(b.id === args.id && b.accountId === account.id); });
-          persistDB();
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbDeleteBillPaymentsForBill(token, userId, args.id).then(function(){
+            return sbDeleteBill(token, userId, args.id);
+          }).then(function(){
+            invalidateBillReads();
+            return { ok: true };
+          });
         });
       },
       toggleBillPaid: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var found = null;
-          DB.billPayments.forEach(function(p){ if (p.accountId === account.id && p.billId === args.bill_id && p.month === args.month) found = p; });
-          if (args.paid && !found){
-            DB.billPayments.push({ id:nextId('payment'), accountId:account.id, billId:args.bill_id, month:args.month });
-          } else if (!args.paid && found){
-            DB.billPayments = DB.billPayments.filter(function(p){ return p.id !== found.id; });
-          }
-          persistDB();
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbFindBillPayment(token, userId, args.bill_id, args.month).then(function(found){
+            var op;
+            if (args.paid && !found) op = sbInsertBillPayment(token, userId, { billId: args.bill_id, month: args.month });
+            else if (!args.paid && found) op = sbDeleteBillPayment(token, userId, found.id);
+            else op = Promise.resolve();
+            return op.then(function(){
+              invalidateBillReads();
+              return { ok: true };
+            });
+          });
         });
       },
       getSettings: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var s = loadSettingsLocal(account.id);
-          return { monthly_income_cents:s.monthlyIncomeCents, payday_day:s.paydayDay, limits:limitsListLocal(loadLimitsLocal(s)), simple_mode:(s.simpleMode === null ? null : s.simpleMode === 1), favorites:parseFavorites(s.favorites) };
+        return cachedRead('settings', function(){
+          return callWithAuth(args.session_token, function(token){
+            var userId = requireUserId(token);
+            return loadSettings(token, userId).then(function(s){
+              return { monthly_income_cents: s.monthlyIncomeCents, payday_day: s.paydayDay, limits: limitsListLocal(loadLimitsLocal(s)), simple_mode: (s.simpleMode === null ? null : s.simpleMode === 1), favorites: parseFavorites(s.favorites) };
+            });
+          });
         });
       },
       updateSettings: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var row = loadSettingsLocal(account.id);
-          var hasRow = !!DB.settings[account.id];
-          var next = {
-            monthlyIncomeCents: args.monthly_income_cents !== undefined ? args.monthly_income_cents : (hasRow ? row.monthlyIncomeCents : 0),
-            paydayDay: args.payday_day !== undefined ? args.payday_day : (hasRow ? row.paydayDay : 5),
-            categoryLimits: args.limits !== undefined
-              ? JSON.stringify(args.limits.reduce(function(acc, l){ acc[String(l.category)] = Math.min(100, Math.max(0, Math.round(Number(l.pct) || 0))); return acc; }, {}))
-              : (hasRow ? row.categoryLimits : null),
-            /* Modo simples: true = só o essencial na tela, false = app
-               completo, null = a conta nunca escolheu (conta antiga: o
-               app completo, para nada sumir para quem já usa). */
-            simpleMode: args.simple_mode !== undefined ? (args.simple_mode ? 1 : 0) : (hasRow ? row.simpleMode : null),
-            favorites: args.favorites !== undefined
-              ? JSON.stringify(args.favorites.slice(0, 30).map(function(f){ return { description:String(f.description).trim().slice(0,80), category:String(f.category).trim().slice(0,40), amount_cents:f.amount_cents }; }))
-              : (hasRow ? row.favorites : null),
-            /* Avisos do Início (v34): o lembrete de backup, o resumo da
-               semana e os vencimentos guardam só estes três campos, e
-               nenhum outro ajuste os apaga — updateSettings só muda o
-               que vier no pedido. */
-            lastBackupExportAt: row.lastBackupExportAt,
-            lastBackupReminderAt: row.lastBackupReminderAt,
-            weeklySummaryDismissedWeek: row.weeklySummaryDismissedWeek
-          };
-          DB.settings[account.id] = next;
-          persistDB();
-          /* Limite novo pode fazer avisos nascerem ou deixarem de
-             valer: confere o mês atual na hora, para o sino já abrir certo. */
-          if (args.limits !== undefined){
-            var tp = todayParts();
-            evaluateLimitAlertsLocal(account.id, tp.y + '-' + String(tp.m).padStart(2, '0'));
-          }
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          var patch = {};
+          if (args.monthly_income_cents !== undefined) patch.monthlyIncomeCents = args.monthly_income_cents;
+          if (args.payday_day !== undefined) patch.paydayDay = args.payday_day;
+          if (args.limits !== undefined) patch.categoryLimits = JSON.stringify(args.limits.reduce(function(acc, l){ acc[String(l.category)] = Math.min(100, Math.max(0, Math.round(Number(l.pct) || 0))); return acc; }, {}));
+          if (args.simple_mode !== undefined) patch.simpleMode = args.simple_mode ? 1 : 0;
+          if (args.favorites !== undefined) patch.favorites = JSON.stringify(args.favorites.slice(0, 30).map(function(f){ return { description: String(f.description).trim().slice(0, 80), category: String(f.category).trim().slice(0, 40), amount_cents: f.amount_cents, payment_method: f.payment_method === 'credito' ? 'credito' : 'debito' }; }));
+          return sbSaveSettings(token, userId, patch).then(function(){
+            invalidateSettingsReads();
+            if (args.limits !== undefined){
+              var tp = todayParts();
+              return evaluateLimitAlerts(token, userId, tp.y + '-' + String(tp.m).padStart(2, '0')).then(function(){ return { ok: true }; });
+            }
+            return { ok: true };
+          });
         });
       },
       setFavorite: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var s = loadSettingsLocal(account.id);
-          var item = { description:String(args.description||'').trim().slice(0,80), category:String(args.category||'').trim().slice(0,40), amount_cents:args.amount_cents };
-          if (!item.description || !item.category || !(item.amount_cents > 0)) throw new Error('Gasto inválido para favoritar.');
-          var favorites = toggleFavoriteInList(parseFavorites(s.favorites), item, !!args.favorite).slice(0, 30);
-          var row = DB.settings[account.id];
-          if (row){ row.favorites = JSON.stringify(favorites); }
-          else { DB.settings[account.id] = { monthlyIncomeCents:0, paydayDay:5, categoryLimits:null, simpleMode:null, favorites:JSON.stringify(favorites), lastBackupExportAt:null, lastBackupReminderAt:null, weeklySummaryDismissedWeek:null }; }
-          persistDB();
-          return { favorites: favorites };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return loadSettings(token, userId).then(function(s){
+            var item = { description: String(args.description || '').trim().slice(0, 80), category: String(args.category || '').trim().slice(0, 40), amount_cents: args.amount_cents, payment_method: args.payment_method === 'credito' ? 'credito' : 'debito' };
+            if (!item.description || !item.category || !(item.amount_cents > 0)) throw new Error('Gasto inválido para favoritar.');
+            var favorites = toggleFavoriteInList(parseFavorites(s.favorites), item, !!args.favorite).slice(0, 30);
+            return sbSaveSettings(token, userId, { favorites: JSON.stringify(favorites) }).then(function(){
+              invalidateSettingsReads();
+              return { favorites: favorites };
+            });
+          });
         });
       },
       getLimitAlerts: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          evaluateLimitAlertsLocal(account.id, args.month);
-          var rows = DB.limitAlerts.filter(function(a){ return a.accountId === account.id && a.month === args.month; })
-            .slice().sort(function(a, b){ return b.id - a.id; });
-          return {
-            alerts: rows.map(function(a){ return { id:a.id, category:a.category, level:a.level, spent_cents:a.spentCents, limit_cents:a.limitCents, pct:a.pct, read:a.read === 1 }; }),
-            unread_count: rows.filter(function(a){ return a.read !== 1; }).length
-          };
+        return cachedRead('alerts:' + args.month, function(){
+          return callWithAuth(args.session_token, function(token){
+            var userId = requireUserId(token);
+            return evaluateLimitAlerts(token, userId, args.month).then(function(res){
+              var rows = res.rows;
+              return {
+                alerts: rows.map(function(a){ return { id: a.id, category: a.category, level: a.level, spent_cents: a.spentCents, limit_cents: a.limitCents, pct: a.pct, read: a.read === 1 }; }),
+                unread_count: rows.filter(function(a){ return a.read !== 1; }).length
+              };
+            });
+          });
         });
       },
       markLimitAlertsRead: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var changed = false;
-          DB.limitAlerts.forEach(function(a){
-            if (a.accountId === account.id && a.month === args.month && a.read !== 1){ a.read = 1; changed = true; }
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbListLimitAlerts(token, userId, args.month).then(function(rows){
+            var unread = rows.filter(function(a){ return a.read !== 1; });
+            return Promise.all(unread.map(function(a){ return sbUpdateLimitAlert(token, userId, a.id, { read: 1 }); })).then(function(){
+              invalidateReads(['alerts:']);
+              return { ok: true };
+            });
           });
-          if (changed) persistDB();
-          return { ok:true };
         });
       },
-      /* ---------- Avisos do Início: backup, resumo da semana e vencimentos ----------
-         Porte fiel de server/src/actions.ts do principal v34. Tudo só
-         dentro do app: nenhum aviso sai como notificação do celular
-         com o app fechado — não há servidor de push nem Firebase. */
       getHomeNotices: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id;
-          var s = loadSettingsLocal(accountId);
-          var tp = todayParts();
-          var month = tp.y + '-' + String(tp.m).padStart(2, '0');
-          var txs = accountTxs(accountId);
-          var bills = accountBills(accountId);
-          var payments = accountPayments(accountId);
-          var goals = accountGoals(accountId);
-          /* Resumo da semana (segunda a domingo): soma os gastos desta
-             semana e da passada. Só aparece quando há gasto nesta semana e
-             a pessoa ainda não dispensou o cartão nesta semana. */
-          var monday = mondayOfWeekLocal(tp.y, tp.m, tp.d);
-          var thisWeekStart = toISODateLocal(monday);
-          var thisWeekEnd = toISODateLocal(addDaysLocal(monday, 6));
-          var lastWeekStart = toISODateLocal(addDaysLocal(monday, -7));
-          var lastWeekEnd = toISODateLocal(addDaysLocal(monday, -1));
-          var thisWeekCents = 0, lastWeekCents = 0;
-          txs.forEach(function(t){
-            if (t.kind !== 'despesa') return;
-            if (t.date >= thisWeekStart && t.date <= thisWeekEnd) thisWeekCents += t.amountCents;
-            else if (t.date >= lastWeekStart && t.date <= lastWeekEnd) lastWeekCents += t.amountCents;
+        return cachedRead('notices', function(){
+          return callWithAuth(args.session_token, function(token){
+            var userId = requireUserId(token);
+            var tp = todayParts();
+            var month = tp.y + '-' + String(tp.m).padStart(2, '0');
+            var monday = mondayOfWeekLocal(tp.y, tp.m, tp.d);
+            var thisWeekStart = toISODateLocal(monday);
+            var thisWeekEnd = toISODateLocal(addDaysLocal(monday, 6));
+            var lastWeekStart = toISODateLocal(addDaysLocal(monday, -7));
+            var lastWeekEnd = toISODateLocal(addDaysLocal(monday, -1));
+            var weekTo = toISODateLocal(addDaysLocal(monday, 7));
+            return Promise.all([
+              loadSettings(token, userId),
+              sbListTxInRange(token, userId, lastWeekStart, weekTo),
+              sbListBills(token, userId),
+              sbListBillPayments(token, userId),
+              sbListGoals(token, userId),
+              sbHasAnyTx(token, userId)
+            ]).then(function(res){
+              var s = res[0], txs = res[1], bills = res[2], payments = res[3], goals = res[4], hasTx = res[5];
+              var thisWeekCents = 0, lastWeekCents = 0;
+              txs.forEach(function(t){
+                if (t.kind !== 'despesa') return;
+                /* A semana também é pela data em que o gasto CONTA: no
+                   crédito, um mês depois do lançamento (a fatura). */
+                var eff = effectiveDateLocal(t.date, t.paymentMethod);
+                if (eff >= thisWeekStart && eff <= thisWeekEnd) thisWeekCents += t.amountCents;
+                else if (eff >= lastWeekStart && eff <= lastWeekEnd) lastWeekCents += t.amountCents;
+              });
+              var weeklySummary = (thisWeekCents > 0 && s.weeklySummaryDismissedWeek !== thisWeekStart)
+                ? { this_week_cents: thisWeekCents, last_week_cents: lastWeekCents, comparison: weeklyComparisonLocal(thisWeekCents, lastWeekCents) }
+                : null;
+              var maps = paidMapsFrom(payments, month);
+              var dueBills = dueBillsForNoticeLocal(
+                bills.map(function(b){
+                  return { id: b.id, name: b.name, amount_cents: b.amountCents, due_day: b.dueDay, active_this_month: billInfoLocal(b, maps.paidCounts[b.id] || 0, month).activeThisMonth, paid: !!maps.paidIds[b.id] };
+                }),
+                { y: tp.y, m: tp.m, d: tp.d }
+              );
+              var backupReminder = shouldShowBackupReminderLocal({
+                hasData: hasTx || bills.length > 0 || goals.length > 0,
+                lastExportAtMs: s.lastBackupExportAt,
+                lastReminderAtMs: s.lastBackupReminderAt,
+                nowMs: Date.now()
+              });
+              return { backup_reminder: backupReminder, weekly_summary: weeklySummary, due_bills: dueBills };
+            });
           });
-          var weeklySummary = (thisWeekCents > 0 && s.weeklySummaryDismissedWeek !== thisWeekStart)
-            ? { this_week_cents:thisWeekCents, last_week_cents:lastWeekCents, comparison:weeklyComparisonLocal(thisWeekCents, lastWeekCents) }
-            : null;
-          /* Vence hoje/amanhã: só conta não paga neste mês e ativa no mês
-             (parcela não começada ou quitada não entra). */
-          var maps = paidMaps(accountId, month);
-          var dueBills = dueBillsForNoticeLocal(
-            bills.map(function(b){
-              return { id:b.id, name:b.name, amount_cents:b.amountCents, due_day:b.dueDay, active_this_month:billInfoLocal(b, maps.paidCounts[b.id]||0, month).activeThisMonth, paid:!!maps.paidIds[b.id] };
-            }),
-            { y:tp.y, m:tp.m, d:tp.d }
-          );
-          /* Lembrete de backup: no máximo 1 vez por mês, só quando há dados
-             para guardar e faz mais de 30 dias desde a última cópia. */
-          var backupReminder = shouldShowBackupReminderLocal({
-            hasData: txs.length > 0 || bills.length > 0 || goals.length > 0,
-            lastExportAtMs: s.lastBackupExportAt,
-            lastReminderAtMs: s.lastBackupReminderAt,
-            nowMs: Date.now()
-          });
-          return { backup_reminder:backupReminder, weekly_summary:weeklySummary, due_bills:dueBills };
         });
       },
       dismissBackupReminder: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          updateSettingsRowLocal(account.id, { lastBackupReminderAt: Date.now() });
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbSaveSettings(token, userId, { lastBackupReminderAt: Date.now() }).then(function(){
+            invalidateReads(['settings', 'notices']);
+            return { ok: true };
+          });
         });
       },
       markBackupExported: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          updateSettingsRowLocal(account.id, { lastBackupExportAt: Date.now() });
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return sbSaveSettings(token, userId, { lastBackupExportAt: Date.now() }).then(function(){
+            invalidateReads(['settings', 'notices']);
+            return { ok: true };
+          });
         });
       },
       dismissWeeklySummary: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
           var tp = todayParts();
-          updateSettingsRowLocal(account.id, { weeklySummaryDismissedWeek: toISODateLocal(mondayOfWeekLocal(tp.y, tp.m, tp.d)) });
-          return { ok:true };
+          return sbSaveSettings(token, userId, { weeklySummaryDismissedWeek: toISODateLocal(mondayOfWeekLocal(tp.y, tp.m, tp.d)) }).then(function(){
+            invalidateReads(['settings', 'notices']);
+            return { ok: true };
+          });
         });
       },
       askAssistant: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id, month = args.month;
-          var s = loadSettingsLocal(accountId);
-          var data = monthDataLocal(accountId, month);
-          var q = normalizeText(args.question);
-          var monthTxs = accountTxs(accountId).filter(function(t){ return t.date.indexOf(month) === 0; });
-          var expenses = monthTxs.filter(function(t){ return t.kind === 'despesa'; });
-          var days = daysUntilPayday(s.paydayDay);
-          var perDay = days > 0 ? Math.max(0, Math.floor(data.availableCents / days)) : data.availableCents;
-          var answer, i;
-          if (/(onde|qual).*(mais|maior)|categoria|mais gasto/.test(q)){
-            if (!expenses.length){
-              answer = 'Você ainda não anotou nenhum gasto neste mês. Quando anotar, eu te mostro onde o dinheiro está indo.';
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          var month = args.month;
+          return Promise.all([
+            loadMonthParts(token, userId, month),
+            sbListGoals(token, userId)
+          ]).then(function(res){
+            var parts = res[0], goals = res[1];
+            var s = parts.settings;
+            var data = computeMonthData(parts, month);
+            var q = normalizeText(args.question);
+            var txs = parts.txs;
+            var monthTxs = txs.filter(function(t){ return effectiveMonthLocal(t.date, t.paymentMethod) === month; });
+            var expenses = monthTxs.filter(function(t){ return t.kind === 'despesa'; });
+            var days = daysUntilPayday(s.paydayDay);
+            var perDay = days > 0 ? Math.max(0, Math.floor(data.availableCents / days)) : data.availableCents;
+            var answer, i;
+            if (/fatura|credito/.test(q)){
+              var bill = nextBillOfLocal(txs, month);
+              var dueHere = txs.filter(function(t){ return t.kind === 'despesa' && t.paymentMethod === 'credito' && t.date.indexOf(month) !== 0 && effectiveMonthLocal(t.date, t.paymentMethod) === month; });
+              var dueHereTotal = dueHere.reduce(function(a, t){ return a + t.amountCents; }, 0);
+              answer = bill.totalCents === 0 && dueHereTotal === 0
+                ? 'Você não tem nada no crédito neste mês. Quando anotar um gasto e escolher “Crédito à vista”, ele não sai do dinheiro de agora: cai na fatura do mês que vem.'
+                : (bill.totalCents > 0
+                    ? 'Você passou ' + fmtBRL(bill.totalCents) + ' no crédito neste mês — isso NÃO saiu do seu dinheiro de agora: cai na fatura do mês que vem e passa a contar no saldo de lá. '
+                    : '')
+                  + (dueHereTotal > 0
+                    ? 'E neste mês venceu ' + fmtBRL(dueHereTotal) + ' de crédito do mês passado — esse valor já está contado nos seus gastos deste mês.'
+                    : 'Neste mês não venceu nenhuma fatura de crédito do mês passado.');
+            } else if (/(onde|qual).*(mais|maior)|categoria|mais gasto/.test(q)){
+              if (!expenses.length){
+                answer = 'Você ainda não anotou nenhum gasto neste mês. Quando anotar, eu te mostro onde o dinheiro está indo.';
+              } else {
+                var byCat = {};
+                expenses.forEach(function(t){ byCat[t.category] = (byCat[t.category] || 0) + t.amountCents; });
+                var top = Object.keys(byCat).map(function(k){ return [k, byCat[k]]; }).sort(function(a, b){ return b[1] - a[1]; })[0];
+                answer = top ? ('Onde você mais gastou foi em ' + top[0] + ': ' + fmtBRL(top[1]) + ' no total. Ao todo, seus gastos do mês somam ' + fmtBRL(data.spentCents) + '.') : 'Não encontrei gastos neste mês.';
+              }
+            } else if (/salario|por dia|quanto posso/.test(q)){
+              answer = days === 0
+                ? 'Hoje é dia de pagamento! Contando as contas fixas que faltam, você tem ' + fmtBRL(data.availableCents) + ' livres.'
+                : 'Faltam ' + days + ' ' + (days === 1 ? 'dia' : 'dias') + ' para o próximo salário. Descontando os gastos e as contas fixas que faltam pagar, sobram ' + fmtBRL(data.availableCents) + ' — dá para gastar uns ' + fmtBRL(perDay) + ' por dia sem apertar.';
+            } else if (/conta|fixa|parcela|venc/.test(q)){
+              var bills = parts.bills;
+              var payments = parts.payments;
+              var maps = paidMapsFrom(payments, month);
+              var infos = {};
+              bills.forEach(function(b){ infos[b.id] = billInfoLocal(b, maps.paidCounts[b.id] || 0, month); });
+              var total = bills.filter(function(b){ return infos[b.id].activeThisMonth; }).reduce(function(a, b){ return a + b.amountCents; }, 0);
+              var unpaid = bills.filter(function(b){ return !maps.paidIds[b.id] && infos[b.id].activeThisMonth; });
+              var parcelas = bills.filter(function(b){ return b.kind === 'parcela'; }).map(function(b){
+                var info = infos[b.id];
+                if (!info || b.totalInstallments === null) return null;
+                if (info.finished) return b.name + ': quitada! Todas as ' + b.totalInstallments + ' parcelas foram pagas.';
+                return b.name + ': você pagou ' + info.paidInstallments + ' de ' + b.totalInstallments + ' parcelas de ' + fmtBRL(b.amountCents) + '. Faltam ' + info.remainingInstallments + ' parcelas — ' + fmtBRL(info.remainingCents || 0) + ' no total.';
+              }).filter(Boolean);
+              answer = !bills.length
+                ? 'Você não tem contas fixas cadastradas. Cadastre na aba Contas para eu te lembrar dos vencimentos.'
+                : 'Suas contas fixas e parcelas somam ' + fmtBRL(total) + ' por mês. '
+                  + (unpaid.length === 0 ? 'Este mês está tudo pago. Muito bem!' : 'Ainda falta pagar ' + (unpaid.length === 1 ? '1 conta' : unpaid.length + ' contas') + ': ' + unpaid.map(function(b){ return b.name + ' (' + fmtBRL(b.amountCents) + ', vence dia ' + b.dueDay + ')'; }).join(', ') + '.')
+                  + (parcelas.length ? ' Suas parcelas: ' + parcelas.join(' ') : '');
+            } else if (/meta|guard|reserva|sonho/.test(q)){
+              answer = !goals.length
+                ? 'Você ainda não tem nenhuma meta. Que tal criar uma? Comece pela reserva de emergência: guardar um pouquinho todo mês já faz diferença.'
+                : goals.map(function(g){
+                    var pct = g.targetCents > 0 ? Math.floor((g.savedCents / g.targetCents) * 100) : 0;
+                    return g.name + ': você já guardou ' + fmtBRL(g.savedCents) + ' de ' + fmtBRL(g.targetCents) + ' (' + pct + '%). Faltam ' + fmtBRL(Math.max(0, g.targetCents - g.savedCents)) + '.';
+                  }).join(' ');
+            } else if (/gastei|gasto|despesa|saiu/.test(q)){
+              answer = !expenses.length
+                ? 'Você não anotou nenhum gasto neste mês ainda.'
+                : 'Você gastou ' + fmtBRL(data.spentCents) + ' neste mês, em ' + expenses.length + ' ' + (expenses.length === 1 ? 'lançamento' : 'lançamentos') + '. Isso é ' + data.pctUsed + '% de tudo que entrou.';
+            } else if (/sobrou|saldo|tenho|disponivel|ficou/.test(q)){
+              answer = 'Contando sua renda, o que entrou e o que saiu, e já descontando as contas fixas que faltam pagar (' + fmtBRL(data.unpaidBillsCents) + '), você ainda tem ' + fmtBRL(data.availableCents) + ' este mês.';
+            } else if (/entrou|receita|ganhei|renda/.test(q)){
+              answer = 'Neste mês entraram ' + fmtBRL(data.incomeCents) + ' no total: ' + fmtBRL(s.monthlyIncomeCents) + ' da sua renda mensal mais ' + fmtBRL(data.incomeCents - s.monthlyIncomeCents) + ' de outras entradas anotadas.';
             } else {
-              var byCat = {};
-              expenses.forEach(function(t){ byCat[t.category] = (byCat[t.category]||0) + t.amountCents; });
-              var top = Object.keys(byCat).map(function(k){ return [k, byCat[k]]; }).sort(function(a,b){ return b[1]-a[1]; })[0];
-              answer = top ? ('Onde você mais gastou foi em '+top[0]+': '+fmtBRL(top[1])+' no total. Ao todo, seus gastos do mês somam '+fmtBRL(data.spentCents)+'.') : 'Não encontrei gastos neste mês.';
+              answer = 'Resumo rápido do mês: entraram ' + fmtBRL(data.incomeCents) + ', você gastou ' + fmtBRL(data.spentCents) + ' e, descontando as contas fixas que faltam, ainda tem ' + fmtBRL(data.availableCents) + '. Posso responder também: “quanto gastei?”, “onde gasto mais?”, “quanto posso gastar por dia até o salário?”, “como estão minhas contas fixas?” e “como estão minhas metas?”.';
             }
-          } else if (/salario|por dia|quanto posso/.test(q)){
-            answer = days === 0
-              ? 'Hoje é dia de pagamento! Contando as contas fixas que faltam, você tem '+fmtBRL(data.availableCents)+' livres.'
-              : 'Faltam '+days+' '+(days===1?'dia':'dias')+' para o próximo salário. Descontando os gastos e as contas fixas que faltam pagar, sobram '+fmtBRL(data.availableCents)+' — dá para gastar uns '+fmtBRL(perDay)+' por dia sem apertar.';
-          } else if (/conta|fixa|parcela|venc/.test(q)){
-            var bills = accountBills(accountId).slice().sort(function(a,b){ return a.dueDay - b.dueDay; });
-            var maps = paidMaps(accountId, month);
-            var infos = {};
-            bills.forEach(function(b){ infos[b.id] = billInfoLocal(b, maps.paidCounts[b.id]||0, month); });
-            var total = bills.filter(function(b){ return infos[b.id].activeThisMonth; }).reduce(function(a,b){ return a + b.amountCents; }, 0);
-            var unpaid = bills.filter(function(b){ return !maps.paidIds[b.id] && infos[b.id].activeThisMonth; });
-            var parcelas = bills.filter(function(b){ return b.kind === 'parcela'; }).map(function(b){
-              var info = infos[b.id];
-              if (!info || b.totalInstallments === null) return null;
-              if (info.finished) return b.name+': quitada! Todas as '+b.totalInstallments+' parcelas foram pagas.';
-              return b.name+': você pagou '+info.paidInstallments+' de '+b.totalInstallments+' parcelas de '+fmtBRL(b.amountCents)+'. Faltam '+info.remainingInstallments+' parcelas — '+fmtBRL(info.remainingCents||0)+' no total.';
-            }).filter(Boolean);
-            answer = !bills.length
-              ? 'Você não tem contas fixas cadastradas. Cadastre na aba Contas para eu te lembrar dos vencimentos.'
-              : 'Suas contas fixas e parcelas somam '+fmtBRL(total)+' por mês. '
-                + (unpaid.length === 0 ? 'Este mês está tudo pago. Muito bem!' : 'Ainda falta pagar '+(unpaid.length===1?'1 conta':unpaid.length+' contas')+': '+unpaid.map(function(b){ return b.name+' ('+fmtBRL(b.amountCents)+', vence dia '+b.dueDay+')'; }).join(', ')+'.')
-                + (parcelas.length ? ' Suas parcelas: '+parcelas.join(' ') : '');
-          } else if (/meta|guard|reserva|sonho/.test(q)){
-            var goals = accountGoals(accountId).slice().sort(function(a,b){ return a.id - b.id; });
-            answer = !goals.length
-              ? 'Você ainda não tem nenhuma meta. Que tal criar uma? Comece pela reserva de emergência: guardar um pouquinho todo mês já faz diferença.'
-              : goals.map(function(g){
-                  var pct = g.targetCents > 0 ? Math.floor((g.savedCents/g.targetCents)*100) : 0;
-                  return g.name+': você já guardou '+fmtBRL(g.savedCents)+' de '+fmtBRL(g.targetCents)+' ('+pct+'%). Faltam '+fmtBRL(Math.max(0, g.targetCents-g.savedCents))+'.';
-                }).join(' ');
-          } else if (/gastei|gasto|despesa|saiu/.test(q)){
-            answer = !expenses.length
-              ? 'Você não anotou nenhum gasto neste mês ainda.'
-              : 'Você gastou '+fmtBRL(data.spentCents)+' neste mês, em '+expenses.length+' '+(expenses.length===1?'lançamento':'lançamentos')+'. Isso é '+data.pctUsed+'% de tudo que entrou.';
-          } else if (/sobrou|saldo|tenho|disponivel|ficou/.test(q)){
-            answer = 'Contando sua renda, o que entrou e o que saiu, e já descontando as contas fixas que faltam pagar ('+fmtBRL(data.unpaidBillsCents)+'), você ainda tem '+fmtBRL(data.availableCents)+' este mês.';
-          } else if (/entrou|receita|ganhei|renda/.test(q)){
-            answer = 'Neste mês entraram '+fmtBRL(data.incomeCents)+' no total: '+fmtBRL(s.monthlyIncomeCents)+' da sua renda mensal mais '+fmtBRL(data.incomeCents - s.monthlyIncomeCents)+' de outras entradas anotadas.';
-          } else {
-            answer = 'Resumo rápido do mês: entraram '+fmtBRL(data.incomeCents)+', você gastou '+fmtBRL(data.spentCents)+' e, descontando as contas fixas que faltam, ainda tem '+fmtBRL(data.availableCents)+'. Posso responder também: “quanto gastei?”, “onde gasto mais?”, “quanto posso gastar por dia até o salário?”, “como estão minhas contas fixas?” e “como estão minhas metas?”.';
-          }
-          return { answer: answer };
+            return { answer: answer };
+          });
         });
       },
       exportData: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id;
-          var s = loadSettingsLocal(accountId);
-          var payload = {
-            app:'libertymoney-ia', version:1, account_email:account.email,
-            settings:{ monthly_income_cents:s.monthlyIncomeCents, payday_day:s.paydayDay, category_limits:s.categoryLimits, simple_mode:(s.simpleMode === null ? null : s.simpleMode === 1), favorites:parseFavorites(s.favorites) },
-            transactions: accountTxs(accountId).map(function(t){ return { id:t.id, kind:t.kind, description:t.description, category:t.category, amount_cents:t.amountCents, date:t.date }; }),
-            goals: accountGoals(accountId).map(function(g){ return { id:g.id, name:g.name, target_cents:g.targetCents, saved_cents:g.savedCents }; }),
-            fixed_bills: accountBills(accountId).map(function(b){ return { id:b.id, name:b.name, amount_cents:b.amountCents, due_day:b.dueDay, kind:b.kind, total_installments:b.totalInstallments, start_month:b.startMonth }; }),
-            bill_payments: accountPayments(accountId).map(function(p){ return { bill_id:p.billId, month:p.month }; })
-          };
-          return { json: JSON.stringify(payload, null, 2) };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return Promise.all([
+            loadSettings(token, userId),
+            sbListTxAll(token, userId),
+            sbListGoals(token, userId),
+            sbListBills(token, userId),
+            sbListBillPayments(token, userId)
+          ]).then(function(res){
+            var s = res[0], txs = res[1], goals = res[2], bills = res[3], payments = res[4];
+            var payload = {
+              app: 'libertymoney-ia', version: 1, account_email: session ? session.email : '',
+              settings: { monthly_income_cents: s.monthlyIncomeCents, payday_day: s.paydayDay, category_limits: s.categoryLimits, simple_mode: (s.simpleMode === null ? null : s.simpleMode === 1), favorites: parseFavorites(s.favorites) },
+              transactions: txs.map(function(t){ return { id: t.id, kind: t.kind, description: t.description, category: t.category, amount_cents: t.amountCents, date: t.date, payment_method: t.paymentMethod }; }),
+              goals: goals.map(function(g){ return { id: g.id, name: g.name, target_cents: g.targetCents, saved_cents: g.savedCents }; }),
+              fixed_bills: bills.map(function(b){ return { id: b.id, name: b.name, amount_cents: b.amountCents, due_day: b.dueDay, kind: b.kind, total_installments: b.totalInstallments, start_month: b.startMonth }; }),
+              bill_payments: payments.map(function(p){ return { bill_id: p.billId, month: p.month }; })
+            };
+            return { json: JSON.stringify(payload, null, 2) };
+          });
         });
       },
       importData: function(args){
-        return Promise.resolve().then(function(){
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
           var data;
           try{ data = JSON.parse(args.json); }catch(e){ throw new Error('Esse arquivo não é um backup válido.'); }
           function bad(){ throw new Error('Esse arquivo não é um backup válido do LibertyMoney.'); }
@@ -2027,148 +2551,174 @@
           }
           if (!Array.isArray(data.transactions) || !Array.isArray(data.goals) || !Array.isArray(data.fixed_bills) || !Array.isArray(data.bill_payments)) bad();
           var dateRe = /^\d{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$/, monthRe = /^\d{4}-(0[1-9]|1[0-2])$/;
-          data.transactions.forEach(function(t){ if (!t || (t.kind !== 'receita' && t.kind !== 'despesa') || !Number.isInteger(t.amount_cents) || t.amount_cents <= 0 || !dateRe.test(t.date||'')) bad(); });
+          data.transactions.forEach(function(t){ if (!t || (t.kind !== 'receita' && t.kind !== 'despesa') || !Number.isInteger(t.amount_cents) || t.amount_cents <= 0 || !dateRe.test(t.date || '')) bad(); });
           data.goals.forEach(function(g){ if (!g || !Number.isInteger(g.target_cents) || g.target_cents <= 0 || !Number.isInteger(g.saved_cents) || g.saved_cents < 0) bad(); });
           data.fixed_bills.forEach(function(b){ if (!b || !Number.isInteger(b.amount_cents) || b.amount_cents <= 0 || !Number.isInteger(b.due_day) || b.due_day < 1 || b.due_day > 31) bad(); });
-          data.bill_payments.forEach(function(p){ if (!p || !monthRe.test(p.month||'')) bad(); });
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id;
-          DB.limitAlerts = DB.limitAlerts.filter(function(a){ return a.accountId !== accountId; });
-          DB.billPayments = DB.billPayments.filter(function(p){ return p.accountId !== accountId; });
-          DB.transactions = DB.transactions.filter(function(t){ return t.accountId !== accountId; });
-          DB.goals = DB.goals.filter(function(g){ return g.accountId !== accountId; });
-          DB.bills = DB.bills.filter(function(b){ return b.accountId !== accountId; });
-          DB.settings[accountId] = { monthlyIncomeCents: st.monthly_income_cents, paydayDay: st.payday_day, categoryLimits: (typeof st.category_limits === 'string' ? st.category_limits : null), simpleMode: (st.simple_mode === undefined || st.simple_mode === null ? null : (st.simple_mode ? 1 : 0)), favorites: (Array.isArray(st.favorites) ? JSON.stringify(st.favorites.slice(0, 30)) : null), lastBackupExportAt:null, lastBackupReminderAt:null, weeklySummaryDismissedWeek:null };
-          data.transactions.forEach(function(t){ DB.transactions.push({ id:nextId('tx'), accountId:accountId, kind:t.kind, description:String(t.description||'').slice(0,80), category:String(t.category||'Outros').slice(0,40), amountCents:t.amount_cents, date:t.date }); });
-          data.goals.forEach(function(g){ DB.goals.push({ id:nextId('goal'), accountId:accountId, name:String(g.name||'').slice(0,60), targetCents:g.target_cents, savedCents:g.saved_cents }); });
-          var billIdMap = {};
-          data.fixed_bills.forEach(function(b){
-            var isParcela = b.kind === 'parcela' && b.total_installments != null && b.start_month != null;
-            var id = nextId('bill');
-            billIdMap[b.id] = id;
-            DB.bills.push({ id:id, accountId:accountId, name:String(b.name||'').slice(0,60), amountCents:b.amount_cents, dueDay:b.due_day, kind: isParcela ? 'parcela' : 'fixa', totalInstallments: isParcela ? b.total_installments : null, startMonth: isParcela ? b.start_month : null });
+          data.bill_payments.forEach(function(p){ if (!p || !monthRe.test(p.month || '')) bad(); });
+          /* Limpa só os dados DESTA conta e regrava o backup nela. */
+          return sbDeleteAllUserData(token, userId).then(function(){
+            return sbSaveSettings(token, userId, {
+              monthlyIncomeCents: st.monthly_income_cents,
+              paydayDay: st.payday_day,
+              categoryLimits: (typeof st.category_limits === 'string' ? st.category_limits : null),
+              simpleMode: (st.simple_mode === undefined || st.simple_mode === null ? null : (st.simple_mode ? 1 : 0)),
+              favorites: (Array.isArray(st.favorites) ? JSON.stringify(st.favorites.slice(0, 30)) : null),
+              lastBackupExportAt: null,
+              lastBackupReminderAt: null,
+              weeklySummaryDismissedWeek: null
+            });
+          }).then(function(){
+            /* Lançamentos e metas vão em lotes de 25, para um backup
+               grande não demorar uma eternidade em chamadas uma a uma. */
+            function chunk(items, size, fn){
+              var out = Promise.resolve();
+              for (var i = 0; i < items.length; i += size){
+                (function(batch){
+                  out = out.then(function(){ return Promise.all(batch.map(fn)); });
+                })(items.slice(i, i + size));
+              }
+              return out;
+            }
+            return chunk(data.transactions, 25, function(t){
+              return sbInsertTx(token, userId, { kind: t.kind, description: String(t.description || '').slice(0, 80), category: String(t.category || 'Outros').slice(0, 40), amountCents: t.amount_cents, date: t.date, paymentMethod: t.kind === 'despesa' ? (t.payment_method === 'credito' ? 'credito' : 'debito') : 'debito' });
+            }).then(function(){
+              return chunk(data.goals, 25, function(g){
+                return sbInsertGoal(token, userId, { name: String(g.name || '').slice(0, 60), targetCents: g.target_cents }).then(function(inserted){
+                  if (g.saved_cents > 0) return sbUpdateGoal(token, userId, inserted.id, { savedCents: g.saved_cents });
+                });
+              });
+            }).then(function(){
+              var billIdMap = {};
+              var seq = Promise.resolve();
+              data.fixed_bills.forEach(function(b){
+                seq = seq.then(function(){
+                  var isParcela = b.kind === 'parcela' && b.total_installments != null && b.start_month != null;
+                  return sbInsertBill(token, userId, { name: String(b.name || '').slice(0, 60), amountCents: b.amount_cents, dueDay: b.due_day, kind: isParcela ? 'parcela' : 'fixa', totalInstallments: isParcela ? b.total_installments : null, startMonth: isParcela ? b.start_month : null }).then(function(inserted){
+                    billIdMap[b.id] = inserted.id;
+                  });
+                });
+              });
+              return seq.then(function(){
+                return chunk(data.bill_payments, 25, function(p){
+                  var nb = billIdMap[p.bill_id];
+                  if (nb === undefined) return Promise.resolve();
+                  return sbInsertBillPayment(token, userId, { billId: nb, month: p.month });
+                });
+              });
+            });
+          }).then(function(){
+            invalidateAllReads();
+            return { ok: true };
           });
-          data.bill_payments.forEach(function(p){
-            var nb = billIdMap[p.bill_id];
-            if (nb === undefined) return;
-            DB.billPayments.push({ id:nextId('payment'), accountId:accountId, billId:nb, month:p.month });
-          });
-          persistDB();
-          return { ok:true };
         });
       },
       clearAllData: function(args){
-        return Promise.resolve().then(function(){
-          var account = requireSessionLocal(args.session_token);
-          var accountId = account.id;
-          /* Apagar os dados não apaga a preferência de tela: o Modo
-             simples e os favoritos sobrevivem à limpeza, para a pessoa
-             não precisar ligar tudo de novo depois — igual ao principal. */
-          var s = loadSettingsLocal(accountId);
-          DB.limitAlerts = DB.limitAlerts.filter(function(a){ return a.accountId !== accountId; });
-          DB.billPayments = DB.billPayments.filter(function(p){ return p.accountId !== accountId; });
-          DB.transactions = DB.transactions.filter(function(t){ return t.accountId !== accountId; });
-          DB.goals = DB.goals.filter(function(g){ return g.accountId !== accountId; });
-          DB.bills = DB.bills.filter(function(b){ return b.accountId !== accountId; });
-          DB.settings[accountId] = { monthlyIncomeCents:0, paydayDay:5, categoryLimits:null, simpleMode:s.simpleMode, favorites:s.favorites };
-          persistDB();
-          return { ok:true };
+        return callWithAuth(args.session_token, function(token){
+          var userId = requireUserId(token);
+          return loadSettings(token, userId).then(function(s){
+            return sbDeleteAllUserData(token, userId).then(function(){
+              /* Apagar os dados não apaga a preferência de tela: o Modo
+                 simples e os favoritos sobrevivem à limpeza. */
+              return sbSaveSettings(token, userId, { monthlyIncomeCents: 0, paydayDay: 5, categoryLimits: null, simpleMode: s.simpleMode, favorites: s.favorites, lastBackupExportAt: null, lastBackupReminderAt: null, weeklySummaryDismissedWeek: null });
+            });
+          }).then(function(){
+            invalidateAllReads();
+            return { ok: true };
+          });
         });
       },
       importPreviousAppData: function(){
-        return Promise.resolve().then(function(){
-          var hasSettings = Object.keys(DB.settings).length > 0;
-          if (hasSettings || DB.transactions.length || DB.goals.length || DB.bills.length || DB.legacy) return { imported:false };
-          DB.legacy = {
-            settings:{ monthlyIncomeCents:466000, paydayDay:5 },
-            goals:[{ name:'Reserva de emergência', targetCents:1000000, savedCents:0 }],
-            bills:[
-              { name:'Energia', amountCents:28000, dueDay:10, kind:'fixa', totalInstallments:null, startMonth:null },
-              { name:'Carro', amountCents:87000, dueDay:10, kind:'fixa', totalInstallments:null, startMonth:null },
-              { name:'Compra', amountCents:130000, dueDay:10, kind:'fixa', totalInstallments:null, startMonth:null },
-              { name:'Celular', amountCents:4500, dueDay:10, kind:'fixa', totalInstallments:null, startMonth:null },
-              { name:'Youtube', amountCents:2300, dueDay:10, kind:'fixa', totalInstallments:null, startMonth:null }
-            ]
-          };
-          persistDB();
-          return { imported:true };
-        });
+        /* Desativada na v41: conta nova no Supabase começa zerada —
+           nenhum dado antigo é semeado. */
+        return Promise.resolve({ imported: false });
       }
     };
 
-    /* ---------- migração da PWA v7 (banco libertymoney_pwa_db_v1) ----------
-       Quem já usava a versão instalável anterior não perde nada: a conta
-       antiga (e-mail + resumo antigo da senha) é conferida no primeiro
-       login e os dados são convertidos para o modelo novo (centavos,
-       pagamentos por mês). A sessão antiga válida entra direto. */
-    var OLD_DB_KEY = 'libertymoney_pwa_db_v1', OLD_SES_KEY = 'libertymoney_pwa_session';
-    function oldHashPw(s){
-      var h = 5381; s = 'lm::' + String(s);
-      for (var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) | 0;
-      return 'h' + (h>>>0).toString(36);
+    /* ---------- Tela de preparação da nuvem (v43) ---------- */
+    var cloudProbePromise = null;
+    function showCloudSetup(){
+      stage = 'cloud';
+      showScreen('cloud');
+      var pre = $('cloudSql');
+      if (pre) pre.textContent = CLOUD_SETUP_SQL;
+      var msg = $('cloudMsg');
+      if (msg){ msg.textContent = ''; msg.style.display = 'none'; }
+      var btn = $('cloudVerify');
+      if (btn){ btn.disabled = false; btn.textContent = 'Já fiz — verificar agora'; }
     }
-    function loadOldDB(){
-      try{ var d = JSON.parse(localStorage.getItem(OLD_DB_KEY)); if (d && d.users) return d; }catch(e){}
-      return null;
+    function cloudMsg(text, isError){
+      var msg = $('cloudMsg');
+      if (!msg) return;
+      msg.textContent = text || '';
+      msg.style.display = text ? 'block' : 'none';
+      msg.style.color = isError ? 'var(--danger)' : 'var(--accent)';
     }
-    function migrateOldUser(email, oldUser, newPassHash){
-      var id = nextId('account');
-      DB.accounts.push({ id:id, name:oldUser.name || 'Você', email:email, passHash:newPassHash });
-      var st = oldUser.settings || {};
-      DB.settings[id] = { monthlyIncomeCents: Math.round((Number(st.income)||0)*100), paydayDay: Math.min(31, Math.max(1, Number(st.payday)||5)) };
-      (oldUser.tx||[]).forEach(function(t){
-        var kind = t.type === 'in' ? 'receita' : 'despesa';
-        var cat = String(t.cat || 'Outros');
-        if (cat === 'Entradas') cat = 'Outros';
-        if (cat === 'Contas') cat = 'Outros';
-        DB.transactions.push({ id:nextId('tx'), accountId:id, kind:kind, description:String(t.desc||'Lançamento').slice(0,80), category:cat, amountCents: Math.round((Number(t.amount)||0)*100), date:String(t.date||todayISO()).slice(0,10) });
-      });
-      (oldUser.goals||[]).forEach(function(g){
-        DB.goals.push({ id:nextId('goal'), accountId:id, name:String(g.name||'Meta').slice(0,60), targetCents: Math.round((Number(g.target)||0)*100), savedCents: Math.round((Number(g.saved)||0)*100) });
-      });
-      (oldUser.bills||[]).forEach(function(b){
-        var isParcela = b.kind === 'parcelada' && b.totalParcels;
-        var bid = nextId('bill');
-        var startMonth = isParcela ? (b.startMonth || monthKey()) : null;
-        DB.bills.push({ id:bid, accountId:id, name:String(b.name||'Conta').slice(0,60), amountCents: Math.round((Number(b.amount)||0)*100), dueDay: Math.min(31, Math.max(1, Number(b.dueDay)||10)), kind: isParcela ? 'parcela' : 'fixa', totalInstallments: isParcela ? Number(b.totalParcels) : null, startMonth:startMonth });
-        if (isParcela && startMonth){
-          var paid = Math.min(Number(b.paidParcels)||0, Number(b.totalParcels));
-          for (var i=0;i<paid;i++) DB.billPayments.push({ id:nextId('payment'), accountId:id, billId:bid, month:monthFromIndex(monthIndex(startMonth)+i) });
+    function routeAfterSplash(){
+      Promise.resolve(cloudProbePromise).then(function(status){
+        if (status && status.ready === false && status.reachable === true){
+          showCloudSetup();
+          return;
         }
+        var dest = splashDest;
+        if (dest === 'app' && session) enterApp();
+        else if (dest === 'welcome') startWelcome(false);
+        else { stage = 'login'; showScreen('login'); }
+      }).catch(function(){
+        var dest = splashDest;
+        if (dest === 'app' && session) enterApp();
+        else if (dest === 'welcome') startWelcome(false);
+        else { stage = 'login'; showScreen('login'); }
       });
-      /* preferências por conta vindas da v7 */
-      if (st.voiceURI) setVoiceUriPref(st.voiceURI);
-      if (st.voiceRate) setVoiceRate(Number(st.voiceRate));
-      if (typeof st.keySound === 'boolean') setTypeSoundPref(st.keySound);
-      if (st.audioChat) setAudioChatPref(id, true);
-      setAndroidShortcutPref(id, st.androidGesture === 'button' ? 'botao' : 'balancar');
-      persistDB();
-      return id;
     }
-    function tryMigrateOldSession(){
-      try{
-        var email = localStorage.getItem(OLD_SES_KEY);
-        if (!email) return null;
-        var old = loadOldDB();
-        if (!old || !old.users[email]) return null;
-        var exists = DB.accounts.some(function(a){ return a.email === email; });
-        if (exists) return null;
-        var id = migrateOldUser(email, old.users[email], old.users[email].pass ? migratePlaceholderHash(email) : '');
-        var account = DB.accounts.filter(function(a){ return a.id === id; })[0];
-        var token = createSessionLocal(id);
-        return { id:id, name:account.name, email:account.email, token:token, needsPasswordReset:true };
-      }catch(e){ return null; }
+    function verifyCloudNow(){
+      var btn = $('cloudVerify');
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Verificando…';
+      cloudMsg('');
+      var attemptId = ++cloudVerifySeq;
+      /* v44: sem resposta em 30 s, o botão destrava sozinho. */
+      var timer = setTimeout(function(){
+        if (attemptId !== cloudVerifySeq) return;
+        btn.disabled = false;
+        btn.textContent = 'Já fiz — verificar agora';
+        cloudMsg('A verificação demorou demais para responder. Confira sua conexão e toque em verificar de novo.', true);
+      }, 30000);
+      Promise.race([
+        probeCloudTables(),
+        new Promise(function(resolve){ setTimeout(function(){ resolve('timeout'); }, 30000); })
+      ]).then(function(status){
+        clearTimeout(timer);
+        if (attemptId !== cloudVerifySeq) return;
+        btn.disabled = false;
+        btn.textContent = 'Já fiz — verificar agora';
+        if (status === 'timeout'){
+          cloudMsg('A verificação demorou demais para responder. Confira sua conexão e toque em verificar de novo.', true);
+          return;
+        }
+        if (!status.reachable){
+          cloudMsg('Não consegui falar com o servidor. Confira sua conexão e toque em verificar de novo.', true);
+          return;
+        }
+        if (!status.ready){
+          cloudMsg('Ainda não encontrei as tabelas. Confira lá no Supabase se você tocou em “Run” e se não apareceu nenhum erro em vermelho — depois toque em verificar de novo.', true);
+          return;
+        }
+        setCloudReadyStored();
+        cloudProbePromise = Promise.resolve(status);
+        var dest = splashDest;
+        if (session) enterApp();
+        else if (dest === 'welcome') startWelcome(false);
+        else { stage = 'login'; showScreen('login'); }
+      }).catch(function(){
+        clearTimeout(timer);
+        if (attemptId !== cloudVerifySeq) return;
+        btn.disabled = false;
+        btn.textContent = 'Já fiz — verificar agora';
+        cloudMsg('Ainda não encontrei as tabelas. Confira lá no Supabase se você tocou em “Run” e se não apareceu nenhum erro em vermelho — depois toque em verificar de novo.', true);
+      });
     }
-    /* A conta migrada guarda um marcador: no primeiro login com a senha
-       (conferida pelo resumo antigo), o resumo novo substitui o marcador. */
-    function migratePlaceholderHash(email){ return 'migrated:' + email; }
-    function tryOldLogin(email, password){
-      var old = loadOldDB();
-      if (!old || !old.users[email]) return null;
-      var u = old.users[email];
-      if (u.pass !== oldHashPw(password)) return null;
-      return u;
-    }
+    var cloudVerifySeq = 0;
 
     /* =====================================================================
        INTERFACE — componentes e telas (porte de App.tsx)
@@ -2209,7 +2759,7 @@
     function txRowHTML(tx, withDelete){
       var isIncome = tx.kind === 'receita';
       return '<li class="txrow"><span class="tic '+(isIncome?'in':'out')+'">'+icon(isIncome?'trendUp':'trendDown')+'</span>'
-        + '<div class="tmid"><b>'+esc(tx.description)+'</b><span>'+esc(tx.category)+' · '+formatDateBR(tx.date)+'</span></div>'
+        + '<div class="tmid"><b>'+esc(tx.description)+'</b><span>'+esc(tx.category)+' · '+formatDateBR(tx.date)+(tx.payment_method === 'credito' && tx.due_month ? ' · Crédito — fatura de ' + monthNameShortLocal(tx.due_month) : '')+'</span></div>'
         + '<p class="tamt '+(isIncome?'in':'out')+'">'+(isIncome?'+':'−')+' '+fmtBRL(tx.amount_cents)+'</p>'
         + (withDelete ? '<button type="button" class="round-btn" style="border:none; background:none" data-del-tx="'+tx.id+'" aria-label="Apagar '+esc(tx.description)+'">'+icon('trash')+'</button>' : '')
         + '</li>';
@@ -2302,7 +2852,7 @@
     }
 
     function showScreen(id){
-      ['splash','welcome','login','app'].forEach(function(s){ $(s).classList.toggle('on', s === id); });
+      ['splash','welcome','login','cloud','app'].forEach(function(s){ $(s).classList.toggle('on', s === id); });
       $('mainNav').classList.toggle('on', id === 'app');
       window.scrollTo(0,0);
     }
@@ -2347,6 +2897,23 @@
           + '<p style="margin-top:4px; font-weight:600">Não sobra nada neste mês. Amanhã é um dia novo.</p>';
       }
       return h + '</section>';
+    }
+    /* "Próxima fatura" (principal v39): os gastos no crédito à vista
+       lançados neste mês, que NÃO saíram do dinheiro de agora — vencem
+       no mês que vem e é lá que passam a contar no saldo. Só aparece
+       quando há algo no crédito; sem nada, nem aparece. */
+    function nextBillCardHTML(d){
+      if (!d.next_bill_cents || d.next_bill_cents <= 0 || !d.next_bill_items || !d.next_bill_items.length) return '';
+      var h = '<section class="card" aria-label="Próxima fatura do cartão"><div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px"><div style="min-width:0">'
+        + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('wallet',20)+'</span> Próxima fatura</h3>'
+        + '<p style="margin-top:2px; font-size:14px; font-weight:600; color:var(--dim)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, seu dinheiro não mexeu.</p></div>'
+        + '<p style="flex:none; font-size:24px; font-weight:900; color:var(--gold-text); overflow-wrap:anywhere">'+fmtBRL(d.next_bill_cents)+'</p></div>'
+        + '<ul class="divider-list" style="margin-top:8px">'
+        + d.next_bill_items.map(function(t){
+            return '<li class="txrow"><div class="tmid"><b>'+esc(t.description)+'</b><span>'+esc(t.category)+' · '+formatDateBR(t.date)+'</span></div><p class="tamt">'+fmtBRL(t.amount_cents)+'</p></li>';
+          }).join('')
+        + '</ul></section>';
+      return h;
     }
     /* "Gastei de novo" (RepeatChips do principal v32): um toque anota
        o mesmo gasto de novo, hoje, na mesma categoria, e mostra o
@@ -2459,6 +3026,7 @@
         if (!isEmpty && d.days_left_in_month !== null){
           h += dailyBudgetHTML(d);
         }
+        h += nextBillCardHTML(d);
         if (isCurrentMonth && homeNotices){
           h += dueBillsCardHTML(homeNotices.due_bills, !appSimple);
           if (homeNotices.weekly_summary) h += weeklySummaryCardHTML(homeNotices.weekly_summary);
@@ -2602,7 +3170,7 @@
     function qtSaveEntry(parsed, amountCents){
       var st = homeState;
       st.saving = true;
-      api.addTransaction({ session_token: session.token, kind: parsed.kind, description: parsed.description, category: parsed.category, amount_cents: amountCents, date: todayISO() }).then(function(data){
+      api.addTransaction({ session_token: session.token, kind: parsed.kind, description: parsed.description, category: parsed.category, amount_cents: amountCents, date: todayISO(), payment_method: parsed.paymentMethod || 'debito' }).then(function(data){
         st.saving = false;
         st.saved = { id: data.id, text: parsed.description + ' — ' + fmtBRL(amountCents) + ' · ' + parsed.category, alert: data.alert || null };
         st.phrase = '';
@@ -2701,9 +3269,9 @@
           repeatBusy = true;
           repeatState.error = null;
           repeatState.saved = null;
-          api.addTransaction({ session_token: session.token, kind:'despesa', description:item.description, category:item.category, amount_cents:item.amount_cents, date:todayISO() }).then(function(data){
+          api.addTransaction({ session_token: session.token, kind:'despesa', description:item.description, category:item.category, amount_cents:item.amount_cents, date:todayISO(), payment_method: item.payment_method || 'debito' }).then(function(data){
             repeatBusy = false;
-            repeatState.saved = { id:data.id, text:item.description + ' — ' + fmtBRL(item.amount_cents) + ' · ' + item.category, alert:data.alert || null };
+            repeatState.saved = { id:data.id, text:item.description + ' — ' + fmtBRL(item.amount_cents) + ' · ' + item.category + (item.payment_method === 'credito' ? ' · Crédito — fatura de ' + monthNameShortLocal(shiftMonth(monthKey(new Date()), 1)) : ''), alert:data.alert || null };
             rerenderTab(true);
           }).catch(function(){
             repeatBusy = false;
@@ -2719,7 +3287,7 @@
           if (!item) return;
           repeatBusy = true;
           repeatState.error = null;
-          api.setFavorite({ session_token: session.token, description:item.description, category:item.category, amount_cents:item.amount_cents, favorite:!item.favorite }).then(function(){
+          api.setFavorite({ session_token: session.token, description:item.description, category:item.category, amount_cents:item.amount_cents, payment_method: item.payment_method || 'debito', favorite:!item.favorite }).then(function(){
             repeatBusy = false;
             rerenderTab(true);
           }).catch(function(){
@@ -2831,6 +3399,7 @@
           + '<section class="card-sm" style="padding:12px"><p style="font-size:12px; font-weight:700; color:var(--dim)">ENTRADAS ANOTADAS</p><p style="font-size:14px; font-weight:800; overflow-wrap:anywhere; color:var(--accent)">'+fmtBRL(d.month_income_cents)+'</p></section>'
           + '<section class="card-sm" style="padding:12px"><p style="font-size:12px; font-weight:700; color:var(--dim)">GASTOS DO MÊS</p><p style="font-size:14px; font-weight:800; overflow-wrap:anywhere; color:var(--danger)">'+fmtBRL(d.month_spent_cents)+'</p></section>'
           + '<section class="card-sm" style="padding:12px"><p style="font-size:12px; font-weight:700; color:var(--dim)">SALDO DO MÊS</p><p style="font-size:14px; font-weight:800; overflow-wrap:anywhere">'+fmtBRL(d.month_balance_cents)+'</p></section></div>';
+        h += nextBillCardHTML(d);
         if (!d.expense_by_category.length || d.month_spent_cents === 0){
           h += '<section class="card"><h3 style="font-size:18px; font-weight:800">Para onde foi seu dinheiro</h3>'
             + '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Quando você anotar gastos neste mês, um gráfico de pizza aparece aqui mostrando a fatia de cada categoria.</p></section>';
@@ -3596,7 +4165,7 @@
         }
         /* conta — fechada, abre com um toque */
         if (!simple || st.showAll){
-        var contaInner = '<p style="color:var(--dim); line-height:1.55">Nesta versão instalável, seus dados ficam guardados na sua conta '+B+'neste aparelho</strong>. Sem entrar, nada aparece; entrou de novo aqui, está tudo lá.</p>'
+        var contaInner = '<p style="color:var(--dim); line-height:1.55">Seus dados ficam guardados na sua conta, '+B+'na nuvem</strong>. Sem entrar, nada aparece; entrou de novo — aqui ou no app principal — está tudo lá.</p>'
           + '<button type="button" class="btn btn-alt" data-act="show-presentation">Ver a apresentação novamente</button>'
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
@@ -3831,7 +4400,7 @@
        ===================================================================== */
     function openAddTxSheet(initialKind){
       addKind = initialKind;
-      var state = { kind: initialKind, amount:'', description:'', category: initialKind === 'despesa' ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0], date: todayISO(), error:null, micError:null, phrase:'', limitAlert:null };
+      var state = { kind: initialKind, paymentMethod:'debito', amount:'', description:'', category: initialKind === 'despesa' ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0], date: todayISO(), error:null, micError:null, phrase:'', limitAlert:null };
       function bodyHTML(){
         /* Se o gasto salvo cruzou um limite saudável, o aviso aparece
            AQUI, antes de fechar — a pessoa lê e toca em “Entendi”. */
@@ -3854,6 +4423,11 @@
           + '<div class="seg2" role="group" aria-label="Tipo do lançamento">'
           + '<button type="button" data-tx-kind="despesa" aria-pressed="'+(state.kind==='despesa')+'" class="'+(state.kind==='despesa'?'on-danger':'')+'">Foi um gasto</button>'
           + '<button type="button" data-tx-kind="receita" aria-pressed="'+(state.kind==='receita')+'" class="'+(state.kind==='receita'?'on-acc':'')+'">Entrou dinheiro</button></div>'
+          + (state.kind === 'despesa' ? '<div><span class="lbl">Como vai pagar?</span><div class="seg2" role="group" aria-label="Forma de pagamento">'
+          + '<button type="button" data-tx-pay="debito" aria-pressed="'+(state.paymentMethod==='debito')+'" class="'+(state.paymentMethod==='debito'?'on-acc':'')+'">Débito</button>'
+          + '<button type="button" data-tx-pay="credito" aria-pressed="'+(state.paymentMethod==='credito')+'" class="'+(state.paymentMethod==='credito'?'on-acc':'')+'">Crédito à vista</button></div>'
+          + (state.paymentMethod === 'credito' ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Não sai do dinheiro de agora: cai na fatura de '+esc(monthNameShortLocal(shiftMonth(monthKey(new Date()), 1)))+' e passa a contar no saldo de lá.</p>' : '')
+          + '</div>' : '')
           + '<div><label class="lbl" for="txAmount">Quanto foi? (R$)</label><input id="txAmount" class="inp" style="font-size:30px; font-weight:800" inputmode="decimal" placeholder="0,00" value="'+esc(state.amount)+'" /></div>'
           + '<div><label class="lbl" for="txDesc">O que foi?</label><input id="txDesc" class="inp" placeholder="'+(state.kind==='despesa' ? 'Ex.: Mercado da semana' : 'Ex.: Pix do cliente')+'" value="'+esc(state.description)+'" /></div>'
           + '<div><span class="lbl">Categoria</span><div style="display:flex; flex-wrap:wrap; gap:8px">'
@@ -3883,6 +4457,7 @@
           if (parsed.amountCents !== null) state.amount = centsToInput(parsed.amountCents);
           if (parsed.description) state.description = parsed.description;
           state.category = parsed.category;
+          if (parsed.kind === 'despesa' && parsed.paymentMethod) state.paymentMethod = parsed.paymentMethod;
           state.error = null;
         }
         if (phraseEl) phraseEl.addEventListener('input', function(){
@@ -3902,8 +4477,12 @@
             syncForm(bodyEl);
             state.kind = b.getAttribute('data-tx-kind');
             state.category = state.kind === 'despesa' ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0];
+            if (state.kind === 'receita') state.paymentMethod = 'debito';
             remount(bodyEl);
           });
+        });
+        bodyEl.querySelectorAll('[data-tx-pay]').forEach(function(b){
+          b.addEventListener('click', function(){ syncForm(bodyEl); state.paymentMethod = b.getAttribute('data-tx-pay'); remount(bodyEl); });
         });
         bodyEl.querySelectorAll('[data-tx-cat]').forEach(function(b){
           b.addEventListener('click', function(){ syncForm(bodyEl); state.category = b.getAttribute('data-tx-cat'); remount(bodyEl); });
@@ -3917,7 +4496,7 @@
           if (!state.description.trim()){ state.error = 'Escreva o que foi, por exemplo “Mercado da semana”.'; remount(bodyEl); return; }
           if (!state.date){ state.error = 'Escolha o dia.'; remount(bodyEl); return; }
           state.error = null;
-          api.addTransaction({ session_token: session.token, kind: state.kind, description: state.description.trim(), category: state.category, amount_cents: cents, date: state.date }).then(function(data){
+          api.addTransaction({ session_token: session.token, kind: state.kind, description: state.description.trim(), category: state.category, amount_cents: cents, date: state.date, payment_method: state.kind === 'despesa' ? state.paymentMethod : 'debito' }).then(function(data){
             if (data.alert){
               state.limitAlert = data.alert;
               remount(bodyEl);
@@ -4112,10 +4691,10 @@
     (function buildSplashName(){
       var name = 'LibertyMoney', wrap = $('splashName'), html = '';
       name.split('').forEach(function(ch, i){
-        html += '<span class="anim-letter" style="animation-delay:'+(1800 + i*38)+'ms">'+ch+'</span>';
+        html += '<span class="anim-letter" style="animation-delay:'+(1150 + i*30)+'ms">'+ch+'</span>';
       });
       '.IA'.split('').forEach(function(ch, i){
-        html += '<span class="anim-letter" style="animation-delay:'+(1800 + (name.length + i)*38)+'ms">'+ch+'</span>';
+        html += '<span class="anim-letter" style="animation-delay:'+(1150 + (name.length + i)*30)+'ms">'+ch+'</span>';
       });
       wrap.innerHTML = html;
     })();
@@ -4124,15 +4703,10 @@
       if (splashDone) return;
       splashDone = true;
       $('splash').classList.add('leaving');
-      setTimeout(function(){
-        var dest = splashDest;
-        if (dest === 'app' && session) enterApp();
-        else if (dest === 'welcome') startWelcome(false);
-        else { stage = 'login'; showScreen('login'); }
-      }, 290);
+      setTimeout(routeAfterSplash, 290);
     }
     var splashDest = 'welcome';
-    setTimeout(leaveSplash, 2950);
+    setTimeout(leaveSplash, 2100);
     $('splash').addEventListener('click', function(){ leaveSplash(); });
 
     /* =====================================================================
@@ -4298,6 +4872,7 @@
        LOGIN (LoginScreen)
        ===================================================================== */
     var loginMode = 'criar';
+    var loginAttemptSeq = 0;
     function setupLoginMode(mode){
       loginMode = mode;
       $('tabEntrar').classList.toggle('on', mode === 'entrar');
@@ -4347,6 +4922,29 @@
       });
     });
     $('loginReplay').addEventListener('click', function(){ startWelcome(false); });
+    $('cloudVerify').addEventListener('click', verifyCloudNow);
+    $('cloudCopy').addEventListener('click', function(){
+      var btn = $('cloudCopy');
+      function done(ok){
+        btn.textContent = ok ? 'Copiado!' : 'Copiar o código';
+        if (ok) setTimeout(function(){ btn.textContent = 'Copiar o código'; }, 2000);
+      }
+      try{
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(CLOUD_SETUP_SQL).then(function(){ done(true); }).catch(function(){ done(false); });
+          return;
+        }
+      }catch(e){}
+      var pre = $('cloudSql');
+      try{
+        var range = document.createRange();
+        range.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        done(false);
+      }catch(e){ done(false); }
+    });
     $('loginForm').addEventListener('submit', function(ev){
       ev.preventDefault();
       loginError('');
@@ -4362,35 +4960,39 @@
         if (password !== $('lfConfirm').value){ loginError('As duas senhas não conferem. Digite a mesma senha nos dois campos.'); return; }
       }
       var btn = $('loginSubmit');
+      var attemptId = ++loginAttemptSeq;
       btn.disabled = true;
       btn.textContent = 'Um instante…';
-      hashPassword(password).then(function(passHash){
-        var attempt = loginMode === 'criar'
-          ? api.registerAccount({ name: fullName, email: email, pass_hash: passHash })
-          : api.loginAccount({ email: email, pass_hash: passHash });
-        return attempt.catch(function(err){
-          /* conta da PWA v7? confere pelo resumo antigo e migra na hora */
-          if (loginMode === 'entrar'){
-            var oldUser = tryOldLogin(email, password);
-            if (oldUser){
-              var exists = DB.accounts.some(function(a){ return a.email === email; });
-              if (!exists){
-                var id = migrateOldUser(email, oldUser, passHash);
-                var token = createSessionLocal(id);
-                return { id:id, name:oldUser.name, email:email, session_token:token };
-              }
-            }
-          }
-          throw err;
-        });
-      }).then(function(acc){
+      /* v44: sem resposta em 30 s, o botão destrava sozinho — nada de
+         “Um instante…” para sempre numa rede lenta. Resposta tardia de
+         uma tentativa antiga é ignorada. */
+      var stuckTimer = setTimeout(function(){
+        if (attemptId !== loginAttemptSeq) return;
+        btn.disabled = false;
+        btn.textContent = loginMode === 'entrar' ? 'Entrar no app' : 'Criar conta e entrar';
+        loginError('Demorou demais para responder. Confira sua conexão e tente de novo.');
+      }, 30000);
+      var attempt = loginMode === 'criar'
+        ? api.registerAccount({ name: fullName, email: email, password: password })
+        : api.loginAccount({ email: email, password: password });
+      attempt.then(function(acc){
+        clearTimeout(stuckTimer);
+        if (attemptId !== loginAttemptSeq) return;
+        if (acc.needs_confirmation){
+          btn.disabled = false;
+          btn.textContent = loginMode === 'entrar' ? 'Entrar no app' : 'Criar conta e entrar';
+          loginNotice('Conta criada! Abra o link que enviamos para ' + acc.email + ' para confirmar seu e-mail — depois entre aqui com a sua senha.');
+          return;
+        }
         setLastEmail(acc.email);
-        session = { id:acc.id, name:acc.name, email:acc.email, token:acc.session_token };
+        session = { id:acc.id, name:acc.name, email:acc.email, token:acc.session_token, refresh_token:acc.refresh_token };
         saveSession(session);
         btn.disabled = false;
         setupLoginMode('entrar');
         enterApp();
       }).catch(function(err){
+        clearTimeout(stuckTimer);
+        if (attemptId !== loginAttemptSeq) return;
         btn.disabled = false;
         btn.textContent = loginMode === 'entrar' ? 'Entrar no app' : 'Criar conta e entrar';
         loginError(err && err.message ? err.message : (loginMode === 'criar' ? 'Não consegui criar sua conta. Tente de novo.' : 'Não consegui entrar. Tente de novo.'));
@@ -4409,10 +5011,10 @@
       }catch(e){ return false; }
     }
     function openQuickExpense(){
-      if (!gxState) gxState = { view:'form', kind:'despesa', kindTouched:false, digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
+      if (!gxState) gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
       if (!session){
         var s = loadSession();
-        if (s && DB.sessions[s.token]) session = s;
+        if (s) session = s;
       }
       stopSpeaking();
       $('gx').classList.add('show');
@@ -4469,19 +5071,9 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ st.loginError = 'Digite um e-mail válido, por exemplo nome@exemplo.com.'; renderGx(); return; }
           if (password.length < 6){ st.loginError = 'A senha precisa de pelo menos 6 caracteres.'; renderGx(); return; }
           st.busy = true; st.loginError = null; renderGx();
-          hashPassword(password).then(function(passHash){
-            return api.loginAccount({ email: email, pass_hash: passHash }).catch(function(err){
-              var oldUser = tryOldLogin(email, password);
-              if (oldUser && !DB.accounts.some(function(a){ return a.email === email; })){
-                var id = migrateOldUser(email, oldUser, passHash);
-                var token = createSessionLocal(id);
-                return { id:id, name:oldUser.name, email:email, session_token:token };
-              }
-              throw err;
-            });
-          }).then(function(acc){
+          api.loginAccount({ email: email, password: password }).then(function(acc){
             st.busy = false;
-            session = { id:acc.id, name:acc.name, email:acc.email, token:acc.session_token };
+            session = { id:acc.id, name:acc.name, email:acc.email, token:acc.session_token, refresh_token:acc.refresh_token };
             saveSession(session);
             setLastEmail(acc.email);
             st.view = 'form';
@@ -4499,13 +5091,13 @@
         body.innerHTML = '<div class="anim-pop" style="display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:40px 0; text-align:center">'
           + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:#10b981; color:#032117">'+icon('check',40)+'</span>'
           + '<h1 style="margin-top:16px; font-size:24px; font-weight:900">Anotado!</h1>'
-          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:#6ee7b7">'+fmtBRL(sv.amountCents)+'</span> — já entrou no seu extrato de hoje.</p>'
+          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:#6ee7b7">'+fmtBRL(sv.amountCents)+'</span> — '+(sv.paymentMethod === 'credito' ? 'cai na fatura do mês que vem.' : 'já entrou no seu extrato de hoje.')+'</p>'
           + (sv.alert ? '<p style="margin-top:16px; max-width:320px; display:flex; align-items:flex-start; gap:8px; border-radius:16px; background:rgb(251 191 36 / .15); padding:12px 16px; text-align:left; font-weight:600; color:#fde68a; line-height:1.5" role="alert"><span style="margin-top:2px">'+icon('alertTri',20)+'</span><span>'+esc(limitAlertMessage(sv.alert))+'</span></p>' : '')
           + '<div style="margin-top:24px; display:flex; flex-direction:column; gap:8px; width:100%">'
           + '<button type="button" class="gx-save" id="gxAgain">Anotar outro '+(sv.kind === 'despesa' ? 'gasto' : 'valor')+'</button>'
           + '<button type="button" id="gxOpenApp2" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Abrir o app</button></div></div>';
         body.querySelector('#gxAgain').addEventListener('click', function(){
-          gxState = { view:'form', kind:'despesa', kindTouched:false, digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
+          gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
           renderGx();
         });
         body.querySelector('#gxOpenApp2').addEventListener('click', function(){ closeQuickExpense(false); });
@@ -4518,6 +5110,10 @@
         + '<div class="gx-toggle" role="group" aria-label="Tipo do lançamento">'
         + '<button type="button" data-gx-kind="despesa" aria-pressed="'+(st.kind==='despesa')+'" class="'+(st.kind==='despesa'?'out-on':'')+'">Saída</button>'
         + '<button type="button" data-gx-kind="receita" aria-pressed="'+(st.kind==='receita')+'" class="'+(st.kind==='receita'?'in-on':'')+'">Entrada</button></div>'
+        + (st.kind === 'despesa' ? '<div class="gx-toggle" role="group" aria-label="Forma de pagamento" style="margin-top:12px">'
+        + '<button type="button" data-gx-pay="debito" aria-pressed="'+(st.paymentMethod==='debito')+'" class="'+(st.paymentMethod==='debito'?'in-on':'')+'">Débito</button>'
+        + '<button type="button" data-gx-pay="credito" aria-pressed="'+(st.paymentMethod==='credito')+'" class="'+(st.paymentMethod==='credito'?'in-on':'')+'">Crédito à vista</button></div>'
+        + (st.paymentMethod === 'credito' ? '<p style="margin-top:8px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .6)">Cai na fatura do mês que vem, não mexe no dinheiro de agora.</p>' : '') : '')
         + '<p style="margin-top:24px; text-align:center; font-size:12px; font-weight:900; letter-spacing:.25em; text-transform:uppercase; color:rgb(110 231 183 / .9)">Quanto foi?</p>'
         + '<p class="gx-amount'+(cents===0?' zero':'')+'" aria-live="polite" aria-label="Valor: '+fmtBRL(cents)+'">'+fmtBRL(cents)+'</p>'
         + '<div class="gx-fieldbox" style="margin-top:24px"><input id="gxWhat" placeholder="O que foi? Ex.: almoço" value="'+esc(st.what)+'" aria-label="O que foi?" />'
@@ -4550,11 +5146,18 @@
           renderGx();
         });
       });
+      body.querySelectorAll('[data-gx-pay]').forEach(function(b){
+        b.addEventListener('click', function(){
+          st.paymentMethod = b.getAttribute('data-gx-pay');
+          renderGx();
+        });
+      });
       function gxApplyWhat(text){
         st.what = text;
         st.error = null;
         if (!text.trim()) return;
         var parsed = parseNaturalPhrase(text);
+        if (parsed.paymentMethod) st.paymentMethod = parsed.paymentMethod;
         if (parsed.amountCents !== null && st.digits === '') st.digits = String(parsed.amountCents);
         if (!st.kindTouched && parsed.kind !== st.kind){
           st.kind = parsed.kind;
@@ -4657,11 +5260,11 @@
         var parsed = parseNaturalPhrase(st.what);
         var description = parsed.description || st.what.trim() || st.category;
         var amount = gxCents(), cat = st.category, kind = st.kind;
-        api.addTransaction({ session_token: session.token, kind: kind, description: description, category: cat, amount_cents: amount, date: todayISO() }).then(function(data){
+        api.addTransaction({ session_token: session.token, kind: kind, description: description, category: cat, amount_cents: amount, date: todayISO(), payment_method: kind === 'despesa' ? st.paymentMethod : 'debito' }).then(function(data){
           unlockAudio();
           if (getTypeSoundPref()) playSuccessChime();
           st.view = 'saved';
-          st.saved = { description: description, category: cat, amountCents: amount, kind: kind, alert: data.alert || null };
+          st.saved = { description: description, category: cat, amountCents: amount, kind: kind, paymentMethod: kind === 'despesa' ? st.paymentMethod : 'debito', alert: data.alert || null };
           renderGx();
           if (stage === 'app') rerenderTab(true);
         }).catch(function(err){
@@ -4785,19 +5388,20 @@
        BOOT
        ===================================================================== */
     (function boot(){
-      /* sessão válida neste aparelho? (token precisa existir no banco local) */
+      /* sessão salva neste aparelho? A validade dela é conferida na
+         primeira chamada à nuvem — token vencido renova sozinho. */
       var s = loadSession();
-      if (s && DB.sessions[s.token]) session = s;
-      else if (s) { clearSession(); session = null; }
-      /* migração silenciosa da sessão da PWA v7 */
-      if (!session){
-        var migrated = tryMigrateOldSession();
-        if (migrated){
-          session = { id: migrated.id, name: migrated.name, email: migrated.email, token: migrated.token };
-          saveSession(session);
-          setLastEmail(migrated.email);
-        }
-      }
+      if (s) session = s;
+      /* sonda da nuvem (v43/v45): roda em paralelo com a abertura e só
+         vale até confirmar uma vez — depois, fica guardado neste
+         aparelho e nunca mais sonda. Sem rede, não bloqueia nada. */
+      cloudProbePromise = (function(){
+        if (isCloudReadyStored()) return Promise.resolve({ ready:true, reachable:true, missing:[] });
+        return api.getCloudStatus({}).then(function(st){
+          if (st.ready) setCloudReadyStored();
+          return st;
+        }).catch(function(){ return { ready:false, reachable:false, missing:[] }; });
+      })();
       if (quickExpenseRequested()){
         splashDone = true;
         openQuickExpense();
