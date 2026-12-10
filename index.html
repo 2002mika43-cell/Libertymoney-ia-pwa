@@ -439,11 +439,16 @@
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v25)
-       Porte fiel do app principal v45 (client/src/App.tsx,
-       QuickExpense.tsx e lib.ts): mesmas telas, mesmos textos e mesmos
-       comportamentos. v25: + migração única dos dados locais legados
-       (v38) para a nuvem, após o login — ver "MIGRAÇÃO ÚNICA v38 → NUVEM".
+       LibertyMoney.IA — versão instalável (PWA v26)
+       Porte fiel do app principal v50 (client/src/App.tsx,
+       QuickExpense.tsx, lib.ts e libertyFinance.ts): mesmas telas, mesmos
+       textos e mesmos comportamentos. v26: + cadastro de conta pela
+       conversa (fixa e parcelada, com o dia do vencimento perguntado
+       quando falta), formulário de contas simplificado, Contas agrupada,
+       Liberty financeira local com os números da conta e texto da
+       "Próxima fatura" corrigido. v25: + migração única dos dados locais
+       legados (v38) para a nuvem, após o login — ver "MIGRAÇÃO ÚNICA
+       v38 → NUVEM".
        A ÚNICA diferença: o app principal fala com o Supabase pelo
        servidor do artefato; a PWA não tem servidor — então a camada de
        dados (server/src/actions.ts + server/src/supabase.ts) foi
@@ -985,6 +990,161 @@
       return window.SpeechRecognition || window.webkitSpeechRecognition || null;
     }
     function recognitionSupported(){ return getRecognitionCtor() !== null; }
+    /* Microfone — máquina de estados da permissão + passo a passo.
+       (Porte fiel do módulo de lib.ts do app principal, v48.)
+       CAUSA RAIZ (dez/2026): o app só usava a Web Speech API e, quando
+       ela falhava com `not-allowed`, mostrava uma frase genérica
+       mandando mexer nas configurações do navegador — sem dizer onde,
+       nem distinguir "negou desta vez" de "bloqueado de vez". E no APK
+       a WebView nem tem SpeechRecognition. O conserto: pedir a
+       permissão de verdade com getUserMedia antes de ouvir (é ele que
+       mostra o pedido do sistema e distingue negado / bloqueado / sem
+       microfone / sem suporte); se liberar, ouvir pela Web Speech; se
+       não houver transcrição no navegador mas o APK tiver o
+       reconhecimento nativo, usar a ponte LibertyBridge; se nada
+       funcionar, mostrar DENTRO do app o passo a passo de como
+       liberar. Escrever continua funcionando igual. Áudio opt-in,
+       desligado por padrão: nada ouve sozinho. */
+    function detectMicEnvironment(){
+      if (typeof window === 'undefined') return 'other';
+      try{ if (window.self !== window.top) return 'embedded'; }catch(e){ return 'embedded'; }
+      try{ if (window.LibertyBridge && window.LibertyBridge.isApk && window.LibertyBridge.isApk()) return 'apk'; }catch(e){}
+      var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+      if (/iPad|iPhone|iPod/.test(ua)) return 'ios';
+      if (/Android/.test(ua)) return 'android';
+      return 'other';
+    }
+    function micGuideSteps(state, env){
+      if (state !== 'blocked') return [];
+      if (env === 'apk') return [
+        'Abra as Configurações do celular.',
+        'Toque em Apps e ache o LibertyMoney.IA.',
+        'Toque em Permissões e depois em Microfone.',
+        'Escolha Permitir. Depois volte aqui e toque no microfone de novo.'
+      ];
+      if (env === 'embedded') return [
+        'Aqui dentro desta janela o microfone não é liberado.',
+        'Abra o LibertyMoney.IA no app instalado ou no navegador do celular.',
+        'Lá, toque no microfone e escolha Permitir quando perguntar.'
+      ];
+      if (env === 'ios') return [
+        'Abra os Ajustes do iPhone.',
+        'Role até o Safari — ou o navegador que você está usando.',
+        'Toque em Microfone e escolha Permitir.',
+        'Depois volte aqui e toque no microfone de novo.'
+      ];
+      if (env === 'android') return [
+        'Toque no cadeado ao lado do endereço, no topo do navegador.',
+        'Toque em Permissões do site e depois em Microfone.',
+        'Escolha Permitir. Depois volte aqui e toque no microfone de novo.',
+        'Se não aparecer o cadeado, abra as Configurações do celular, toque em Apps, ache o navegador, toque em Permissões e libere o Microfone.'
+      ];
+      return [
+        'Clique no cadeado ao lado do endereço, no topo do navegador.',
+        'Ache Microfone e escolha Permitir.',
+        'Depois recarregue a página e toque no microfone de novo.'
+      ];
+    }
+    function micProblemTitle(state, env){
+      if (state === 'denied') return 'O microfone não foi liberado. Toque no microfone de novo e escolha Permitir quando o celular perguntar.';
+      if (state === 'blocked') return env === 'embedded'
+        ? 'O microfone não está liberado nesta janela. Siga o passo a passo abaixo — ou escreva, que funciona igual.'
+        : 'O microfone está bloqueado. Siga o passo a passo abaixo para liberar — ou escreva, que funciona igual.';
+      if (state === 'unsupported') return 'Neste aparelho o microfone não funciona para mandar áudio por aqui — a transcrição de voz não está disponível. Escrever funciona igual.';
+      if (state === 'no-mic') return 'Não achei um microfone neste aparelho. Você pode escrever, que funciona igual.';
+      if (state === 'no-speech') return 'Não ouvi nada. Toque no microfone e fale de novo, um pouquinho mais alto.';
+      if (state === 'busy') return 'O microfone está ocupado por outro app. Feche o outro app e toque no microfone de novo — ou escreva, que funciona igual.';
+      return 'Não consegui ouvir agora. Tente de novo — ou escreva, que funciona igual.';
+    }
+    function micProblem(state, env){
+      env = env || detectMicEnvironment();
+      return { state: state, title: micProblemTitle(state, env), steps: micGuideSteps(state, env),
+        canRetry: state === 'denied' || state === 'no-speech' || state === 'busy' || state === 'error' };
+    }
+    function classifyMicError(errorName, permissionState){
+      if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError' || errorName === 'OverconstrainedError') return 'no-mic';
+      if (errorName === 'NotReadableError' || errorName === 'TrackStartError') return 'busy';
+      if (errorName === 'NotAllowedError' || errorName === 'PermissionDeniedError' || errorName === 'SecurityError') return permissionState === 'denied' ? 'blocked' : 'denied';
+      if (errorName === 'AbortError') return 'denied';
+      return 'error';
+    }
+    function ensureMicAccess(){
+      if (typeof window === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return Promise.resolve({ ok:false, problem: micProblem('unsupported') });
+      }
+      var permissionState;
+      function probe(){
+        var stream = null;
+        return navigator.mediaDevices.getUserMedia({ audio:true }).then(function(st){
+          stream = st; return { ok:true };
+        }).catch(function(e){
+          var name = (e && e.name) || '';
+          return { ok:false, problem: micProblem(classifyMicError(name, permissionState)) };
+        }).then(function(res){
+          if (stream) stream.getTracks().forEach(function(t){ t.stop(); });
+          return res;
+        });
+      }
+      try{
+        if (navigator.permissions && navigator.permissions.query) {
+          return navigator.permissions.query({ name:'microphone' }).then(function(perm){
+            permissionState = perm && perm.state;
+            if (permissionState === 'granted') return { ok:true };
+            return probe();
+          }).catch(function(){ return probe(); });
+        }
+      }catch(e){}
+      return probe();
+    }
+    function getLibertyBridge(){ if (typeof window === 'undefined') return null; return window.LibertyBridge || null; }
+    function nativeVoiceSupported(){
+      try{ var b = getLibertyBridge(); return !!b && b.isVoiceRecognitionAvailable && b.isVoiceRecognitionAvailable() === true; }catch(e){ return false; }
+    }
+    function micAvailable(){ return recognitionSupported() || nativeVoiceSupported(); }
+    var NATIVE_VOICE_ERROR_STATE = { 'not-allowed':'blocked', 'no-speech':'no-speech', 'no-mic':'no-mic', 'service':'error', 'busy':'busy', 'unavailable':'unsupported' };
+    function startNativeDictation(cb){
+      var bridge = getLibertyBridge();
+      if (!bridge || !bridge.startVoiceRecognition) return null;
+      var ended = false;
+      function finish(){ if (ended) return; ended = true; cb.onEnd(); }
+      window.__libertyVoiceResult = function(text){
+        var clean = String(text || '').trim();
+        if (clean) cb.onResult(clean);
+        finish();
+      };
+      window.__libertyVoiceError = function(code){
+        if (code === 'aborted') return;
+        var problem = micProblem(NATIVE_VOICE_ERROR_STATE[code] || 'error');
+        cb.onError(problem.title, problem);
+        finish();
+      };
+      window.__libertyVoiceEnd = function(){ finish(); };
+      var started;
+      try{ started = bridge.startVoiceRecognition(); }catch(e){ return null; }
+      if (started !== 'started'){
+        var state = started === 'not-allowed' ? 'blocked' : started === 'unavailable' ? 'unsupported' : started === 'busy' ? 'busy' : 'error';
+        var problem = micProblem(state);
+        cb.onError(problem.title, problem);
+        finish();
+        return null;
+      }
+      return { stop: function(){ try{ if (bridge.stopVoiceRecognition) bridge.stopVoiceRecognition(); }catch(e){ finish(); } } };
+    }
+    /* HTML do aviso do microfone: título + passo a passo. Aceita o
+       problema estruturado ou a frase simples antiga. */
+    function micProblemHTML(problem, tone){
+      if (!problem) return '';
+      if (typeof problem === 'string') return '<p style="margin-top:8px; font-weight:600; color:var(--danger)" role="alert">'+esc(problem)+'</p>';
+      var dark = tone === 'dark';
+      var h = '<div role="alert" style="margin-top:8px; border-radius:16px; padding:12px 16px; '+(dark ? 'background:rgb(239 68 68 / .2)' : 'background:var(--surface)')+'">'
+        + '<p style="font-weight:700; line-height:1.5; color:'+(dark ? '#fee2e2' : 'var(--danger)')+'">'+esc(problem.title)+'</p>';
+      if (problem.steps && problem.steps.length){
+        h += '<ol style="margin:8px 0 0; padding-left:20px; font-size:14px; font-weight:600; line-height:1.6; color:'+(dark ? '#fff' : 'var(--text)')+'">'
+          + problem.steps.map(function(step){ return '<li>'+esc(step)+'</li>'; }).join('') + '</ol>';
+      }
+      h += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:'+(dark ? 'rgb(255 255 255 / .6)' : 'var(--dim)')+'">Escrever funciona igual — é só digitar.</p></div>';
+      return h;
+    }
     function startDictation(cb){
       var Ctor = getRecognitionCtor();
       if (!Ctor) return null;
@@ -999,14 +1159,42 @@
       };
       rec.onerror = function(e){
         if (e.error === 'aborted') return;
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') cb.onError('O microfone está bloqueado. Libere o microfone nas configurações do navegador para mandar áudio — ou escreva, que funciona igual.');
-        else if (e.error === 'no-speech') cb.onError('Não ouvi nada. Toque no microfone e fale de novo, um pouquinho mais alto.');
-        else if (e.error === 'audio-capture') cb.onError('Não achei um microfone neste aparelho. Você pode escrever, que funciona igual.');
-        else cb.onError('Não consegui ouvir agora. Tente de novo — ou escreva, que funciona igual.');
+        // A permissão já foi conferida antes (startDictationAsync): se a
+        // Web Speech ainda recusa, é o serviço de voz — não a permissão.
+        var problem;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') problem = micProblem('error');
+        else if (e.error === 'no-speech') problem = micProblem('no-speech');
+        else if (e.error === 'audio-capture') problem = micProblem('no-mic');
+        else problem = micProblem('error');
+        cb.onError(problem.title, problem);
       };
       rec.onend = finish;
       try{ rec.start(); }catch(e){ return null; }
       return { stop: function(){ try{ rec.stop(); }catch(e){ finish(); } } };
+    }
+    /* Caminho completo do microfone: pede a permissão antes
+       (getUserMedia), ouve pela Web Speech, ou cai para o
+       reconhecimento nativo do APK. Nunca resolve null em silêncio:
+       quando não há handle, o onError já foi chamado. */
+    function startDictationAsync(cb){
+      return ensureMicAccess().then(function(access){
+        if (!access.ok){ cb.onError(access.problem.title, access.problem); return null; }
+        var errorFired = false;
+        var wrapped = {
+          onResult: cb.onResult,
+          onError: function(message, problem){ errorFired = true; cb.onError(message, problem); },
+          onEnd: cb.onEnd
+        };
+        var handle = startDictation(wrapped);
+        if (handle) return handle;
+        var native = startNativeDictation(wrapped);
+        if (native) return native;
+        if (!errorFired){
+          var problem = micProblem('unsupported');
+          cb.onError(problem.title, problem);
+        }
+        return null;
+      });
     }
 
     /* ================= lib.ts — balançar o celular ================= */
@@ -1199,6 +1387,211 @@
       }
       var fb2 = cleanFallbackDescription(raw, amountRaw, amountSpanText);
       return { kind:'despesa', amountCents:amountCents, description:fb2 || 'Gasto', category:'Outros', paymentMethod:paymentMethod };
+    }
+
+    /* ---------- Conta fixa / parcelada pela conversa (lib.ts, v50) ----------
+       A pessoa também cadastra conta falando ou escrevendo, sem abrir o
+       formulário de Contas: "adiciona a conta de luz, 250 reais, vence dia
+       10" vira conta fixa, e "comprei uma geladeira parcelada em doze
+       vezes de cento e dezesseis" vira conta parcelada. O dia do
+       vencimento NUNCA é assumido: se a frase não disser o dia, a conta
+       fica pendente e o app pergunta só isso ("Qual o dia do
+       vencimento?") antes de salvar. Parcelado é conta parcelada em
+       Contas — diferente do gasto à vista no crédito, que continua indo
+       para a fatura do mês que vem como lançamento. */
+    function billMissingFor(kind, name, amountCents, installments, dueDay){
+      if (!name) return { missing:'name', missingQuestion: kind === 'parcela' ? 'O que você parcelou?' : 'Qual o nome da conta?' };
+      if (kind === 'parcela' && installments === null) return { missing:'installments', missingQuestion:'Em quantas vezes?' };
+      if (amountCents === null) return { missing:'amount', missingQuestion: kind === 'parcela' ? 'Qual o valor de cada parcela?' : 'Qual o valor da conta?' };
+      if (dueDay === null) return { missing:'dueDay', missingQuestion:'Qual o dia do vencimento?' };
+      return { missing:null, missingQuestion:null };
+    }
+    function updateBillDraft(draft, patch){
+      var next = {};
+      var k;
+      for (k in draft) next[k] = draft[k];
+      for (k in patch) next[k] = patch[k];
+      var m = billMissingFor(next.kind, next.name, next.amountCents, next.installments, next.dueDay);
+      next.missing = m.missing;
+      next.missingQuestion = m.missingQuestion;
+      return next;
+    }
+    function makeBillDraft(kind, fields){
+      return updateBillDraft(
+        { kind:kind, name:'', amountCents:null, installments:null, dueDay:null, startMonth:monthKey(new Date()), missing:null, missingQuestion:null },
+        fields
+      );
+    }
+    /* "12x", "12 vezes", "doze vezes": quantas parcelas, com a posição dos tokens. */
+    function findInstallments(tokens){
+      var i, j, tok, x, prev, wn;
+      for (i = 0; i < tokens.length; i++){
+        tok = tokens[i];
+        x = /^(\d{1,3})x$/.exec(tok);
+        if (x) return { value:Number(x[1]), start:i, end:i };
+        if (tok === 'x' || tok === 'vezes' || tok === 'vez'){
+          prev = tokens[i - 1];
+          if (prev !== undefined && /^\d{1,3}$/.test(prev)){
+            return { value:Number(prev), start:i - 1, end:i };
+          }
+          for (j = 0; j < i; j++){
+            wn = readWordNumber(tokens, j);
+            if (wn && wn.end === i - 1 && wn.value >= 2 && wn.value <= 360){
+              return { value:wn.value, start:j, end:i };
+            }
+          }
+        }
+      }
+      return null;
+    }
+    /* "vence dia 10", "dia 15", "vencimento dia 20": o dia, com a posição dos tokens. */
+    function findDueDay(tokens){
+      var i, next, day;
+      for (i = 0; i < tokens.length; i++){
+        if (tokens[i] !== 'dia' && tokens[i] !== 'vencimento') continue;
+        next = tokens[i + 1];
+        if (next !== undefined && /^\d{1,2}$/.test(next)){
+          day = Number(next);
+          if (day >= 1 && day <= 31) return { day:day, start:i, end:i + 1 };
+        }
+      }
+      return null;
+    }
+    /* Normaliza para o parser de contas, tirando pontuação grudada nas palavras ("luz," vira "luz"). */
+    function normalizeBillText(raw){
+      return normalizeText(String(raw||'').replace(/([A-Za-zÀ-úà-ú])[,;:!?]+/g, '$1'));
+    }
+    /* Um número sozinho ("10", "doze", "116"): a resposta curta a uma pergunta. */
+    function tryBareNumber(text){
+      if (/^\d{1,4}$/.test(text)) return Number(text);
+      var tokens = text.split(' ').filter(Boolean);
+      var wn = readWordNumber(tokens, 0);
+      if (wn && wn.end === tokens.length - 1 && wn.value > 0) return wn.value;
+      return null;
+    }
+    /* Palavras que não fazem parte do nome da conta ou da compra. */
+    var BILL_NAME_FILLERS = {};
+    ['eu','adiciona','adicionar','cria','criar','cadastra','cadastrar','inclui','incluir','coloca','colocar','nova','novo','conta','de','do','da','dos','das','o','a','os','as','um','uma','uns','umas','comprei','comprar','compra','parcelada','parcelado','parcelamento','parcela','parcelas','em','vezes','vez','x','hoje','hj','agora','passei','passar','cartao','no','na','nos','nas','por','pra','para','pelo','pela','vence','vencer','vencimento','dia','reais','real','conto','contos','pila','centavos','centavo','cada','e','que','se','me','minha'].forEach(function(w){ BILL_NAME_FILLERS[w] = 1; });
+    /* O nome da conta ou da compra: o que sobra depois de tirar verbos, valores, parcelas e dia. */
+    function extractBillName(tokens, skip){
+      var skipped = {}, s, i;
+      for (s = 0; s < skip.length; s++) for (i = skip[s].start; i <= skip[s].end; i++) skipped[i] = 1;
+      var kept = tokens.filter(function(t, idx){ return !skipped[idx] && !BILL_NAME_FILLERS[t] && !/^\d+$/.test(t) && t !== 'r$'; });
+      if (kept.length === 0) return '';
+      var joined = kept.join(' ');
+      var r, t2;
+      for (r = 0; r < EXPENSE_KEYWORD_RULES.length; r++){
+        for (t2 = 0; t2 < EXPENSE_KEYWORD_RULES[r].terms.length; t2++){
+          if (matchTerm(joined, EXPENSE_KEYWORD_RULES[r].terms[t2][0])) return EXPENSE_KEYWORD_RULES[r].terms[t2][1];
+        }
+      }
+      return joined.charAt(0).toUpperCase() + joined.slice(1);
+    }
+    var FIXED_BILL_TRIGGERS = /\b(adiciona|adicionar|cria|criar|cadastra|cadastrar|inclui|incluir|coloca|colocar|nova|novo)\b/;
+    /* Entende uma frase que cadastra conta — fixa ("adiciona a conta de
+       luz, 250 reais, vence dia 10") ou parcelada ("comprei uma geladeira
+       parcelada em doze vezes de cento e dezesseis"). Devolve null quando
+       a frase não é cadastro de conta: gasto, entrada e pergunta seguem o
+       caminho normal. O valor da parcela é lido com a mesma lógica dos
+       gastos (algarismos ou por extenso), depois de tirar da frase o
+       número de parcelas e o dia do vencimento, para um não virar o outro. */
+    function parseBillPhrase(raw){
+      var normalized = normalizeBillText(raw);
+      var tokens = normalized.split(' ').filter(Boolean);
+      var inst = findInstallments(tokens);
+      var isInstallment = inst !== null || /\bparcelad[oa]\b|\bparcelamento\b|\bparcelas?\b/.test(normalized);
+      var isFixedBill = !isInstallment && /\bconta\b/.test(normalized) && FIXED_BILL_TRIGGERS.test(normalized);
+      if (!isInstallment && !isFixedBill) return null;
+      var due = findDueDay(tokens);
+      var skip = [];
+      if (inst) skip.push({ start:inst.start, end:inst.end });
+      if (due) skip.push({ start:due.start, end:due.end });
+      /* O valor sai do que sobra: sem o "12" das parcelas e sem o "10" do dia.
+         O artigo "uma" antes do item ("uma geladeira") não é valor: só vale
+         como número quando vem com moeda ("uma pila") ou sozinho. */
+      var amountTokens = tokens.filter(function(_, i){ return !skip.some(function(s){ return i >= s.start && i <= s.end; }); });
+      var amountText = amountTokens.filter(function(t, i){
+        if (t !== 'um' && t !== 'uma') return true;
+        var next = amountTokens[i + 1];
+        return next === undefined || CURRENCY_AFTER[next] || next === 'centavo' || next === 'centavos';
+      }).join(' ');
+      var foundAmount = findAmountInPhrase(amountText);
+      var name = extractBillName(tokens, skip);
+      /* O nome também não leva o valor por extenso: tira as palavras do valor. */
+      return makeBillDraft(isInstallment ? 'parcela' : 'fixa', {
+        name: stripAmountWords(name, foundAmount ? foundAmount.spanText : null),
+        amountCents: foundAmount ? foundAmount.cents : null,
+        installments: isInstallment ? (inst ? inst.value : null) : null,
+        dueDay: due ? due.day : null
+      });
+    }
+    /* Tira da frase do nome as palavras que formavam o valor ("cento e dezesseis"). */
+    function stripAmountWords(name, spanText){
+      if (!spanText) return name;
+      var words = normalizeText(name).split(' ').filter(Boolean);
+      /* O "e" de "cento e dezesseis" já saiu do nome (é palavra de ligação). */
+      var span = spanText.split(' ').filter(function(w){ return w !== 'e'; });
+      /* O valor por extenso aparece inteiro no fim do nome, se aparecer. */
+      var kept = words.slice(), start, k, ok;
+      for (start = 0; start + span.length <= kept.length; start++){
+        ok = true;
+        for (k = 0; k < span.length; k++){ if (kept[start + k] !== span[k]){ ok = false; break; } }
+        if (ok){ kept = kept.slice(0, start).concat(kept.slice(start + span.length)); break; }
+      }
+      if (kept.length === 0) return '';
+      var joined = kept.join(' ');
+      var r, t2;
+      for (r = 0; r < EXPENSE_KEYWORD_RULES.length; r++){
+        for (t2 = 0; t2 < EXPENSE_KEYWORD_RULES[r].terms.length; t2++){
+          if (matchTerm(joined, EXPENSE_KEYWORD_RULES[r].terms[t2][0])) return EXPENSE_KEYWORD_RULES[r].terms[t2][1];
+        }
+      }
+      return joined.charAt(0).toUpperCase() + joined.slice(1);
+    }
+    /* Junta a resposta curta ao rascunho pendente: "10" para "Qual o dia
+       do vencimento?", "116" para "Qual o valor de cada parcela?", "doze"
+       para "Em quantas vezes?", ou a frase inteira de novo com o dado que
+       faltava. Também serve para o contexto: "comprei uma geladeira hoje,
+       passei o cartão hoje" confirma a compra de hoje e o nome, sem mexer
+       no resto do rascunho. */
+    function mergeBillAnswer(draft, raw){
+      var fresh = parseBillPhrase(raw);
+      var next = draft;
+      if (fresh){
+        var patch = {};
+        if (!next.name && fresh.name) patch.name = fresh.name;
+        if (next.amountCents === null && fresh.amountCents !== null) patch.amountCents = fresh.amountCents;
+        if (next.installments === null && fresh.installments !== null) patch.installments = fresh.installments;
+        if (next.dueDay === null && fresh.dueDay !== null) patch.dueDay = fresh.dueDay;
+        next = updateBillDraft(next, patch);
+      }
+      if (next.name === ''){
+        var tokens = normalizeBillText(raw).split(' ').filter(Boolean);
+        var name = extractBillName(tokens, []);
+        if (name) next = updateBillDraft(next, { name:name });
+      }
+      if (next.missing !== null){
+        var bare = tryBareNumber(normalizeBillText(raw));
+        if (bare !== null){
+          if (next.kind === 'parcela' && next.installments === null){
+            next = updateBillDraft(next, { installments:bare });
+          } else if (next.amountCents === null){
+            next = updateBillDraft(next, { amountCents:bare * 100 });
+          } else if (next.dueDay === null && bare >= 1 && bare <= 31){
+            next = updateBillDraft(next, { dueDay:bare });
+          }
+        }
+      }
+      return next;
+    }
+    /* A resposta curta de confirmação, no mesmo estilo dos gastos. */
+    function billConfirmationText(b){
+      var amount = fmtBRL(b.amountCents || 0);
+      if (b.kind === 'parcela'){
+        var endMonth = monthLabel(shiftMonth(b.startMonth, (b.installments || 1) - 1));
+        return 'Anotado! ' + b.name + ': ' + b.installments + 'x de ' + amount + ', vence dia ' + b.dueDay + ', termina em ' + endMonth;
+      }
+      return 'Anotado! ' + b.name + ': ' + amount + ' por mês, vence dia ' + b.dueDay;
     }
 
     /* ================= sessão da conta (Supabase Auth, v41) =================
@@ -2380,7 +2773,217 @@
     }
 
     /* =====================================================================
-       CAMADA DE DADOS — as ações de server/src/actions.ts do principal v45,
+       LIBERTY FINANCEIRA LOCAL (libertyFinance.ts, v50)
+       Perguntas de EDUCAÇÃO financeira ("como economizar?", "o que é CDB?",
+       "estou gastando muito com lazer?", "quanto falta para minha meta?")
+       com respostas curtas, em português simples, personalizadas com os
+       dados reais da conta. A PWA não tem servidor: aqui o módulo local
+       responde primeiro — no app principal, quem responde primeiro é o
+       servidor (askAssistant, com o modelo de linguagem) e este módulo é
+       a reserva quando o servidor não responde.
+       Regras de honestidade (não flexibilizar): nunca promete rendimento
+       nem recomenda um investimento específico; nunca inventa taxas ou
+       números de mercado; nos temas personalizados, usa SÓ os dados
+       recebidos em `dados` — sem dados, responde de forma genérica e diz
+       que não conseguiu ver os números, sem inventar nenhum valor.
+       ===================================================================== */
+    var LF_KNOWN_CATEGORIES = ['Alimentação','Mercado','Transporte','Moradia','Saúde','Lazer','Compras','Educação','Outros'];
+    var LF_HEALTHY_LIMIT_PCT = { Moradia:30, 'Alimentação':15, Mercado:0, Transporte:10, 'Saúde':10, Lazer:10, Compras:0, 'Educação':5, Outros:5 };
+    function lfFmt(cents){ return fmtBRL(cents).replace(/ /g, ' '); }
+    function lfNormalize(text){
+      return String(text||'').toLowerCase().replace(/º/g, 'o').replace(/ª/g, 'a').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9º ]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function lfMentionedCategory(q){
+      var i, n;
+      for (i = 0; i < LF_KNOWN_CATEGORIES.length; i++){
+        n = lfNormalize(LF_KNOWN_CATEGORIES[i]);
+        if (new RegExp('\\b' + n + '\\b').test(q)) return LF_KNOWN_CATEGORIES[i];
+      }
+      return null;
+    }
+    function lfSpentInCategory(dados, category){
+      if (!dados) return 0;
+      var found = null, i;
+      for (i = 0; i < dados.spent_by_category.length; i++){
+        if (lfNormalize(dados.spent_by_category[i].category) === lfNormalize(category)){ found = dados.spent_by_category[i]; break; }
+      }
+      return found ? found.total_cents : 0;
+    }
+    function lfHasData(dados){ return dados !== null && dados !== undefined; }
+    var LF_ACTION_VERBS = /\b(gastei|comprei|paguei|recebi|vendi|coloquei|depositei|saquei|transferi|quitei|parcelei|anote|anotar|registre|registrar|adicione|adicionar|lance|lancar|inclua|incluir|crie|criar|cadastre|cadastrar|guarde|tire|retire|apague|apagar|exclua|excluir|remova|remover|marque como pago|desmarque)\b/;
+    var LF_QUESTION_START = /^(como|o que|o que e|quanto|qual|quais|vale a pena|estou|por que|porque|onde|quando|devo|posso|da para|tem como)\b/;
+    function lfIsActionPhrase(q){
+      if (LF_QUESTION_START.test(q)) return false;
+      if (LF_ACTION_VERBS.test(q)) return true;
+      if (/\bquero (anotar|criar|adicionar|registrar|guardar|pagar)\b/.test(q)) return true;
+      return false;
+    }
+    function lfAnswerLeisure(dados){
+      if (!lfHasData(dados) || dados.monthly_income_cents <= 0){
+        return 'Uma regra simples é gastar no máximo 10% da renda com lazer. Se a renda é R$ 1.000, o teto do lazer é R$ 100 no mês. Anote cada saída para ver se passou disso.';
+      }
+      var limit = Math.floor((dados.monthly_income_cents * 10) / 100);
+      var spent = lfSpentInCategory(dados, 'Lazer');
+      if (spent <= 0){
+        return 'Você ainda não anotou gasto com lazer neste mês. O limite saudável é ' + lfFmt(limit) + ' (10% da sua renda de ' + lfFmt(dados.monthly_income_cents) + '). Se gastar menos que isso, o que sobrar pode ir para a reserva.';
+      }
+      if (spent > limit){
+        var excess = spent - limit;
+        return 'Você gastou ' + lfFmt(spent) + ' com lazer neste mês e passou ' + lfFmt(excess) + ' do limite saudável de ' + lfFmt(limit) + ' (10% da sua renda). Se cortar ' + lfFmt(excess) + ', volta para o limite e esse valor pode ir para a reserva. Um jeito simples é escolher um teto por semana e anotar cada saída.';
+      }
+      var leftover = limit - spent;
+      return 'Você gastou ' + lfFmt(spent) + ' com lazer neste mês, dentro do limite saudável de ' + lfFmt(limit) + ' (10% da sua renda). Ainda sobram ' + lfFmt(leftover) + ' do teto do lazer. Se não gastar tudo, o que sobrar pode ir para a reserva.';
+    }
+    function lfAnswerOverspending(category, dados){
+      if (!lfHasData(dados) || dados.monthly_income_cents <= 0){
+        return 'Sem ver os seus números, não dá para dizer quanto você gastou com ' + category.toLowerCase() + ' neste mês. Anote os gastos da categoria por uma semana para ver onde dá para cortar sem passar aperto.';
+      }
+      var spent = lfSpentInCategory(dados, category);
+      var pct = LF_HEALTHY_LIMIT_PCT[category] || 0;
+      if (spent <= 0){
+        return 'Você não anotou nenhum gasto com ' + category.toLowerCase() + ' neste mês. Se acha que está gastando muito, anote cada compra da categoria por uma semana para ver para onde o dinheiro vai.';
+      }
+      if (pct <= 0){
+        return 'Você gastou ' + lfFmt(spent) + ' com ' + category.toLowerCase() + ' neste mês. Não há um percentual fixo para essa categoria, então compare com o que sobra depois das contas fixas. Anote cada compra por uma semana para achar onde dá para cortar.';
+      }
+      var limit = Math.floor((dados.monthly_income_cents * pct) / 100);
+      if (spent > limit){
+        var excess = spent - limit;
+        return 'Você gastou ' + lfFmt(spent) + ' com ' + category.toLowerCase() + ' neste mês e passou ' + lfFmt(excess) + ' do limite saudável de ' + lfFmt(limit) + ' (' + pct + '% da sua renda). Se cortar ' + lfFmt(excess) + ', volta para o limite e esse valor pode ir para a reserva. Revise os gastos da categoria e corte primeiro o que se repete sem fazer falta.';
+      }
+      return 'Você gastou ' + lfFmt(spent) + ' com ' + category.toLowerCase() + ' neste mês, dentro do limite saudável de ' + lfFmt(limit) + ' (' + pct + '% da sua renda). Se mesmo assim parece muito, anote cada gasto da categoria por uma semana para ver o que dá para ajustar.';
+    }
+    function lfAnswerGoalProgress(q, dados){
+      if (!lfHasData(dados) || dados.goals.length === 0){
+        return 'Você ainda não tem nenhuma meta cadastrada. Crie uma meta na aba Metas, começando pela reserva de emergência: guardar um pouquinho todo mês já faz diferença.';
+      }
+      var named = null, i;
+      for (i = 0; i < dados.goals.length; i++){
+        var name = lfNormalize(dados.goals[i].name);
+        if (name.length >= 3 && q.indexOf(name) >= 0){ named = dados.goals[i]; break; }
+      }
+      var goals = named ? [named] : dados.goals.slice(0, 3);
+      var monthlySave = dados.monthly_income_cents > 0 ? Math.floor(dados.monthly_income_cents / 10) : 0;
+      var parts = goals.map(function(g){
+        var remaining = Math.max(0, g.target_cents - g.saved_cents);
+        var pct = g.target_cents > 0 ? Math.floor((g.saved_cents / g.target_cents) * 100) : 0;
+        if (remaining === 0){
+          return 'Sua meta ' + g.name + ' está completa: você guardou ' + lfFmt(g.saved_cents) + ' de ' + lfFmt(g.target_cents) + '.';
+        }
+        var months = monthlySave > 0 ? Math.ceil(remaining / monthlySave) : 0;
+        var pace = months > 0 ? ' Guardando 10% da sua renda (' + lfFmt(monthlySave) + ') por mês, faltam cerca de ' + months + ' ' + (months === 1 ? 'mês' : 'meses') + '.' : '';
+        return 'Faltam ' + lfFmt(remaining) + ' para a sua meta ' + g.name + ': você já guardou ' + lfFmt(g.saved_cents) + ' de ' + lfFmt(g.target_cents) + ' (' + pct + '%).' + pace;
+      });
+      return parts.join(' ');
+    }
+    function lfAnswerBills(dados){
+      if (!lfHasData(dados)){
+        return 'Não consegui ver as suas contas agora. Abra a aba Contas para conferir os vencimentos deste mês e o que já foi pago.';
+      }
+      var active = dados.bills.filter(function(b){ return b.active_this_month; });
+      if (active.length === 0){
+        return 'Você não tem contas fixas cadastradas. Cadastre na aba Contas para eu te lembrar dos vencimentos.';
+      }
+      var total = active.reduce(function(a, b){ return a + b.amount_cents; }, 0);
+      var unpaid = active.filter(function(b){ return !b.paid; });
+      var month = dados.month_label ? ' em ' + dados.month_label : ' neste mês';
+      var unpaidText = unpaid.length === 0
+        ? 'Este mês está tudo pago.'
+        : 'Ainda falta pagar ' + (unpaid.length === 1 ? '1 conta' : unpaid.length + ' contas') + ': ' + unpaid.map(function(b){ return b.name + ' (' + lfFmt(b.amount_cents) + ', vence dia ' + b.due_day + ')'; }).join(', ') + '.';
+      var parcelas = active.filter(function(b){ return b.kind === 'parcela' && !b.finished && b.total_installments !== null; }).map(function(b){
+        var current = b.current_installment !== null
+          ? 'parcela ' + b.current_installment + ' de ' + b.total_installments
+          : b.paid_installments + ' de ' + b.total_installments + ' parcelas pagas';
+        return b.name + ': ' + current + '. Faltam ' + lfFmt(b.remaining_cents || 0) + '.';
+      });
+      return 'Suas contas fixas e parcelas somam ' + lfFmt(total) + ' por mês' + month + '. ' + unpaidText
+        + (parcelas.length > 0 ? ' Suas parcelas: ' + parcelas.join(' ') : '');
+    }
+    function lfWithIncomeTip(base, dados){
+      if (!lfHasData(dados) || dados.monthly_income_cents <= 0) return base;
+      var save10 = Math.floor(dados.monthly_income_cents / 10);
+      return base + ' Com a sua renda de ' + lfFmt(dados.monthly_income_cents) + ', guardar 10% é ' + lfFmt(save10) + ' por mês.';
+    }
+    var LF_EDUCATION = [
+      { test:/reserva de emergencia|fundo de emergencia|quanto (devo )?guardar/, answer:function(dados){ return lfWithIncomeTip('A reserva de emergência é um dinheiro guardado só para imprevistos, como um conserto ou uma conta inesperada. O ideal é juntar de 3 a 6 meses das suas despesas fixas, começando com R$ 500 ou R$ 1.000. Guarde um pouco todo mês, em um lugar que dê para sacar rápido.', dados); } },
+      { test:/divida|dividas|nome sujo|negociar (uma )?divida|sair das dividas/, answer:function(){ return 'Liste todas as dívidas com valor e juros, e negocie primeiro a mais cara. Pague o mínimo das outras e concentre o que sobrar na mais cara. Se a conta apertar, converse com o banco ou o credor antes de atrasar: renegociar quase sempre sai mais barato que pagar juros.'; } },
+      { test:/investir|investimento|onde investir|como investir|comecar a investir|rendimento/, answer:function(){ return 'Antes de investir, quite as dívidas caras e monte uma reserva de emergência. Depois comece com pouco, em produtos simples e de baixo risco, e aprenda como cada um funciona. Nenhum investimento garante ganho: o rendimento muda com o tempo e pode até ficar abaixo do esperado. Para valores maiores, vale conversar com um profissional.'; } },
+      { test:/poupanca.*tesouro|tesouro.*poupanca|poupanca ou tesouro/, answer:function(){ return 'A poupança é simples e o dinheiro sai na hora, mas costuma render pouco. O Tesouro Selic rende conforme a taxa básica de juros do país, que muda com o tempo, e o dinheiro também pode ser sacado. Para guardar a reserva de emergência, o Tesouro Selic em geral rende mais que a poupança, mas nenhum dos dois garante um valor fixo.'; } },
+      { test:/tesouro selic|tesouro direto|\bselic\b/, answer:function(){ return 'O Tesouro Selic é um título do governo que rende conforme a taxa básica de juros, a Selic, que muda com o tempo. O dinheiro pode ser sacado quando você precisar. Não há rendimento garantido: o valor muda conforme a taxa.'; } },
+      { test:/poupanca/, answer:function(){ return 'A poupança é a forma mais simples de guardar dinheiro e o saque é imediato. O rendimento é baixo e muda com o tempo. Serve para começar, mas para guardar por mais tempo vale comparar com outras opções simples.'; } },
+      { test:/\bcdb\b/, answer:function(){ return 'O CDB é um empréstimo que você faz ao banco, e o banco devolve com juros depois de um prazo. O rendimento e o prazo mudam de um CDB para outro, então leia as condições antes de aplicar. Nenhum CDB garante um valor exato no futuro.'; } },
+      { test:/juros compostos/, answer:function(){ return 'Juros compostos são juros sobre juros: o rendimento de um mês passa a render também no mês seguinte. Com o tempo, o efeito cresce, mesmo com valores pequenos. Por isso começar cedo, nem que seja com pouco, faz tanta diferença.'; } },
+      { test:/13o|decimo terceiro/, answer:function(){ return 'Use o 13º primeiro para quitar dívidas caras e reforçar a reserva de emergência. Se sobrar, separe uma parte para uma meta, como uma compra planejada. Evite gastar tudo em compras por impulso: o 13º passa rápido e as contas do mês que vem continuam.'; } },
+      { test:/orcamento|organizar (minhas |as )?(financas|contas)|organizar (o )?dinheiro|planejar (meus )?gastos|montar.*orcamento/, answer:function(dados){ return lfWithIncomeTip('Separe a renda em três partes: contas fixas, gastos do dia a dia e um valor para guardar. Use a regra 50, 30 e 20 como ponto de partida: 50% para o essencial, 30% para o resto e 20% para guardar. Ajuste os números à sua realidade e revise no fim do mês.', dados); } },
+      { test:/economizar|economia|gastar menos|poupar|sobrar (mais )?dinheiro|guardar dinheiro/, answer:function(dados){ return lfWithIncomeTip('Anote tudo o que gastar por uma semana, sem julgar. Depois corte um gasto pequeno que se repete, como um lanche fora de hora. O dinheiro que sobrar vai direto para a reserva, nem que seja R$ 20 por mês.', dados); } },
+      { test:/inflacao/, answer:function(){ return 'Inflação é o aumento dos preços com o tempo: com o mesmo dinheiro, você compra menos. Por isso guardar dinheiro parado perde valor aos poucos. Comparar o rendimento com a inflação ajuda a saber se o dinheiro está mesmo crescendo.'; } },
+      { test:/cartao de credito|fatura do cartao/, answer:function(){ return 'O cartão ajuda quando você paga a fatura inteira até o vencimento. Pagar só o mínimo faz a dívida crescer rápido por causa dos juros. Anote cada compra no cartão como se fosse dinheiro vivo, para não estourar o mês.'; } },
+      { test:/parcelar|vale a pena parcelar/, answer:function(){ return 'Parcelar vale a pena quando a parcela cabe no orçamento e não tem juros. Se tiver juros, o preço final fica maior do que pagar à vista. Antes de parcelar, some todas as parcelas que já estão correndo neste mês.'; } },
+      { test:/juntar dinheiro|juntando dinheiro|como juntar/, answer:function(dados){ return lfWithIncomeTip('Defina o valor e o prazo, e guarde um pouco todo mês, logo que o dinheiro entrar. Guardar primeiro e gastar o resto funciona melhor que guardar só o que sobra. Se a meta for grande, divida em metas menores para não desanimar.', dados); } }
+    ];
+    /* Responde uma pergunta de EDUCAÇÃO financeira — ou devolve null
+       quando a mensagem NÃO é pergunta de finanças (anotar gasto, criar
+       conta, saldo, "quanto gastei?" e qualquer pergunta fora dos temas
+       de educação seguem para o parser de ações / as respostas de
+       números que já existem). */
+    function answerFinanceQuestion(pergunta, dados){
+      var q = lfNormalize(pergunta);
+      if (!q) return null;
+      if (lfIsActionPhrase(q)) return null;
+      if (/(quanto falta|falta quanto|como (esta|estao)).*meta|minhas metas|como (esta|estao) (a )?minha meta/.test(q)){
+        return lfAnswerGoalProgress(q, dados);
+      }
+      if (/como (estao|esta).*conta|minhas contas|contas (deste|desse|este|esse) mes|contas fixas/.test(q)){
+        return lfAnswerBills(dados);
+      }
+      var overspend = /(estou gastando (muito|demais)|gasto (muito|demais) com|gastando demais)/.test(q);
+      if (overspend){
+        var category = lfMentionedCategory(q) || 'Lazer';
+        return lfAnswerOverspending(category, dados);
+      }
+      if (/lazer/.test(q) && /quanto/.test(q)){
+        return lfAnswerLeisure(dados);
+      }
+      var i;
+      for (i = 0; i < LF_EDUCATION.length; i++){
+        if (LF_EDUCATION[i].test.test(q)) return LF_EDUCATION[i].answer(dados);
+      }
+      return null;
+    }
+    /* Monta os dados da conta no formato do módulo, a partir das partes
+       do mês que a askAssistant já carrega (mesmos nomes e formatos do
+       servidor: getMonthSummary). */
+    function libertyFinanceDataFromParts(parts, goals, month, data){
+      var s = parts.settings;
+      var maps = paidMapsFrom(parts.payments, month);
+      var byCat = {};
+      parts.txs.forEach(function(t){
+        if (t.kind !== 'despesa') return;
+        if (effectiveMonthLocal(t.date, t.paymentMethod) !== month) return;
+        byCat[t.category] = (byCat[t.category] || 0) + t.amountCents;
+      });
+      var spentByCategory = Object.keys(byCat).map(function(k){ return { category:k, total_cents:byCat[k] }; });
+      var bills = parts.bills.map(function(b){
+        var info = billInfoLocal(b, maps.paidCounts[b.id] || 0, month);
+        return {
+          name:b.name, amount_cents:b.amountCents, due_day:b.dueDay, paid:!!maps.paidIds[b.id],
+          kind:b.kind, total_installments:b.totalInstallments, paid_installments:info.paidInstallments,
+          remaining_installments:info.remainingInstallments, remaining_cents:info.remainingCents,
+          current_installment:info.currentInstallment, finished:info.finished, active_this_month:info.activeThisMonth
+        };
+      });
+      return {
+        monthly_income_cents:s.monthlyIncomeCents,
+        spent_by_category:spentByCategory,
+        total_spent_cents:data.spentCents,
+        bills:bills,
+        goals:(goals || []).map(function(g){ return { name:g.name, target_cents:g.targetCents, saved_cents:g.savedCents }; }),
+        month_label:monthLabel(month)
+      };
+    }
+
+    /* =====================================================================
+       CAMADA DE DADOS — as ações de server/src/actions.ts do principal v50,
        com as mesmas entradas, respostas e regras, falando direto com o
        Supabase. Dinheiro sempre em centavos (inteiros).
        ===================================================================== */
@@ -2822,6 +3425,12 @@
             var parts = res[0], goals = res[1];
             var s = parts.settings;
             var data = computeMonthData(parts, month);
+            /* Educação financeira com os números da conta (v50): o módulo
+               local responde primeiro — sem servidor, sem espera longa.
+               Quando não é pergunta de educação, devolve null e as
+               respostas de números abaixo respondem. */
+            var financeAnswer = answerFinanceQuestion(args.question, libertyFinanceDataFromParts(parts, goals, month, data));
+            if (financeAnswer) return { answer: financeAnswer };
             var q = normalizeText(args.question);
             var txs = parts.txs;
             var monthTxs = txs.filter(function(t){ return effectiveMonthLocal(t.date, t.paymentMethod) === month; });
@@ -3185,8 +3794,8 @@
     }
     function wireMicButton(btn, onText, onError, onListeningChange){
       if (!btn) return function(){};
-      if (!recognitionSupported()){ btn.style.display = 'none'; return function(){}; }
-      var handle = null, listening = false;
+      if (!micAvailable()){ btn.style.display = 'none'; return function(){}; }
+      var handle = null, listening = false, starting = false;
       function setUI(on){
         listening = on;
         btn.innerHTML = icon(on ? 'square' : 'mic');
@@ -3197,13 +3806,17 @@
       }
       btn.addEventListener('click', function(){
         if (listening){ if (handle) handle.stop(); return; }
-        handle = startDictation({
+        if (starting) return;
+        starting = true;
+        startDictationAsync({
           onResult: function(text){ onText(text); },
-          onError: function(msg){ if (onError) onError(msg); },
+          onError: function(msg, problem){ if (onError) onError(problem || msg); },
           onEnd: function(){ handle = null; setUI(false); }
+        }).then(function(h){
+          starting = false;
+          if (!h) return; // o onError acima já avisou o que aconteceu
+          handle = h; setUI(true);
         });
-        if (!handle){ if (onError) onError('Este aparelho não entende áudio aqui. Você pode escrever, que funciona igual.'); return; }
-        setUI(true);
       });
       return function(){ if (handle){ try{ handle.stop(); }catch(e){} handle = null; } };
     }
@@ -3245,7 +3858,7 @@
     /* =====================================================================
        INÍCIO (HomeScreen)
        ===================================================================== */
-    var homeState = { phrase:'', error:null, micError:null, saved:null, missing:null, saving:false };
+    var homeState = { phrase:'', error:null, micError:null, saved:null, missing:null, saving:false, missingBill:null, missingBillText:'', savedBill:null };
     /* Avisos de limite saudável do mês atual da tela (lidos junto com o
        resumo): alimentam o sino, o contador de não lidas e o banner. */
     var homeAlerts = { alerts:[], unread_count:0 };
@@ -3290,7 +3903,7 @@
       if (!d.next_bill_cents || d.next_bill_cents <= 0 || !d.next_bill_items || !d.next_bill_items.length) return '';
       var h = '<section class="card" aria-label="Próxima fatura do cartão"><div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px"><div style="min-width:0">'
         + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('wallet',20)+'</span> Próxima fatura</h3>'
-        + '<p style="margin-top:2px; font-size:14px; font-weight:600; color:var(--dim)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, seu dinheiro não mexeu.</p></div>'
+        + '<p style="margin-top:2px; font-size:14px; font-weight:600; color:var(--dim)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, o saldo do mês não mexeu — mas o valor do dia já conta esse gasto.</p></div>'
         + '<p style="flex:none; font-size:24px; font-weight:900; color:var(--gold-text); overflow-wrap:anywhere">'+fmtBRL(d.next_bill_cents)+'</p></div>'
         + '<ul class="divider-list" style="margin-top:8px">'
         + d.next_bill_items.map(function(t){
@@ -3504,13 +4117,13 @@
       var st = homeState;
       var h = '<section class="card" aria-label="Anotar conversando">'
         + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('message',24)+'</span> Anote como numa conversa</h3>'
-        + '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Escreva'+(recognitionSupported() ? ' ou fale' : '')+' uma vez só: <strong style="color:var(--text)">“gastei 42 no mercado”</strong>, <strong style="color:var(--text)">“coloquei gasolina, cem reais”</strong> — eu entendo o valor e já anoto na hora, na categoria certa.</p>'
+        + '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Escreva'+(micAvailable() ? ' ou fale' : '')+' uma vez só: <strong style="color:var(--text)">“gastei 42 no mercado”</strong>, <strong style="color:var(--text)">“coloquei gasolina, cem reais”</strong> — eu entendo o valor e já anoto na hora, na categoria certa. Conta também: <strong style="color:var(--text)">“conta de luz, 250, vence dia 10”</strong>.</p>'
         + '<form id="qtForm" style="margin-top:12px; display:flex; align-items:center; gap:8px">'
         + '<input id="qtPhrase" class="inp" style="flex:1; min-width:0" placeholder="Ex.: gastei 42 no mercado" value="'+esc(st.phrase)+'" aria-label="Conte o que você gastou ou recebeu" />'
         + micButtonHTML('Falar o gasto', 'display:grid; place-items:center; width:48px; height:48px; border-radius:999px; background:var(--accent-soft); color:var(--accent); flex:none')
         + '<button type="submit" class="btn btn-acc" style="flex:none; padding:12px 16px" '+(st.saving?'disabled':'')+'>'+(st.saving ? 'Anotando…' : 'Anotar')+'</button>'
         + '</form>'
-        + (st.micError ? '<p style="margin-top:8px; font-weight:600; color:var(--danger)" role="alert">'+esc(st.micError)+'</p>' : '')
+        + micProblemHTML(st.micError)
         + (st.error ? '<p class="ferr" style="margin-top:8px">'+esc(st.error)+'</p>' : '');
       if (st.missing){
         h += '<div style="margin-top:12px; border-radius:16px; background:var(--bg); padding:16px">'
@@ -3520,6 +4133,25 @@
           + '<button type="submit" class="btn btn-acc" style="flex:none; padding:12px 16px" '+(st.saving?'disabled':'')+'>Anotar</button>'
           + '<button type="button" class="btn btn-alt" data-act="qt-missing-cancel" style="flex:none; padding:12px 16px">Cancelar</button>'
           + '</form></div>';
+      }
+      if (st.missingBill){
+        var mb = st.missingBill.draft;
+        var mbSummary = mb.kind === 'parcela'
+          ? (mb.name || 'Compra parcelada') + ': ' + (mb.installments !== null ? mb.installments : '?') + 'x de ' + (mb.amountCents !== null ? fmtBRL(mb.amountCents) : '?')
+          : (mb.name || 'Conta') + (mb.amountCents !== null ? ' · ' + fmtBRL(mb.amountCents) : '');
+        h += '<div style="margin-top:12px; border-radius:16px; background:var(--bg); padding:16px">'
+          + '<p style="font-weight:600">' + esc(mbSummary) + ' — ' + esc(mb.missingQuestion || '') + '</p>'
+          + '<form id="qtMissingBillForm" style="margin-top:8px; display:flex; align-items:center; gap:8px">'
+          + '<input id="qtMissingBillText" class="inp" style="flex:1; min-width:0; font-size:20px; font-weight:800" inputmode="' + (mb.missing === 'name' ? 'text' : 'decimal') + '" placeholder="' + (mb.missing === 'dueDay' ? 'Ex.: 10' : mb.missing === 'installments' ? 'Ex.: 12' : '0,00') + '" value="' + esc(st.missingBillText) + '" aria-label="' + esc(mb.missingQuestion || 'Resposta') + '" />'
+          + '<button type="submit" class="btn btn-acc" style="flex:none; padding:12px 16px" ' + (st.saving ? 'disabled' : '') + '>Salvar</button>'
+          + '<button type="button" class="btn btn-alt" data-act="qt-missing-bill-cancel" style="flex:none; padding:12px 16px">Cancelar</button>'
+          + '</form></div>';
+      }
+      if (st.savedBill){
+        h += '<div class="anim-pop-in" style="margin-top:12px">'
+          + '<div style="display:flex; align-items:center; gap:8px; border-radius:16px; background:var(--accent-soft); padding:12px 16px" role="status">'
+          + '<p style="flex:1; min-width:0; font-weight:600"><span style="color:var(--accent)">' + icon('check',18) + '</span> ' + esc(st.savedBill.text) + '</p>'
+          + '<button type="button" class="btn" data-act="qt-undo-bill" style="flex:none; border-radius:999px; background:var(--surface); padding:6px 12px; font-size:14px; font-weight:700; color:var(--accent)">Desfazer</button></div></div>';
       }
       if (st.saved){
         h += '<div class="anim-pop-in" style="margin-top:12px">'
@@ -3536,13 +4168,41 @@
       h += '</section>';
       return h;
     }
-    /* Falou ou escreveu a frase completa? Já anota. Sem valor? Pergunta só o valor. */
+    /* Falou ou escreveu a frase completa? Já anota. Sem valor? Pergunta só o valor.
+       Conta fixa ou parcelada pela conversa — antes do gasto normal:
+       "parcelada" / "vezes" / "x" é conta parcelada, não gasto à vista. */
     function qtSubmitPhrase(text){
       var st = homeState;
       var trimmed = String(text||'').trim();
       if (!trimmed || st.saving) return;
       st.error = null;
       st.saved = null;
+      st.savedBill = null;
+      /* Resposta ao que faltava na conta (dia, valor ou parcelas). */
+      if (st.missingBill){
+        var merged = mergeBillAnswer(st.missingBill.draft, trimmed);
+        if (merged.missing === null){
+          st.missingBill = null;
+          st.missingBillText = '';
+          qtSaveBill(merged);
+        } else {
+          st.missingBill = { draft: merged };
+          st.missingBillText = '';
+          rerenderTab(true);
+        }
+        return;
+      }
+      var bill = parseBillPhrase(trimmed);
+      if (bill){
+        if (bill.missing === null){
+          qtSaveBill(bill);
+        } else {
+          st.missingBill = { draft: bill };
+          st.missingBillText = '';
+          rerenderTab(true);
+        }
+        return;
+      }
       var parsed = parseNaturalPhrase(trimmed);
       if (parsed.amountCents !== null){
         qtSaveEntry(parsed, parsed.amountCents);
@@ -3550,6 +4210,26 @@
         st.missing = { parsed: parsed, amountText: '' };
         rerenderTab(true);
       }
+    }
+    /* Conta pela conversa: usa a mesma ação do formulário de Contas. */
+    function qtSaveBill(bill){
+      var st = homeState;
+      st.saving = true;
+      var input = { session_token: session.token, name: bill.name, amount_cents: bill.amountCents, due_day: bill.dueDay, kind: bill.kind };
+      if (bill.kind === 'parcela'){ input.total_installments = bill.installments; input.start_month = bill.startMonth; }
+      api.addBill(input).then(function(data){
+        st.saving = false;
+        st.savedBill = { id: data.id, text: billConfirmationText(bill) };
+        st.phrase = '';
+        st.missingBill = null;
+        st.missingBillText = '';
+        st.error = null;
+        rerenderTab(true);
+      }).catch(function(){
+        st.saving = false;
+        st.error = 'Não consegui salvar a conta. Tente de novo.';
+        rerenderTab(true);
+      });
     }
     function qtSaveEntry(parsed, amountCents){
       var st = homeState;
@@ -3694,6 +4374,7 @@
         phraseEl.addEventListener('input', function(){
           homeState.phrase = phraseEl.value;
           if (homeState.saved || homeState.missing){ homeState.saved = null; homeState.missing = null; }
+          if (homeState.savedBill || homeState.missingBill){ homeState.savedBill = null; homeState.missingBill = null; homeState.missingBillText = ''; }
         });
         var micBtn = root.querySelector('.mic-btn');
         wireMicButton(micBtn, function(text){
@@ -3725,6 +4406,29 @@
         setTimeout(function(){ try{ missAmt.focus(); }catch(e){} }, 60);
       }
       bindClick(root, '[data-act="qt-missing-cancel"]', function(){ homeState.missing = null; homeState.error = null; rerenderTab(true); });
+      var missBillForm = root.querySelector('#qtMissingBillForm');
+      if (missBillForm) missBillForm.addEventListener('submit', function(ev){
+        ev.preventDefault();
+        if (!homeState.missingBill || homeState.saving) return;
+        var txtEl = root.querySelector('#qtMissingBillText');
+        var txt = txtEl ? txtEl.value : homeState.missingBillText;
+        homeState.missingBillText = txt;
+        qtSubmitPhrase(txt);
+      });
+      var missBillTxt = root.querySelector('#qtMissingBillText');
+      if (missBillTxt){
+        missBillTxt.addEventListener('input', function(){ homeState.missingBillText = missBillTxt.value; });
+        setTimeout(function(){ try{ missBillTxt.focus(); }catch(e){} }, 60);
+      }
+      bindClick(root, '[data-act="qt-missing-bill-cancel"]', function(){ homeState.missingBill = null; homeState.missingBillText = ''; homeState.error = null; rerenderTab(true); });
+      bindClick(root, '[data-act="qt-undo-bill"]', function(){
+        if (!homeState.savedBill) return;
+        var id = homeState.savedBill.id;
+        api.deleteBill({ session_token: session.token, id: id }).then(function(){
+          homeState.savedBill = null;
+          rerenderTab(true);
+        }).catch(function(){ homeState.error = 'Não consegui desfazer. Se precisar, apague a conta na aba Contas.'; rerenderTab(true); });
+      });
       bindClick(root, '[data-act="qt-undo"]', function(){
         if (!homeState.saved) return;
         var id = homeState.saved.id;
@@ -3888,7 +4592,14 @@
     /* =====================================================================
        CONTAS FIXAS E PARCELADAS (BillsScreen)
        ===================================================================== */
-    var billFormState = { show:false, kind:'fixa', name:'', amount:'', dueDay:'10', installments:'', startMonth:monthKey(new Date()), alreadyPaid:'0', error:null };
+    var billFormState = { show:false, kind:'fixa', name:'', amount:'', dueDay:'', installments:'', error:null };
+    /* Contas agrupada (v50): cada conta mostra SÓ o essencial — o resto
+       (progresso, quanto falta, quando termina, apagar) só aparece ao
+       tocar na conta. E a lista não vira um paredão: os grupos mostram
+       3 de cada vez, com "Ver mais". */
+    var billGroupsExpanded = {};
+    var billExpandedId = null;
+    var billShowFinished = false;
     function renderContas(){
       var token = session.token;
       return api.getMonthSummary({ session_token: token, month: currentMonth }).then(function(d){
@@ -3905,43 +4616,80 @@
           + (pctIncome !== null ? '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Isso é <strong style="color:var(--text)">'+pctIncome+'% da sua renda</strong>. '+(pctIncome > 50 ? 'Passou da metade — vale olhar com carinho para essas contas.' : 'Está sob controle.')+'</p>' : '')
           + (parcelaRemaining > 0 ? '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Nas compras parceladas, ainda faltam <strong style="color:var(--text)">'+parcelaRemainingCount+' '+(parcelaRemainingCount===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(parcelaRemaining)+'</strong> no total, até acabar.</p>' : '')
           + '</section>';
-        h += '<section class="card-sm" style="padding:4px 16px">';
+        /* Jeito mais fácil primeiro: falar a conta na conversa do Início.
+           O formulário aqui embaixo é só outra opção, não a obrigação. */
+        h += '<section class="card" style="background:var(--accent-soft); padding:16px"><p style="font-weight:600; line-height:1.5"><strong>Jeito mais fácil:</strong> fale a conta no Início — “adiciona a conta de luz, 250 reais, vence dia 10”.</p>'
+          + '<button type="button" data-act="goto-inicio" style="margin-top:8px; font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Falar no Início</button></section>';
+        /* Uma conta por linha, só o essencial: nome, valor, dia e, se for
+           parcelada, "parcela X de Y". O resto (quanto falta, quando
+           termina, apagar) só aparece ao tocar na conta. Cada grupo
+           mostra 3 de cada vez — com muitas contas, a tela não vira um
+           paredão. */
+        var today = new Date();
+        var isCurrentMonth = currentMonth === monthKey(today);
+        var todayDay = today.getDate();
+        var daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        function daysUntilDue(b){ return (b.due_day - todayDay + daysInMonth) % daysInMonth; }
+        var openBills = d.bills.filter(function(b){ return !b.finished; });
+        var dueThisWeek = isCurrentMonth ? openBills.filter(function(b){ return !b.paid && (b.due_day < todayDay || daysUntilDue(b) <= 7); }) : [];
+        var weekIds = {};
+        dueThisWeek.forEach(function(b){ weekIds[b.id] = 1; });
+        var billGroups = [
+          { key:'semana', title:'Vence nesta semana', bills:dueThisWeek },
+          { key:'fixas', title:'Fixas — todo mês', bills:openBills.filter(function(b){ return b.kind === 'fixa' && !weekIds[b.id]; }) },
+          { key:'parcelas', title:'Parceladas', bills:openBills.filter(function(b){ return b.kind === 'parcela' && !weekIds[b.id]; }) }
+        ].filter(function(g){ return g.bills.length > 0; });
         if (d.bills.length === 0){
-          h += '<p style="padding:24px 0; text-align:center; color:var(--dim); line-height:1.5">Nenhuma conta ainda. Cadastre as contas que chegam todo mês e as compras parceladas, para nunca esquecer um vencimento e ver quanto falta de cada parcela.</p>';
+          h += '<section class="card-sm" style="padding:4px 16px"><p style="padding:24px 0; text-align:center; color:var(--dim); line-height:1.5">Nenhuma conta ainda. Fale no Início ou toque em “Adicionar conta” aqui embaixo.</p></section>';
         } else {
-          h += '<ul class="divider-list">' + d.bills.filter(function(b){ return !b.finished; }).map(function(b){
-            var isParcela = b.kind === 'parcela' && b.total_installments !== null;
-            var pctPaid = isParcela ? Math.round((b.paid_installments/(b.total_installments||1))*100) : 0;
-            var sub;
-            if (isParcela){
-              if (b.current_installment !== null) sub = 'Parcela '+b.current_installment+' de '+b.total_installments+' · '+fmtBRL(b.amount_cents)+' · Vence dia '+b.due_day;
-              else if (b.start_month && currentMonth < b.start_month) sub = 'Parcela de '+fmtBRL(b.amount_cents)+' · Começa em '+monthLabel(b.start_month);
-              else sub = 'Parcela de '+fmtBRL(b.amount_cents)+' · Vence dia '+b.due_day;
-            } else sub = 'Vence dia '+b.due_day+' · '+fmtBRL(b.amount_cents);
-            var row = '<li style="padding:12px 0"><div style="display:flex; align-items:center; gap:12px">'
-              + '<div style="flex:1; min-width:0"><p style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+esc(b.name)+'</p>'
-              + '<p style="font-size:14px; color:var(--dim)">'+esc(sub)+'</p></div>';
-            if (b.active_this_month){
-              row += '<button type="button" class="chip-btn" data-toggle-bill="'+b.id+'" data-paid="'+(b.paid?1:0)+'" aria-pressed="'+b.paid+'" style="flex:none; '+(b.paid ? 'background:var(--accent); color:var(--accent-text)' : 'background:var(--surface-alt); box-shadow:none')+'">'+(b.paid ? icon('check',16)+' Paga' : 'Marcar paga')+'</button>';
-            } else if (isParcela){
-              row += '<span style="flex:none; border-radius:999px; background:var(--surface-alt); padding:8px 12px; font-size:14px; font-weight:700; color:var(--dim)">'+(b.start_month && currentMonth < b.start_month ? 'Ainda não começou' : 'Fora deste mês')+'</span>';
-            }
-            row += '<button type="button" class="round-btn" style="border:none; background:none" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></div>';
-            if (isParcela){
-              row += '<div style="margin-top:8px">'+progressBarHTML(pctPaid)
-                + '<p style="margin-top:6px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Você já pagou <strong style="color:var(--text)">'+b.paid_installments+' de '+b.total_installments+'</strong>. Faltam <strong style="color:var(--text)">'+b.remaining_installments+' '+(b.remaining_installments===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(b.remaining_cents||0)+'</strong> no total'
-                + (b.end_month ? ', e termina em <strong style="color:var(--text)">'+monthLabel(b.end_month)+'</strong>' : '')+'.</p></div>';
-            }
-            return row + '</li>';
-          }).join('') + '</ul>';
+          billGroups.forEach(function(g){
+            var expanded = !!billGroupsExpanded[g.key];
+            var shown = expanded ? g.bills : g.bills.slice(0, 3);
+            var groupTotal = g.bills.reduce(function(a, b){ return a + b.amount_cents; }, 0);
+            h += '<section class="card-sm" style="padding:4px 16px"><h3 style="padding-top:12px; font-size:18px; font-weight:800">' + esc(g.title) + ' (' + g.bills.length + ') · ' + fmtBRL(groupTotal) + '</h3>'
+              + '<ul class="divider-list">' + shown.map(function(b){
+                  var isParcela = b.kind === 'parcela' && b.total_installments !== null;
+                  var pctPaid = isParcela ? Math.round((b.paid_installments/(b.total_installments||1))*100) : 0;
+                  var isOpen = billExpandedId === b.id;
+                  var sub;
+                  if (isParcela){
+                    if (b.current_installment !== null) sub = 'Parcela '+b.current_installment+' de '+b.total_installments+' · '+fmtBRL(b.amount_cents)+' · Dia '+b.due_day;
+                    else if (b.start_month && currentMonth < b.start_month) sub = 'Parcela de '+fmtBRL(b.amount_cents)+' · Começa em '+monthLabel(b.start_month);
+                    else sub = 'Parcela de '+fmtBRL(b.amount_cents)+' · Dia '+b.due_day;
+                  } else sub = 'Dia '+b.due_day+' · '+fmtBRL(b.amount_cents);
+                  var row = '<li style="padding:12px 0"><div style="display:flex; align-items:center; gap:12px">'
+                    + '<button type="button" data-bill-row="'+b.id+'" aria-expanded="'+isOpen+'" style="flex:1; min-width:0; text-align:left; background:none; border:none; padding:0"><p style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+esc(b.name)+'</p>'
+                    + '<p style="font-size:14px; color:var(--dim)">'+esc(sub)+'</p></button>';
+                  if (b.active_this_month){
+                    row += '<button type="button" class="chip-btn" data-toggle-bill="'+b.id+'" data-paid="'+(b.paid?1:0)+'" aria-pressed="'+b.paid+'" style="flex:none; '+(b.paid ? 'background:var(--accent); color:var(--accent-text)' : 'background:var(--surface-alt); box-shadow:none')+'">'+(b.paid ? icon('check',16)+' Paga' : 'Marcar paga')+'</button>';
+                  } else if (isParcela){
+                    row += '<span style="flex:none; border-radius:999px; background:var(--surface-alt); padding:8px 12px; font-size:14px; font-weight:700; color:var(--dim)">'+(b.start_month && currentMonth < b.start_month ? 'Ainda não começou' : 'Fora deste mês')+'</span>';
+                  }
+                  row += '<span style="flex:none; color:var(--dim); display:inline-block; '+(isOpen ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></div>';
+                  if (isOpen){
+                    row += '<div style="margin-top:8px">';
+                    if (isParcela){
+                      row += progressBarHTML(pctPaid)
+                        + '<p style="margin-top:6px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Você já pagou <strong style="color:var(--text)">'+b.paid_installments+' de '+b.total_installments+'</strong>. Faltam <strong style="color:var(--text)">'+b.remaining_installments+' '+(b.remaining_installments===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(b.remaining_cents||0)+'</strong> no total'
+                        + (b.end_month ? ', e termina em <strong style="color:var(--text)">'+monthLabel(b.end_month)+'</strong>' : '')+'.</p>';
+                    }
+                    row += '<button type="button" data-del-bill="'+b.id+'" style="margin-top:8px; display:flex; align-items:center; gap:4px; border-radius:999px; background:var(--surface-alt); padding:8px 12px; font-size:14px; font-weight:700; color:var(--danger)">'+icon('trash',16)+' Apagar esta conta</button></div>';
+                  }
+                  return row + '</li>';
+                }).join('') + '</ul>'
+              + (g.bills.length > 3 ? '<button type="button" data-bill-group-more="'+g.key+'" aria-expanded="'+expanded+'" style="width:100%; padding:12px 0; text-align:center; font-weight:700; color:var(--accent)">'+(expanded ? 'Ver menos' : 'Ver mais ' + (g.bills.length - 3) + ' ' + (g.bills.length - 3 === 1 ? 'conta' : 'contas'))+'</button>' : '')
+              + '</section>';
+          });
         }
-        h += '</section>';
         if (finishedBills.length){
-          h += '<section class="card-sm" style="padding:4px 16px"><h3 style="display:flex; align-items:center; gap:8px; padding-top:12px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('check')+'</span> Parcelas terminadas</h3>'
-            + '<ul class="divider-list">' + finishedBills.map(function(b){
-                return '<li class="txrow"><div class="tmid"><b>'+esc(b.name)+'</b><span style="color:var(--accent); font-weight:600">Quitada! '+b.total_installments+' parcelas de '+fmtBRL(b.amount_cents)+' — acabou.</span></div>'
-                  + '<button type="button" class="round-btn" style="border:none; background:none" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></li>';
-              }).join('') + '</ul></section>';
+          h += '<section class="card-sm" style="padding:4px 16px"><button type="button" data-bill-finished-toggle="1" aria-expanded="'+billShowFinished+'" style="display:flex; width:100%; align-items:center; gap:8px; padding-top:12px; padding-bottom:12px; text-align:left; font-size:18px; font-weight:800; color:var(--text)"><span style="color:var(--accent)">'+icon('check')+'</span><span style="flex:1">Parcelas terminadas ('+finishedBills.length+')</span><span style="color:var(--dim); display:inline-block; '+(billShowFinished ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></button>';
+          if (billShowFinished){
+            h += '<ul class="divider-list">' + finishedBills.map(function(b){
+              return '<li class="txrow"><div class="tmid"><b>'+esc(b.name)+'</b><span style="color:var(--accent); font-weight:600">Quitada! '+b.total_installments+' parcelas de '+fmtBRL(b.amount_cents)+' — acabou.</span></div>'
+                + '<button type="button" class="round-btn" style="border:none; background:none" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></li>';
+            }).join('') + '</ul>';
+          }
+          h += '</section>';
         }
         if (billFormState.show){
           var f = billFormState;
@@ -3953,12 +4701,9 @@
             + '<div><label class="lbl" for="bfName">Nome da conta</label><input id="bfName" class="inp" placeholder="'+(f.kind==='parcela'?'Ex.: Celular novo':'Ex.: Energia')+'" value="'+esc(f.name)+'" /></div>'
             + '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
             + '<div><label class="lbl" for="bfAmount">'+(f.kind==='parcela'?'Valor de cada parcela (R$)':'Valor (R$)')+'</label><input id="bfAmount" class="inp" inputmode="decimal" placeholder="0,00" value="'+esc(f.amount)+'" /></div>'
-            + '<div><label class="lbl" for="bfDay">Vence que dia?</label><input id="bfDay" class="inp" inputmode="numeric" placeholder="10" value="'+esc(f.dueDay)+'" /></div></div>'
+            + '<div><label class="lbl" for="bfDay">Vence que dia?</label><input id="bfDay" class="inp" inputmode="numeric" placeholder="Ex.: 15" value="'+esc(f.dueDay)+'" /></div></div>'
             + (f.kind === 'parcela'
-                ? '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
-                  + '<div><label class="lbl" for="bfTotal">Quantas parcelas no total?</label><input id="bfTotal" class="inp" inputmode="numeric" placeholder="12" value="'+esc(f.installments)+'" /></div>'
-                  + '<div><label class="lbl" for="bfPaid">Quantas você já pagou?</label><input id="bfPaid" class="inp" inputmode="numeric" placeholder="0" value="'+esc(f.alreadyPaid)+'" /></div></div>'
-                  + '<div><label class="lbl" for="bfStart">Mês da primeira parcela</label><input id="bfStart" type="month" class="inp" value="'+esc(f.startMonth)+'" /></div>'
+                ? '<div><label class="lbl" for="bfTotal">Quantas parcelas no total?</label><input id="bfTotal" class="inp" inputmode="numeric" placeholder="12" value="'+esc(f.installments)+'" /></div>'
                 : '')
             + (f.error ? '<p class="ferr" style="margin:0">'+esc(f.error)+'</p>' : '')
             + '<div style="display:flex; gap:8px"><button type="submit" class="btn btn-acc" style="flex:1">Salvar conta</button>'
@@ -3972,6 +4717,26 @@
       }).catch(function(){ return errorCardHTML('Não consegui carregar as contas.'); });
     }
     function wireContas(root){
+      root.querySelectorAll('[data-bill-row]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var id = Number(b.getAttribute('data-bill-row'));
+          billExpandedId = billExpandedId === id ? null : id;
+          rerenderTab(true);
+        });
+      });
+      root.querySelectorAll('[data-bill-group-more]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var key = b.getAttribute('data-bill-group-more');
+          billGroupsExpanded[key] = !billGroupsExpanded[key];
+          rerenderTab(true);
+        });
+      });
+      root.querySelectorAll('[data-bill-finished-toggle]').forEach(function(b){
+        b.addEventListener('click', function(){
+          billShowFinished = !billShowFinished;
+          rerenderTab(true);
+        });
+      });
       root.querySelectorAll('[data-toggle-bill]').forEach(function(b){
         b.addEventListener('click', function(){
           api.toggleBillPaid({ session_token: session.token, bill_id: Number(b.getAttribute('data-toggle-bill')), month: currentMonth, paid: b.getAttribute('data-paid') !== '1' }).then(function(){ rerenderTab(); });
@@ -4003,18 +4768,18 @@
         var day = Number(f.dueDay);
         if (!f.name.trim()){ f.error = 'Dê um nome para a conta, por exemplo “Energia”.'; rerenderTab(true); return; }
         if (cents === null){ f.error = f.kind === 'parcela' ? 'Digite o valor de cada parcela, por exemplo 350,00.' : 'Digite o valor da conta, por exemplo 280,00.'; rerenderTab(true); return; }
-        if (!Number.isInteger(day) || day < 1 || day > 31){ f.error = 'O dia do vencimento vai de 1 a 31.'; rerenderTab(true); return; }
+        if (!Number.isInteger(day) || day < 1 || day > 31){ f.error = 'Digite o dia do vencimento, de 1 a 31.'; rerenderTab(true); return; }
         var input = { session_token: session.token, name: f.name.trim(), amount_cents: cents, due_day: day, kind: f.kind };
         if (f.kind === 'parcela'){
-          var total = Number(f.installments), paid = Number(f.alreadyPaid);
+          var total = Number(f.installments);
           if (!Number.isInteger(total) || total < 2 || total > 360){ f.error = 'Quantas parcelas são no total? Coloque um número de 2 a 360, por exemplo 12.'; rerenderTab(true); return; }
-          if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(f.startMonth)){ f.error = 'Escolha o mês da primeira parcela.'; rerenderTab(true); return; }
-          if (!Number.isInteger(paid) || paid < 0 || paid > total){ f.error = 'Quantas você já pagou? Coloque um número de 0 a '+total+'.'; rerenderTab(true); return; }
-          input.total_installments = total; input.start_month = f.startMonth; input.already_paid = paid;
+          /* O resto é automático: parcela começa no mês vigente, com zero
+             pagas — sem perguntar o que a pessoa não precisa decidir. */
+          input.total_installments = total; input.start_month = monthKey(new Date()); input.already_paid = 0;
         }
         f.error = null;
         api.addBill(input).then(function(){
-          billFormState = { show:false, kind:'fixa', name:'', amount:'', dueDay:'10', installments:'', startMonth:monthKey(new Date()), alreadyPaid:'0', error:null };
+          billFormState = { show:false, kind:'fixa', name:'', amount:'', dueDay:'', installments:'', error:null };
           rerenderTab();
         }).catch(function(){ billFormState.error = 'Não consegui salvar. Tente de novo.'; rerenderTab(true); });
       });
@@ -4026,8 +4791,6 @@
       if ((v = g('#bfAmount')) !== null) billFormState.amount = v;
       if ((v = g('#bfDay')) !== null) billFormState.dueDay = v;
       if ((v = g('#bfTotal')) !== null) billFormState.installments = v;
-      if ((v = g('#bfPaid')) !== null) billFormState.alreadyPaid = v;
-      if ((v = g('#bfStart')) !== null) billFormState.startMonth = v;
     }
 
     /* =====================================================================
@@ -4186,21 +4949,21 @@
        ===================================================================== */
     var chatState = null;
     function freshChatState(){
-      var canListen = recognitionSupported(), canSpeak = speechSupported();
+      var canListen = micAvailable(), canSpeak = speechSupported();
       return {
-        messages: [{ role:'liberty', text: 'Oi! Eu sou a Liberty. Pergunte sobre o seu dinheiro deste mês — '
-          + (canListen ? 'escreva aqui embaixo ou toque no microfone para mandar um áudio' : 'é só escrever aqui embaixo')
+        messages: [{ role:'liberty', text: 'Oi! Eu sou a Liberty. Pergunte sobre o seu dinheiro deste mês ou sobre finanças em geral — como economizar, sair das dívidas, montar sua reserva ou começar a investir — que eu respondo usando os seus números de verdade. '
+          + (canListen ? 'Escreva aqui embaixo ou toque no microfone para mandar um áudio' : 'É só escrever aqui embaixo')
           + (canSpeak ? ', ou ligue o “Conversar por áudio” aqui em cima para eu responder falando também. Sem ligar, eu não falo nada: é só texto' : '')
-          + '. E para anotar um gasto, use a caixinha “Anote como numa conversa” lá no Início: “gastei no mercado” ou “coloquei gasolina” que eu separo por categoria.' }],
+          + '. E para anotar um gasto, use a caixinha “Anote como numa conversa” lá no Início: “gastei no mercado” ou “coloquei gasolina” que eu separo por categoria. Também cadastro conta aqui mesmo: “adiciona a conta de luz, 250 reais, vence dia 10” ou “comprei uma geladeira parcelada em 12 vezes de 116”.' }],
         input:'', audioChat: session ? getAudioChatPref(session.id) : false,
-        speaking:false, listening:false, audioError:null, pending:false
+        speaking:false, listening:false, audioError:null, pending:false, pendingBill:null, billSaving:false
       };
     }
     var QUICK_QUESTIONS = ['Quanto sobrou?','Quanto gastei?','Onde gasto mais?','Quanto posso gastar por dia até o salário?','Como estão minhas contas fixas?','Como estão minhas metas?'];
     function renderAssistente(){
       if (!chatState) chatState = freshChatState();
       var st = chatState;
-      var canSpeak = speechSupported(), canListen = recognitionSupported();
+      var canSpeak = speechSupported(), canListen = micAvailable();
       var h = '<div style="display:flex; flex-direction:column; gap:16px">';
       h += '<section style="border-radius:24px; background:var(--liberty-deep); padding:16px; color:#fff; box-shadow:var(--shadow-card)">'
         + '<p style="display:flex; align-items:center; gap:12px; font-size:18px; font-weight:800">'+libertyLogoSVG(44)+' Liberty, sua assistente</p>'
@@ -4221,7 +4984,7 @@
         if (st.speaking) h += '<p style="display:flex; align-items:center; gap:8px; font-weight:600; color:var(--accent)" role="status"><span class="eq"><i style="height:100%"></i><i style="height:70%"></i><i style="height:85%"></i></span> A Liberty está falando…</p>';
         if (st.listening) h += '<p style="font-weight:600; color:var(--danger)" role="status">Ouvindo… pode falar sua pergunta.</p>';
         if (!canSpeak && canListen) h += '<p style="font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Neste aparelho a Liberty não consegue falar em voz alta — mas você pode mandar suas perguntas por áudio no microfone, e ela responde por texto.</p>';
-        if (st.audioError) h += '<p style="font-weight:600; color:var(--danger)" role="alert">'+esc(st.audioError)+'</p>';
+        if (st.audioError) h += micProblemHTML(st.audioError);
         h += '</div>';
       }
       h += '<div style="display:flex; flex-wrap:wrap; gap:8px" role="group" aria-label="Perguntas rápidas">'
@@ -4245,14 +5008,67 @@
         var sendBtn = root.querySelector('#chatForm button[type="submit"]');
         if (sendBtn){ sendBtn.disabled = st.pending || !st.input.trim(); sendBtn.style.opacity = sendBtn.disabled ? '.5' : ''; }
       });
+      /* Uma fala da Liberty no chat — falada também, só se o “Conversar por
+         áudio” estiver ligado. */
+      function sayAsLiberty(text){
+        st.messages.push({ role:'liberty', text:text });
+        if (st.audioChat && speechSupported()){
+          speak(text, { onStart:function(){ st.speaking = true; rerenderTab(true); }, onEnd:function(){ st.speaking = false; rerenderTab(true); } });
+        }
+      }
+      /* Salva a conta pela conversa, com a mesma ação do formulário de
+         Contas — vale igual no app, na PWA e no APK. */
+      function createBillFromChat(bill){
+        st.billSaving = true;
+        var input = { session_token: session.token, name: bill.name, amount_cents: bill.amountCents, due_day: bill.dueDay, kind: bill.kind };
+        if (bill.kind === 'parcela'){ input.total_installments = bill.installments; input.start_month = bill.startMonth; }
+        api.addBill(input).then(function(){
+          st.billSaving = false;
+          sayAsLiberty(billConfirmationText(bill));
+          rerenderTab(true);
+        }).catch(function(){
+          st.billSaving = false;
+          sayAsLiberty('Não consegui salvar a conta. Tente de novo.');
+          rerenderTab(true);
+        });
+      }
       function send(text){
         var q = String(text||'').trim();
-        if (!q || st.pending) return;
+        if (!q || st.pending || st.billSaving) return;
         stopSpeaking();
         st.speaking = false;
         st.audioError = null;
         st.messages.push({ role:'user', text:q });
         st.input = '';
+        /* Conta pela conversa: a resposta ao que faltava (dia, valor ou parcelas). */
+        if (st.pendingBill){
+          var merged = mergeBillAnswer(st.pendingBill, q);
+          if (merged.missing === null){
+            st.pendingBill = null;
+            createBillFromChat(merged);
+            return;
+          }
+          if (merged.name !== st.pendingBill.name || merged.amountCents !== st.pendingBill.amountCents || merged.installments !== st.pendingBill.installments || merged.dueDay !== st.pendingBill.dueDay){
+            st.pendingBill = merged;
+            sayAsLiberty(merged.missingQuestion || '');
+            rerenderTab(true);
+            return;
+          }
+          st.pendingBill = null;
+        }
+        /* Conta fixa ou parcelada pela conversa — antes da pergunta normal:
+           "parcelada" / "vezes" / "x" é conta parcelada, não gasto à vista. */
+        var bill = parseBillPhrase(q);
+        if (bill){
+          if (bill.missing === null){
+            createBillFromChat(bill);
+          } else {
+            st.pendingBill = bill;
+            sayAsLiberty(bill.missingQuestion || '');
+            rerenderTab(true);
+          }
+          return;
+        }
         st.pending = true;
         rerenderTab(true).then(function(){
           api.askAssistant({ session_token: session.token, question: q, month: currentMonth }).then(function(data){
@@ -4490,7 +5306,7 @@
         } else {
           audioInner += '<p style="font-size:14px; font-weight:600; color:var(--dim)">Este aparelho/navegador não tem voz para a Liberty ler as respostas. A conversa por texto funciona normalmente.</p>';
         }
-        if (!recognitionSupported()){
+        if (!micAvailable()){
           audioInner += '<p style="font-size:14px; font-weight:600; color:var(--dim)">Neste aparelho, o microfone não está disponível — escrever funciona igual.</p>';
         }
         h += settingsFoldHTML('audio', 'Áudio da Liberty', 'volume2', audioInner);
@@ -4554,7 +5370,7 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
-        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v25</p>';
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v26</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -4803,8 +5619,8 @@
           + '<input id="txPhrase" class="inp" style="flex:1; min-width:0" placeholder="Ex.: gastei 42 no mercado, lanche 25…" value="'+esc(state.phrase)+'" />'
           + micButtonHTML('Falar como foi', 'display:grid; place-items:center; width:48px; height:48px; border-radius:999px; background:var(--surface); color:var(--accent); flex:none')
           + '</div>'
-          + (state.micError ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--danger)" role="alert">'+esc(state.micError)+'</p>' : '')
-          + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Escreva'+(recognitionSupported() ? ' ou fale no microfone' : '')+' do seu jeito que eu descubro o valor e a categoria: mercado vai para Mercado, gasolina para Transporte, lanche e cerveja para Lazer. Confira aqui embaixo e corrija se precisar.</p></div>'
+          + micProblemHTML(state.micError)
+          + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Escreva'+(micAvailable() ? ' ou fale no microfone' : '')+' do seu jeito que eu descubro o valor e a categoria: mercado vai para Mercado, gasolina para Transporte, lanche e cerveja para Lazer. Confira aqui embaixo e corrija se precisar.</p></div>'
           + '<div class="seg2" role="group" aria-label="Tipo do lançamento">'
           + '<button type="button" data-tx-kind="despesa" aria-pressed="'+(state.kind==='despesa')+'" class="'+(state.kind==='despesa'?'on-danger':'')+'">Foi um gasto</button>'
           + '<button type="button" data-tx-kind="receita" aria-pressed="'+(state.kind==='receita')+'" class="'+(state.kind==='receita'?'on-acc':'')+'">Entrou dinheiro</button></div>'
@@ -4974,6 +5790,7 @@
       root.querySelectorAll('[data-act="month-next"]').forEach(function(b){ b.addEventListener('click', function(){ currentMonth = shiftMonth(currentMonth, 1); rerenderTab(); }); });
       root.querySelectorAll('[data-act="month-now"]').forEach(function(b){ b.addEventListener('click', function(){ currentMonth = monthKey(new Date()); rerenderTab(); }); });
       root.querySelectorAll('[data-act="rerender"]').forEach(function(b){ b.addEventListener('click', function(){ rerenderTab(); }); });
+      root.querySelectorAll('[data-act="goto-inicio"]').forEach(function(b){ b.addEventListener('click', function(){ changeTab('inicio'); }); });
       root.querySelectorAll('[data-act="goto-ajustes"]').forEach(function(b){ b.addEventListener('click', function(){ changeTab('ajustes'); }); });
       root.querySelectorAll('[data-act="goto-contas"]').forEach(function(b){ b.addEventListener('click', function(){ changeTab('contas'); }); });
       root.querySelectorAll('[data-act="goto-metas"]').forEach(function(b){ b.addEventListener('click', function(){ changeTab('metas'); }); });
@@ -5399,7 +6216,7 @@
       }catch(e){ return false; }
     }
     function openQuickExpense(){
-      if (!gxState) gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
+      if (!gxState) gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
       if (!session){
         var s = loadSession();
         if (s) session = s;
@@ -5474,6 +6291,30 @@
         });
         return;
       }
+      if (st.savedBill){
+        var sb = st.savedBill;
+        body.innerHTML = '<div class="anim-pop" style="display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:40px 0; text-align:center">'
+          + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:#10b981; color:#032117">'+icon('check',40)+'</span>'
+          + '<h1 style="margin-top:16px; font-size:24px; font-weight:900">Anotado!</h1>'
+          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sb.text.replace(/^Anotado! /, ''))+'</p>'
+          + '<div style="margin-top:24px; display:flex; flex-direction:column; gap:8px; width:100%">'
+          + '<button type="button" id="gxUndoBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Desfazer</button>'
+          + '<button type="button" id="gxAgainBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:#34d399; color:#032117">Anotar outro gasto</button>'
+          + '<button type="button" id="gxOpenAppBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Abrir o app</button></div></div>';
+        body.querySelector('#gxUndoBill').addEventListener('click', function(){
+          api.deleteBill({ session_token: session.token, id: sb.id }).then(function(){
+            st.savedBill = null;
+            st.view = 'form';
+            renderGx();
+          });
+        });
+        body.querySelector('#gxAgainBill').addEventListener('click', function(){
+          gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
+          renderGx();
+        });
+        body.querySelector('#gxOpenAppBill').addEventListener('click', function(){ closeQuickExpense(false); });
+        return;
+      }
       if (st.view === 'saved' && st.saved){
         var sv = st.saved;
         body.innerHTML = '<div class="anim-pop" style="display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:40px 0; text-align:center">'
@@ -5485,7 +6326,7 @@
           + '<button type="button" class="gx-save" id="gxAgain">Anotar outro '+(sv.kind === 'despesa' ? 'gasto' : 'valor')+'</button>'
           + '<button type="button" id="gxOpenApp2" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Abrir o app</button></div></div>';
         body.querySelector('#gxAgain').addEventListener('click', function(){
-          gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
+          gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
           renderGx();
         });
         body.querySelector('#gxOpenApp2').addEventListener('click', function(){ closeQuickExpense(false); });
@@ -5507,6 +6348,7 @@
         + '<div class="gx-fieldbox" style="margin-top:24px"><input id="gxWhat" placeholder="O que foi? Ex.: almoço" value="'+esc(st.what)+'" aria-label="O que foi?" />'
         + micButtonHTML('Falar o que foi', 'display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:rgb(255 255 255 / .1); color:#fff; flex:none')
         + '</div>'
+        + (st.installment ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:#6ee7b7">Compra parcelada — vou criar a conta em Contas, não um gasto avulso.</p>' : '')
         + '<button type="button" id="gxCatField" class="gx-catfield" style="margin-top:12px" aria-expanded="'+st.pickerOpen+'" aria-label="'+(st.category ? 'Categoria: '+esc(st.category)+'. Toque para trocar.' : 'Escolher a categoria')+'">'
         + (st.category ? '<span>'+esc(st.category)+'</span>' : '<span class="ph">Categoria</span>') + '<span style="color:rgb(255 255 255 / .6); '+(st.pickerOpen?'transform:rotate(180deg); display:inline-block':'')+'">'+icon('chevD',20)+'</span></button>';
       if (st.pickerOpen){
@@ -5522,7 +6364,8 @@
         + ['1','2','3','4','5','6','7','8','9','00','0'].map(function(k){ return '<button type="button" data-gx-key="'+k+'" aria-label="'+(k==='00'?'Zero zero':'Número '+k)+'">'+k+'</button>'; }).join('')
         + '<button type="button" data-gx-key="back" aria-label="Apagar o último número">'+icon('backspace',28)+'</button></div>'
         + (st.error ? '<p data-gx-error="1" style="margin-top:16px; border-radius:16px; background:rgb(239 68 68 / .2); padding:12px 16px; font-weight:600; color:#fee2e2" role="alert">'+esc(st.error)+'</p>' : '')
-        + '<button type="button" id="gxSaveBtn" class="gx-save" style="margin-top:20px">'+(st.category ? (st.kind === 'despesa' ? 'Anotar gasto' : 'Anotar entrada') : 'Escolha a categoria')+'</button>'
+        + micProblemHTML(st.micProblem, 'dark')
+        + '<button type="button" id="gxSaveBtn" class="gx-save" style="margin-top:20px">'+(st.installment ? 'Salvar conta parcelada' : st.category ? (st.kind === 'despesa' ? 'Anotar gasto' : 'Anotar entrada') : 'Escolha a categoria')+'</button>'
         + '<p style="margin-top:12px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .45)">Salvando na conta de '+esc(firstName)+' · entra no extrato de hoje</p>'
         + '</div>';
       body.innerHTML = h;
@@ -5543,7 +6386,13 @@
       function gxApplyWhat(text){
         st.what = text;
         st.error = null;
-        if (!text.trim()) return;
+        st.micProblem = null;
+        if (!text.trim()){ st.installment = null; return; }
+        /* Compra parcelada ("geladeira parcelada em 12x de 116"): vira conta
+           parcelada, não gasto — e o teclado e a categoria ficam de fora. */
+        var bill = parseBillPhrase(text);
+        if (bill){ st.installment = bill; return; }
+        st.installment = null;
         var parsed = parseNaturalPhrase(text);
         if (parsed.paymentMethod) st.paymentMethod = parsed.paymentMethod;
         if (parsed.amountCents !== null && st.digits === '') st.digits = String(parsed.amountCents);
@@ -5565,7 +6414,7 @@
       wireMicButton(body.querySelector('.mic-btn'), function(text){
         gxApplyWhat(text);
         renderGx();
-      }, function(msg){ st.error = msg; renderGx(); });
+      }, function(problem){ st.micProblem = problem; renderGx(); });
       body.querySelector('#gxCatField').addEventListener('click', function(){ st.pickerOpen = !st.pickerOpen; renderGx(); });
       body.querySelectorAll('[data-gx-cat]').forEach(function(b){
         b.addEventListener('click', function(){
@@ -5638,6 +6487,38 @@
       }
       body.querySelector('#gxSaveBtn').addEventListener('click', function(){
         st.error = null;
+        /* Compra parcelada pela conversa: cria a conta parcelada (a mesma
+           ação do formulário de Contas). Sem o dia do vencimento, pergunta
+           só isso — nunca assume um dia. O valor do teclado vale como valor
+           da parcela, se a frase não trouxe. */
+        var bill = st.installment || parseBillPhrase(st.what);
+        if (bill){
+          var draft = bill;
+          if (draft.amountCents === null && gxCents() > 0) draft = updateBillDraft(draft, { amountCents: gxCents() });
+          if (draft.missing !== null){ st.error = draft.missingQuestion; renderGx(); return; }
+          var billInput = { session_token: session.token, name: draft.name, amount_cents: draft.amountCents, due_day: draft.dueDay, kind: draft.kind };
+          if (draft.kind === 'parcela'){ billInput.total_installments = draft.installments; billInput.start_month = draft.startMonth; }
+          api.addBill(billInput).then(function(data){
+            unlockAudio();
+            if (getTypeSoundPref()) playSuccessChime();
+            st.savedBill = { id: data.id, text: billConfirmationText(draft) };
+            st.installment = null;
+            renderGx();
+            if (stage === 'app') rerenderTab(true);
+          }).catch(function(err){
+            if (err && err.message && err.message.indexOf('Entre na sua conta') >= 0){
+              clearSession();
+              session = null;
+              st.loginNotice = 'Sua entrada neste aparelho terminou. Entre de novo aqui mesmo para anotar o gasto na sua conta.';
+              st.view = 'form';
+              renderGx();
+              return;
+            }
+            st.error = 'Não consegui salvar a conta. Confira sua conexão e tente de novo.';
+            renderGx();
+          });
+          return;
+        }
         if (!st.category){
           st.pickerOpen = true;
           if (gxCents() === 0) st.error = 'Digite quanto foi no teclado e escolha a categoria.';
