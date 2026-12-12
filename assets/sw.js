@@ -1,5 +1,5 @@
 /* LibertyMoney.IA — service worker: guarda o app no aparelho para abrir offline. */
-var CACHE = 'libertymoney-v33';
+var CACHE = 'libertymoney-v34';
 var CORE = [
   '../index.html',
   './manifest.webmanifest',

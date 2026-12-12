@@ -229,6 +229,20 @@
       .chat-msg.me{align-self:flex-end; background:var(--accent); color:var(--accent-text)}
       .chat-msg.lib{align-self:flex-start; background:var(--surface); color:var(--text); box-shadow:var(--shadow-card)}
       .chat-form{position:sticky; bottom:80px; display:flex; align-items:center; gap:8px}
+      /* foto da notinha: câmera pequena e discreta, estilo WhatsApp,
+         do ladinho do microfone — nada de botão grande chamando atenção */
+      .receipt-cam-btn{display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; background:transparent; color:var(--dim)}
+      .receipt-cam-btn:active{background:var(--surface-alt)}
+      .receipt-cam-btn.on-dark{color:rgb(255 255 255 / .8)}
+      .receipt-cam-btn.on-dark:active{background:rgb(255 255 255 / .12)}
+      .receipt-bk{display:none; position:fixed; inset:0; z-index:85; background:rgb(0 0 0 / .55); align-items:flex-end; justify-content:center}
+      .receipt-bk.show{display:flex}
+      .receipt-sheet{width:100%; max-width:512px; max-height:92dvh; overflow-y:auto; border-radius:24px 24px 0 0; background:var(--surface); color:var(--text); padding:20px 20px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); animation:lm-fade-up .3s ease both}
+      @media (min-width:640px){ .receipt-bk{align-items:center; padding:16px} .receipt-sheet{border-radius:24px} }
+      .receipt-loading{display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:88; align-items:center; gap:10px; border-radius:999px; background:var(--liberty-deep); color:#fff; padding:12px 20px; font-weight:800; box-shadow:var(--shadow-pop); pointer-events:none; max-width:92vw; text-align:center}
+      .receipt-loading.show{display:flex}
+      .receipt-spin{width:20px; height:20px; flex:none; border-radius:50%; border:3px solid rgb(255 255 255 / .3); border-top-color:var(--gold); animation:lm-spin .8s linear infinite}
+      @keyframes lm-spin{to{transform:rotate(360deg)}}
       .eq{display:inline-flex; align-items:flex-end; gap:2px; height:16px}
       .eq i{width:4px; border-radius:2px; background:var(--accent); transform-origin:center bottom; animation:lm-eq .72s ease-in-out infinite}
       .eq i:nth-child(2){animation-delay:.12s} .eq i:nth-child(3){animation-delay:.24s}
@@ -455,10 +469,25 @@
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v33)
-       Porte fiel do app principal (base v58 — client/src/App.tsx,
+       LibertyMoney.IA — versão instalável (PWA v34)
+       Porte fiel do app principal (base v59 — client/src/App.tsx,
        QuickExpense.tsx, lib.ts e libertyFinance.ts): mesmas telas, mesmos
-       textos e mesmos comportamentos. v33: + "Sobrou do seu salário"
+       textos e mesmos comportamentos. v34: + foto da notinha — câmera
+       pequena e discreta, estilo WhatsApp, ao lado do microfone na
+       conversa do Início e no Gasto rápido (nada de botão grande). A
+       leitura é no próprio aparelho: no APK, pela ponte nativa
+       (window.LibertyBridge, OCR ML Kit); no navegador/PWA/iPhone,
+       Tesseract.js em português carregado só quando a pessoa usa a
+       foto. A foto nunca é enviada nem fica guardada. Antes de salvar,
+       conferência simples ("Li da notinha: R$ X", itens, categoria,
+       débito/crédito, Salvar/Corrigir/Cancelar); sem valor legível,
+       mensagem honesta e saída para tirar outra foto ou digitar.
+       E o Extrato agrupado por dia, igual ao Nubank: "Hoje", "Ontem",
+       nome do dia da semana na última semana e a data ("10 de
+       dezembro") no que passou de uma semana — entradas e gastos no
+       mesmo agrupamento, débito/crédito em palavras simples; pizza,
+       evolução e total unificado continuam onde estavam.
+       v33: + "Sobrou do seu salário"
        da v58 — o número principal da tela (salário − já pagou, com
        "Salário R$ X · Já pagou R$ Y · Ainda falta pagar R$ Z de
        contas" embaixo; o ainda-falta-pagar NÃO é subtraído do
@@ -547,6 +576,7 @@
       upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
       copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
       mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/>',
+      camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>',
       square:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>',
       send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
       volume2:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.4 9.4 0 0 1 0 14"/>',
@@ -4371,6 +4401,538 @@
       return function(){ if (handle){ try{ handle.stop(); }catch(e){} handle = null; } };
     }
 
+    /* =====================================================================
+       FOTO DA NOTINHA (v34) — câmera discreta ao lado do microfone, na
+       conversa do Início e no Gasto rápido, estilo WhatsApp: pequena,
+       normal, sem botão grande chamando atenção. Um toque abre a câmera
+       ou a galeria; o app lê os itens e o valor total e mostra uma
+       conferência simples antes de salvar — notinha borrada nunca vira
+       gasto errado sem a pessoa ver.
+       A leitura é no próprio aparelho, sem custo e sem enviar a foto
+       para servidor nenhum (a foto nem fica guardada):
+       - No APK Android, a ponte nativa window.LibertyBridge faz o OCR
+         no aparelho (ML Kit): isReceiptOcrAvailable() diz se existe,
+         recognizeReceiptPhoto() devolve "started" | "unavailable" |
+         "error", o texto bruto chega em window.__libertyReceiptText e
+         a falha/cancelamento em window.__libertyReceiptError
+         ("cancelled" | "unreadable" | "error"). Cancelar volta em
+         silêncio, sem mensagem de erro.
+       - No navegador/PWA/iPhone (e se a ponte disser
+         "unavailable"/"error"), input de arquivo accept="image/*" —
+         o sistema oferece tirar foto ou escolher da galeria — e OCR no
+         próprio navegador com Tesseract.js em português, carregado
+         preguiçosamente só quando a pessoa usa a foto, para o app não
+         ficar pesado para quem não usa.
+       A interpretação do texto (total, itens, categoria) é a mesma nos
+       dois caminhos, em parseReceiptText abaixo.
+       ===================================================================== */
+    /* ---------- interpretação do texto da notinha ---------- */
+    /* Valores em dinheiro numa linha: "10,00", "1.234,56", "R$ 10".
+       Número sem centavos e sem R$ (código do item, CNPJ, telefone,
+       data) NÃO é valor. Porcentagem também não. */
+    function receiptMoneyInLine(line){
+      var out = [];
+      var re = /(r\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:[,.](\d{2}))?(?![\d%])/gi;
+      var m;
+      while ((m = re.exec(line)) !== null){
+        if (!m[1] && m[3] === undefined) continue;
+        var reais = Number(m[2].replace(/\./g, ''));
+        var cents = reais * 100 + (m[3] === undefined ? 0 : Number(m[3]));
+        if (cents > 0) out.push({ cents: cents, raw: m[0] });
+      }
+      return out;
+    }
+    /* Linha que nunca é o total nem item: subtotal (quando há total),
+       troco, valor recebido, desconto, CPF/CNPJ, telefone, imposto,
+       protocolo e afins. */
+    var RECEIPT_SKIP_LINE = /(subtotal|sub-total|troco|desconto|cpf|cnpj|telefone|fone|celular|chave de acesso|protocolo|autoriza|nsu|terminal|operador|valor recebido|recebido em|imposto|tributo|total de itens|qtd\.? total|quantidade total|itens\s*:)/;
+    function receiptTotalScore(norm){
+      if (RECEIPT_SKIP_LINE.test(norm)) return 0;
+      if (/(total a pagar|valor total|total geral|total da nota|total do cupom|valor a pagar|\ba pagar\b)/.test(norm)) return 4;
+      if (/\btotal\b/.test(norm) && !/(total de|total desconto|total imposto)/.test(norm)) return 3;
+      if (/(valor pago|total pago)/.test(norm)) return 1;
+      return 0;
+    }
+    var RECEIPT_HEADER_LINE = /(cnpj|cpf|\brua\b|avenida|\bav\.|bairro|\bcep\b|telefone|fone|cupom|nota fiscal|documento auxiliar|nfce|nfc-e|\bsat\b|extrato|consumidor|endereco|inscricao|\bie\s*:|data de emissao|\bhora\b|descricao|valor unit|vl\.? unit|quantidade|\bqtd\b|codigo)/;
+    function receiptPrettyItem(name){
+      var s = String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+    }
+    /* Nome do item limpo: sai o código da frente, os valores do fim,
+       a quantidade/unidade ("2 UN", "0,500 KG") e os separadores. */
+    function receiptCleanItemName(line){
+      var s = ' ' + line + ' ';
+      s = s.replace(/r\$\s*\d[\d.,]*/gi, ' ');
+      s = s.replace(/\d{1,3}(?:\.\d{3})*[,.]\d{2}\b/g, ' ');
+      s = s.replace(/^\s*(?:\d{3,}\s+)+/, ' ');
+      s = s.replace(/^\s*\d+\s*[-.)]\s*/, ' ');
+      s = s.replace(/\b\d+(?:[,.]\d+)?\s*(un|und|unid|kg|g|ml|l|cx|pct|pc)\b.*$/i, ' ');
+      s = s.replace(/\b(un|und|unid|kg|cx|pct|pc)\s*$/i, ' ');
+      s = s.replace(/\b\d+\s*x\b.*$/i, ' ');
+      s = s.replace(/[-–—:;|/\\]+/g, ' ');
+      s = s.replace(/\s+/g, ' ').trim();
+      return receiptPrettyItem(s);
+    }
+    /* Categoria pelo conteúdo da notinha, reaproveitando as regras de
+       categorização da conversa (EXPENSE_KEYWORD_RULES) com pesos para
+       o tipo de loja: farmácia → Saúde, posto/combustível →
+       Transporte, padaria e comida → Alimentação, supermercado →
+       Mercado. */
+    function receiptCategory(normAll){
+      var text = ' ' + normAll.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+      var scores = {};
+      EXPENSE_CATEGORIES.forEach(function(c){ scores[c] = 0; });
+      EXPENSE_KEYWORD_RULES.forEach(function(rule){
+        rule.terms.forEach(function(pair){
+          if (matchTerm(text.trim(), pair[0])) scores[rule.category] += 1;
+        });
+      });
+      function boost(cat, words, points){
+        words.forEach(function(w){ if (matchTerm(text.trim(), w)) scores[cat] += points; });
+      }
+      boost('Saúde', ['farmacia', 'drogaria'], 3);
+      boost('Transporte', ['posto', 'combustivel', 'gasolina', 'etanol', 'diesel'], 3);
+      boost('Alimentação', ['padaria', 'panificadora', 'restaurante', 'lanchonete', 'pizzaria'], 3);
+      boost('Mercado', ['supermercado', 'hipermercado', 'atacadao', 'mercearia', 'hortifruti'], 2);
+      /* Comida na notinha pesa para Alimentação (iogurte, pão francês…). */
+      var food = ['iogurte', 'pao', 'leite', 'queijo', 'presunto', 'arroz', 'feijao', 'carne', 'frango', 'banana', 'maca', 'ovo', 'ovos', 'acucar', 'farinha', 'manteiga', 'requeijao', 'biscoito', 'macarrao', 'tomate', 'cebola', 'batata', 'cenoura', 'alface', 'suco', 'fruta', 'verdura', 'bolo', 'cafe'];
+      var foodHits = 0;
+      food.forEach(function(w){ if (matchTerm(text.trim(), w)) foodHits += 1; });
+      scores['Alimentação'] += Math.min(foodHits, 4);
+      var order = ['Saúde', 'Transporte', 'Alimentação', 'Mercado', 'Moradia', 'Lazer', 'Compras', 'Outros'];
+      var best = 'Outros', bestScore = 0;
+      order.forEach(function(c){
+        if ((scores[c] || 0) > bestScore){ bestScore = scores[c]; best = c; }
+      });
+      return best;
+    }
+    /* Texto bruto da notinha → { amountCents, items, description,
+       category }. Sem valor legível, amountCents é null — nunca
+       inventa valor. */
+    function parseReceiptText(raw){
+      var lines = String(raw || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 0; });
+      var norms = lines.map(function(l){ return normalizeText(l); });
+      /* O total: TOTAL / VALOR TOTAL / TOTAL A PAGAR ganha de tudo;
+         subtotal, troco, recebido, desconto e documentos são pulados.
+         Às vezes o valor cai na linha de baixo do rótulo. */
+      var totalCents = null, totalIndex = -1, bestScore = 0;
+      lines.forEach(function(line, i){
+        var score = receiptTotalScore(norms[i]);
+        if (score === 0 || score < bestScore) return;
+        var money = receiptMoneyInLine(line);
+        var cents = money.length ? money[money.length - 1].cents : null;
+        if (cents === null && i + 1 < lines.length && !/[a-z]/i.test(lines[i + 1].replace(/r\$/i, ''))){
+          var nextMoney = receiptMoneyInLine(lines[i + 1]);
+          if (nextMoney.length) cents = nextMoney[nextMoney.length - 1].cents;
+        }
+        if (cents !== null && score >= bestScore){
+          bestScore = score; totalCents = cents; totalIndex = i;
+        }
+      });
+      /* Itens: linhas com nome e valor, antes do total. */
+      var items = [];
+      var stop = totalIndex >= 0 ? totalIndex : lines.length;
+      for (var i = 0; i < stop && items.length < 12; i++){
+        var norm = norms[i];
+        if (RECEIPT_SKIP_LINE.test(norm) || RECEIPT_HEADER_LINE.test(norm)) continue;
+        if (receiptTotalScore(norm) > 0) continue;
+        var money = receiptMoneyInLine(lines[i]);
+        if (!money.length) continue;
+        var name = receiptCleanItemName(lines[i]);
+        if (!name || name.replace(/[^a-zà-ÿ]/gi, '').length < 2) continue;
+        if (/^(total|subtotal|valor|item|descricao)$/i.test(name)) continue;
+        items.push({ name: name, cents: money[money.length - 1].cents });
+      }
+      /* Sem rótulo de total: só aceita o valor se ele for a soma dos
+         itens ou o único valor da notinha. Senão, não inventa. */
+      if (totalCents === null){
+        var candidates = [];
+        lines.forEach(function(line, idx){
+          if (RECEIPT_SKIP_LINE.test(norms[idx]) || RECEIPT_HEADER_LINE.test(norms[idx])) return;
+          receiptMoneyInLine(line).forEach(function(money){ candidates.push(money.cents); });
+        });
+        var itemsSum = items.reduce(function(acc, it){ return acc + it.cents; }, 0);
+        if (itemsSum > 0 && candidates.indexOf(itemsSum) >= 0 && candidates.length > items.length){
+          totalCents = itemsSum;
+        } else if (candidates.length === 1){
+          totalCents = candidates[0];
+        }
+      }
+      var category = receiptCategory(norms.join(' '));
+      var description;
+      if (items.length){
+        var names = items.slice(0, 4).map(function(it){ return it.name.charAt(0).toLowerCase() + it.name.slice(1); });
+        description = names.join(', ');
+        if (items.length > 4) description += ' e outros itens';
+        if (description.length > 80) description = description.slice(0, 77).trim() + '…';
+      } else if (category === 'Saúde') description = 'Farmácia';
+      else if (category === 'Transporte') description = 'Combustível';
+      else if (category === 'Mercado') description = 'Mercado';
+      else if (category === 'Alimentação') description = 'Padaria';
+      else description = 'Compra da notinha';
+      return {
+        amountCents: totalCents,
+        items: items.map(function(it){ return it.name; }),
+        description: description,
+        category: category
+      };
+    }
+
+    /* ---------- botão de câmera + telas da notinha ---------- */
+    var receiptState = { busy: false, origin: 'home', draft: null, editing: false, paymentMethod: 'debito', saving: false, error: null, nativeTimer: null };
+    function receiptCameraButtonHTML(origin, onDark){
+      return '<button type="button" class="receipt-cam-btn'+(onDark ? ' on-dark' : '')+'" data-receipt-origin="'+origin+'" aria-label="Tirar foto da notinha" title="Foto da notinha">'+icon('camera', 22)+'</button>';
+    }
+    function wireReceiptCameraButtons(root){
+      if (!root) return;
+      root.querySelectorAll('[data-receipt-origin]').forEach(function(b){
+        if (b.getAttribute('data-receipt-wired')) return;
+        b.setAttribute('data-receipt-wired', '1');
+        b.addEventListener('click', function(){ startReceiptPhoto(b.getAttribute('data-receipt-origin')); });
+      });
+    }
+    var receiptBkEl = null, receiptLoadingEl = null, receiptFileInput = null;
+    function ensureReceiptEls(){
+      if (!receiptBkEl){
+        receiptBkEl = document.createElement('div');
+        receiptBkEl.className = 'receipt-bk';
+        receiptBkEl.innerHTML = '<div class="receipt-sheet" role="dialog" aria-modal="true" aria-label="Foto da notinha" id="receiptSheet"></div>';
+        document.body.appendChild(receiptBkEl);
+        receiptBkEl.addEventListener('click', function(e){ if (e.target === receiptBkEl) closeReceiptSheet(); });
+      }
+      if (!receiptLoadingEl){
+        receiptLoadingEl = document.createElement('div');
+        receiptLoadingEl.className = 'receipt-loading';
+        receiptLoadingEl.setAttribute('role', 'status');
+        receiptLoadingEl.innerHTML = '<span class="receipt-spin" aria-hidden="true"></span><span>Lendo a notinha…</span>';
+        document.body.appendChild(receiptLoadingEl);
+      }
+    }
+    function showReceiptLoading(on){
+      ensureReceiptEls();
+      receiptLoadingEl.classList.toggle('show', !!on);
+    }
+    function openReceiptSheet(html){
+      ensureReceiptEls();
+      $('receiptSheet').innerHTML = html;
+      receiptBkEl.classList.add('show');
+    }
+    function closeReceiptSheet(){
+      if (receiptBkEl) receiptBkEl.classList.remove('show');
+      receiptState.draft = null;
+      receiptState.editing = false;
+      receiptState.saving = false;
+      receiptState.error = null;
+    }
+    function receiptSheetHeadHTML(){
+      return '<div class="sheet-head"><h2>Foto da notinha</h2>'
+        + '<button type="button" class="icon-btn" id="receiptClose" aria-label="Cancelar">'+icon('x')+'</button></div>';
+    }
+    function wireReceiptClose(){
+      var b = $('receiptClose');
+      if (b) b.addEventListener('click', closeReceiptSheet);
+    }
+    /* Conferência antes de salvar: valor bem grande, itens lidos,
+       categoria, débito/crédito e Salvar / Corrigir / Cancelar. */
+    function renderReceiptConfirm(){
+      var st = receiptState, d = st.draft;
+      if (!d) return;
+      var h = receiptSheetHeadHTML()
+        + '<p style="font-size:15px; font-weight:700; color:var(--dim)">Li da notinha:</p>'
+        + '<p class="big-value-sm" style="margin-top:2px">'+fmtBRL(d.amountCents)+'</p>';
+      if (d.items && d.items.length){
+        h += '<ul style="list-style:none; margin:14px 0 0; padding:14px 16px; border-radius:16px; background:var(--bg); display:flex; flex-direction:column; gap:6px" aria-label="Itens lidos da notinha">'
+          + d.items.map(function(name){
+              return '<li style="display:flex; align-items:center; gap:8px; font-weight:700"><span style="color:var(--accent)">'+icon('check', 16)+'</span>'+esc(name)+'</li>';
+            }).join('')
+          + '</ul>';
+      }
+      if (st.editing){
+        h += '<div style="margin-top:16px; display:flex; flex-direction:column; gap:12px">'
+          + '<div><label class="lbl" for="receiptAmount">Valor (R$)</label>'
+          + '<input id="receiptAmount" class="inp" inputmode="decimal" value="'+esc(centsToInput(d.amountCents))+'" aria-label="Valor do gasto" /></div>'
+          + '<div><label class="lbl" for="receiptDesc">O que foi</label>'
+          + '<input id="receiptDesc" class="inp" value="'+esc(d.description)+'" aria-label="Descrição do gasto" /></div>'
+          + '<div><label class="lbl" for="receiptCat">Categoria</label>'
+          + '<select id="receiptCat" class="inp" aria-label="Categoria do gasto">'
+          + EXPENSE_CATEGORIES.map(function(c){ return '<option value="'+esc(c)+'"'+(c === d.category ? ' selected' : '')+'>'+esc(c)+'</option>'; }).join('')
+          + '</select></div></div>';
+      } else {
+        h += '<p style="margin-top:14px; font-size:17px; font-weight:700; line-height:1.5">'+esc(d.description)
+          + ' <span style="color:var(--dim); font-weight:600">· '+esc(d.category)+'</span></p>';
+      }
+      h += '<p style="margin-top:18px; font-size:15px; font-weight:700; color:var(--dim)">Como você pagou?</p>'
+        + '<div class="seg2" style="margin-top:8px" role="group" aria-label="Forma de pagamento">'
+        + '<button type="button" data-receipt-pay="debito" aria-pressed="'+(st.paymentMethod === 'debito')+'" class="'+(st.paymentMethod === 'debito' ? 'on-acc' : '')+'">Débito</button>'
+        + '<button type="button" data-receipt-pay="credito" aria-pressed="'+(st.paymentMethod === 'credito')+'" class="'+(st.paymentMethod === 'credito' ? 'on-acc' : '')+'">Crédito</button></div>'
+        + (st.paymentMethod === 'credito'
+            ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim)">Cai na fatura do mês que vem, não mexe no salário de agora.</p>'
+            : '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim)">Sai do “Sobrou do seu salário” na hora.</p>');
+      if (st.error) h += '<p class="ferr" style="margin-top:12px" role="alert">'+esc(st.error)+'</p>';
+      h += '<div style="margin-top:20px; display:flex; flex-direction:column; gap:8px">'
+        + '<button type="button" class="btn btn-acc" id="receiptSave" style="padding:16px; font-size:19px" '+(st.saving ? 'disabled' : '')+'>'+(st.saving ? 'Salvando…' : 'Salvar')+'</button>'
+        + '<button type="button" class="btn btn-alt" id="receiptEdit" style="padding:14px; font-size:17px">'+(st.editing ? 'Pronto' : 'Corrigir')+'</button>'
+        + '<button type="button" id="receiptCancel" style="padding:10px; font-weight:700; color:var(--dim); text-decoration:underline">Cancelar</button></div>';
+      openReceiptSheet(h);
+      wireReceiptClose();
+      $('receiptCancel').addEventListener('click', closeReceiptSheet);
+      $('receiptSheet').querySelectorAll('[data-receipt-pay]').forEach(function(b){
+        b.addEventListener('click', function(){
+          receiptReadEditFields();
+          st.paymentMethod = b.getAttribute('data-receipt-pay');
+          st.error = null;
+          renderReceiptConfirm();
+        });
+      });
+      $('receiptEdit').addEventListener('click', function(){
+        if (st.editing && !receiptReadEditFields()){ renderReceiptConfirm(); return; }
+        st.editing = !st.editing;
+        st.error = null;
+        renderReceiptConfirm();
+        if (st.editing){
+          var amt = $('receiptAmount');
+          if (amt) setTimeout(function(){ try{ amt.focus(); amt.select(); }catch(e){} }, 60);
+        }
+      });
+      $('receiptSave').addEventListener('click', saveReceiptExpense);
+    }
+    /* Lê os campos do "Corrigir" de volta para o rascunho. Devolve
+       false (com erro simples na tela) se o valor não der para ler. */
+    function receiptReadEditFields(){
+      var st = receiptState;
+      if (!st.editing || !st.draft) return true;
+      var amtEl = $('receiptAmount'), descEl = $('receiptDesc'), catEl = $('receiptCat');
+      if (descEl && descEl.value.trim()) st.draft.description = descEl.value.trim().slice(0, 80);
+      if (catEl) st.draft.category = catEl.value;
+      if (amtEl){
+        var cents = parseMoneyToCents(amtEl.value);
+        if (cents === null){ st.error = 'Digite o valor, por exemplo 10,00.'; return false; }
+        st.draft.amountCents = cents;
+      }
+      return true;
+    }
+    /* Salvar: o gasto entra igual aos outros, pelo mesmo caminho da
+       conversa ("Anotado!" com Desfazer). Débito baixa o "Sobrou do
+       seu salário" na hora; crédito cai na fatura do mês que vem. */
+    function saveReceiptExpense(){
+      var st = receiptState, d = st.draft;
+      if (!d || st.saving) return;
+      if (!receiptReadEditFields()){ renderReceiptConfirm(); return; }
+      if (!session){ closeReceiptSheet(); toast('Entre na sua conta para anotar o gasto.'); return; }
+      var entry = { kind: 'despesa', description: d.description, category: d.category, paymentMethod: st.paymentMethod, entryDate: todayISO() };
+      var amountCents = d.amountCents;
+      if (st.origin === 'gx' && gxState){
+        st.saving = true;
+        st.error = null;
+        renderReceiptConfirm();
+        api.addTransaction({ session_token: session.token, kind: 'despesa', description: entry.description, category: entry.category, amount_cents: amountCents, date: entry.entryDate, payment_method: entry.paymentMethod }).then(function(data){
+          unlockAudio();
+          if (getTypeSoundPref()) playSuccessChime();
+          closeReceiptSheet();
+          gxState.view = 'saved';
+          gxState.saved = { id: data.id, description: entry.description, category: entry.category, amountCents: amountCents, kind: 'despesa', paymentMethod: entry.paymentMethod, date: entry.entryDate, alert: data.alert || null };
+          renderGx();
+          if (stage === 'app') rerenderTab(true);
+        }).catch(function(err){
+          st.saving = false;
+          if (err && err.message && err.message.indexOf('Entre na sua conta') >= 0){
+            closeReceiptSheet();
+            clearSession();
+            session = null;
+            gxState.loginNotice = 'Sua entrada neste aparelho terminou. Entre de novo aqui mesmo para anotar o gasto na sua conta.';
+            gxState.view = 'form';
+            renderGx();
+            return;
+          }
+          st.error = 'Não consegui salvar. Confira sua conexão e tente de novo.';
+          renderReceiptConfirm();
+        });
+        return;
+      }
+      closeReceiptSheet();
+      qtSaveEntry(entry, amountCents);
+    }
+    /* Sem valor legível: honestidade, sem erro técnico na tela, com
+       saída fácil — tirar outra foto ou digitar o gasto. */
+    function renderReceiptUnreadable(){
+      var h = receiptSheetHeadHTML()
+        + '<p style="font-size:20px; font-weight:900; line-height:1.4">Não consegui ler o valor dessa foto</p>'
+        + '<p style="margin-top:8px; color:var(--dim); font-weight:600; line-height:1.55">Pode ser a foto borrada ou a notinha dobrada. Tente tirar outra foto, bem de frente e com boa luz — ou digite o gasto do seu jeito, que funciona igual.</p>'
+        + '<div style="margin-top:20px; display:flex; flex-direction:column; gap:8px">'
+        + '<button type="button" class="btn btn-acc" id="receiptRetry" style="padding:16px; font-size:18px">'+icon('camera', 20)+' Tirar outra foto</button>'
+        + '<button type="button" class="btn btn-alt" id="receiptType" style="padding:14px; font-size:17px">Digitar o gasto</button>'
+        + '<button type="button" id="receiptCancel" style="padding:10px; font-weight:700; color:var(--dim); text-decoration:underline">Cancelar</button></div>';
+      openReceiptSheet(h);
+      wireReceiptClose();
+      $('receiptCancel').addEventListener('click', closeReceiptSheet);
+      $('receiptRetry').addEventListener('click', function(){
+        var origin = receiptState.origin;
+        closeReceiptSheet();
+        startReceiptPhoto(origin);
+      });
+      $('receiptType').addEventListener('click', function(){
+        var origin = receiptState.origin;
+        closeReceiptSheet();
+        setTimeout(function(){
+          var el = origin === 'gx' ? $('gxWhat') : document.querySelector('#qtPhrase');
+          if (el) try{ el.focus(); }catch(e){}
+        }, 80);
+      });
+    }
+    function handleReceiptText(text){
+      receiptState.busy = false;
+      if (receiptState.nativeTimer){ clearTimeout(receiptState.nativeTimer); receiptState.nativeTimer = null; }
+      showReceiptLoading(false);
+      var parsed = parseReceiptText(text);
+      if (parsed.amountCents === null){ renderReceiptUnreadable(); return; }
+      receiptState.draft = parsed;
+      receiptState.editing = false;
+      receiptState.error = null;
+      receiptState.saving = false;
+      receiptState.paymentMethod = (receiptState.origin === 'gx' && gxState && gxState.paymentMethod === 'credito') ? 'credito' : 'debito';
+      renderReceiptConfirm();
+    }
+    function handleReceiptError(code){
+      receiptState.busy = false;
+      if (receiptState.nativeTimer){ clearTimeout(receiptState.nativeTimer); receiptState.nativeTimer = null; }
+      showReceiptLoading(false);
+      if (code === 'cancelled') return; /* cancelou: volta em silêncio */
+      renderReceiptUnreadable();
+    }
+    /* Os callbacks que a ponte nativa chama — registrados antes de
+       pedir a foto, como manda o contrato do APK. */
+    function registerReceiptCallbacks(){
+      window.__libertyReceiptText = function(text){ handleReceiptText(text); };
+      window.__libertyReceiptError = function(code){ handleReceiptError(code); };
+    }
+    registerReceiptCallbacks();
+
+    /* OCR no navegador (Tesseract.js em português), carregado só
+       quando a pessoa usa a foto. A foto é processada no aparelho e
+       nunca é enviada para servidor nenhum. */
+    var tesseractPromise = null;
+    function loadTesseract(){
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractPromise) return tesseractPromise;
+      tesseractPromise = new Promise(function(resolve, reject){
+        var script = document.createElement('script');
+        /* Versão exata fixada, com integridade: o navegador só executa
+           o arquivo se ele for bit a bit o desta versão conferida. */
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        script.integrity = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+        script.crossOrigin = 'anonymous';
+        script.async = true;
+        script.onload = function(){
+          if (window.Tesseract) resolve(window.Tesseract);
+          else { tesseractPromise = null; reject(new Error('ocr indisponível')); }
+        };
+        script.onerror = function(){ tesseractPromise = null; reject(new Error('ocr indisponível')); };
+        document.head.appendChild(script);
+      });
+      return tesseractPromise;
+    }
+    /* Foto grande demais só deixa a leitura lenta: reduz para no
+       máximo 2200px no lado maior, em preto e branco com contraste.
+       Se qualquer passo falhar, usa o arquivo como veio. */
+    function prepareReceiptImage(file){
+      return new Promise(function(resolve){
+        var url = null;
+        try{ url = URL.createObjectURL(file); }catch(e){ resolve(file); return; }
+        var img = new Image();
+        img.onload = function(){
+          try{
+            var scale = Math.min(1, 2200 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+            canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+            var ctx = canvas.getContext('2d');
+            try{ ctx.filter = 'grayscale(1) contrast(1.15)'; }catch(e){}
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            if (canvas.toBlob){
+              canvas.toBlob(function(blob){ resolve(blob || file); }, 'image/jpeg', 0.92);
+            } else resolve(file);
+          }catch(e){
+            try{ URL.revokeObjectURL(url); }catch(e2){}
+            resolve(file);
+          }
+        };
+        img.onerror = function(){
+          try{ URL.revokeObjectURL(url); }catch(e){}
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+    function recognizeReceiptInBrowser(file){
+      receiptState.busy = true;
+      showReceiptLoading(true);
+      var timeout = new Promise(function(resolve, reject){
+        setTimeout(function(){ reject(new Error('demorou demais')); }, 120000);
+      });
+      var work = loadTesseract().then(function(Tesseract){
+        return prepareReceiptImage(file).then(function(image){
+          /* Trabalhador, núcleo e dados do português também em versões
+             exatas fixadas — nada de "última versão" mudando sozinha. */
+          return Tesseract.recognize(image, 'por', {
+            workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+            corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
+            langPath: 'https://tessdata.projectnaptha.com/4.0.0'
+          });
+        });
+      }).then(function(result){
+        return result && result.data ? result.data.text : '';
+      });
+      Promise.race([work, timeout]).then(function(text){
+        handleReceiptText(text);
+      }).catch(function(){
+        handleReceiptError('unreadable');
+      });
+    }
+    function openReceiptFilePicker(){
+      if (!receiptFileInput){
+        receiptFileInput = document.createElement('input');
+        receiptFileInput.type = 'file';
+        receiptFileInput.accept = 'image/*';
+        receiptFileInput.setAttribute('aria-hidden', 'true');
+        receiptFileInput.style.display = 'none';
+        document.body.appendChild(receiptFileInput);
+        receiptFileInput.addEventListener('change', function(){
+          var file = receiptFileInput.files && receiptFileInput.files[0];
+          receiptFileInput.value = '';
+          if (file) recognizeReceiptInBrowser(file);
+        });
+      }
+      receiptFileInput.click();
+    }
+    /* Um toque na câmera: no APK, a ponte nativa (ML Kit no aparelho);
+       fora dele — ou se a ponte disser "unavailable"/"error" — o
+       caminho do navegador (câmera ou galeria + Tesseract.js). */
+    function startReceiptPhoto(origin){
+      if (receiptState.busy) return;
+      receiptState.origin = origin === 'gx' ? 'gx' : 'home';
+      registerReceiptCallbacks();
+      var bridge = window.LibertyBridge;
+      try{
+        if (bridge && typeof bridge.isReceiptOcrAvailable === 'function' && bridge.isReceiptOcrAvailable() === true
+            && typeof bridge.recognizeReceiptPhoto === 'function'){
+          var result = bridge.recognizeReceiptPhoto();
+          if (result === 'started'){
+            receiptState.busy = true;
+            showReceiptLoading(true);
+            /* Se a ponte nunca responder, a tela não fica presa. */
+            receiptState.nativeTimer = setTimeout(function(){
+              receiptState.busy = false;
+              receiptState.nativeTimer = null;
+              showReceiptLoading(false);
+            }, 300000);
+            return;
+          }
+        }
+      }catch(e){ /* ponte falhou: cai para o caminho do navegador */ }
+      openReceiptFilePicker();
+    }
+
     /* ---------- estado global da interface ---------- */
     var session = null;
     var stage = 'splash'; /* splash | welcome | login | app */
@@ -4886,9 +5448,10 @@
       ];
       var h = '<section class="card" style="border-radius:28px; padding:24px" aria-label="Anotar conversando">'
         + '<h3 style="display:flex; align-items:center; gap:10px; font-size:24px; font-weight:900; letter-spacing:-.02em"><span style="display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:999px; background:var(--gold); color:var(--on-gold)">'+icon('message',20)+'</span> Anote como numa conversa</h3>'
-        + '<p style="margin-top:8px; color:var(--dim); line-height:1.5">Escreva'+(micAvailable() ? ' ou fale' : '')+' uma vez só — <strong style="color:var(--text)">“gastei 42 no mercado”</strong> — e já anoto na hora, na categoria certa. Conta também: <strong style="color:var(--text)">“adiciona a conta de luz, 250 reais, vence dia 10”</strong>.</p>'
-        + '<form id="qtForm" style="margin-top:16px; display:flex; align-items:center; gap:8px">'
-        + '<input id="qtPhrase" class="inp" style="flex:1; min-width:0; border-radius:999px; background:var(--bg); padding:14px 20px; font-size:18px" placeholder="Ex.: gastei 42 no mercado" value="'+esc(st.phrase)+'" aria-label="Conte o que você gastou ou recebeu" />'
+        + '<p style="margin-top:8px; color:var(--dim); line-height:1.5">Escreva'+(micAvailable() ? ' ou fale' : '')+' uma vez só — <strong style="color:var(--text)">“gastei 42 no mercado”</strong> — e já anoto na hora, na categoria certa. Conta também: <strong style="color:var(--text)">“adiciona a conta de luz, 250 reais, vence dia 10”</strong>. Na câmera ao lado do microfone, você pode tirar foto da notinha que eu leio o valor.</p>'
+        + '<form id="qtForm" style="margin-top:16px; display:flex; align-items:center; gap:6px">'
+        + '<input id="qtPhrase" class="inp" style="flex:1; min-width:0; border-radius:999px; background:var(--bg); padding:14px 16px; font-size:18px" placeholder="Ex.: gastei 42…" value="'+esc(st.phrase)+'" aria-label="Conte o que você gastou ou recebeu" />'
+        + receiptCameraButtonHTML('home', false)
         + micButtonHTML('Falar o gasto', 'display:grid; place-items:center; width:48px; height:48px; border-radius:999px; background:var(--gold); color:var(--on-gold); flex:none')
         + '<button type="submit" class="btn" style="flex:none; border-radius:999px; background:var(--surface-alt); color:var(--text); box-shadow:inset 0 0 0 1px var(--border); padding:12px 16px" '+(st.saving?'disabled':'')+'>'+(st.saving ? 'Anotando…' : 'Anotar')+'</button>'
         + '</form>'
@@ -5169,6 +5732,8 @@
           if (liveEl && liveEl.value !== text) liveEl.value = text;
         });
       }
+      /* Câmera discreta ao lado do microfone: foto da notinha (v34). */
+      wireReceiptCameraButtons(root);
       var qtForm = root.querySelector('#qtForm');
       if (qtForm) qtForm.addEventListener('submit', function(ev){
         ev.preventDefault();
@@ -5290,6 +5855,56 @@
         + '</div></div>';
       return '<div style="position:relative; margin:4px auto 0; height:240px; width:100%; max-width:320px"><svg viewBox="0 0 240 240" width="100%" height="240" role="img" aria-label="Gráfico de pizza dos gastos por categoria">'+paths+'</svg>'+center+'</div>';
     }
+    /* Extrato agrupado por dia, igual ao Nubank (v34): hoje é "Hoje",
+       ontem é "Ontem", os dias da última semana mostram o nome do dia
+       ("Sábado", "Sexta"…), e o que passou de uma semana mostra a data
+       ("10 de dezembro"). Entradas e gastos no mesmo agrupamento, em
+       linguagem simples: o que foi, quanto foi e se foi débito ou
+       crédito (crédito avisando que cai na fatura do mês que vem). */
+    var WEEKDAY_NAMES = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+    function statementDayLabel(iso){
+      var p = String(iso || '').split('-');
+      if (p.length < 3) return String(iso || '');
+      var date = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diffDays = Math.round((today - date) / 86400000);
+      if (diffDays === 0) return 'Hoje';
+      if (diffDays === 1) return 'Ontem';
+      if (diffDays >= 2 && diffDays <= 7) return WEEKDAY_NAMES[date.getDay()];
+      var label = Number(p[2]) + ' de ' + (MONTH_NAMES[Number(p[1]) - 1] || '');
+      if (Number(p[0]) !== now.getFullYear()) label += ' de ' + p[0];
+      return label;
+    }
+    function extratoRowHTML(tx){
+      var isIncome = tx.kind === 'receita';
+      var how = isIncome ? 'Entrada'
+        : tx.payment_method === 'credito'
+          ? 'Crédito — cai na fatura de ' + monthNameShortLocal(tx.due_month || shiftMonth(tx.date.slice(0, 7), 1))
+          : 'Débito';
+      return '<li class="txrow"><span class="tic '+(isIncome?'in':'out')+'">'+icon(isIncome?'trendUp':'trendDown')+'</span>'
+        + '<div class="tmid"><b>'+esc(tx.description)+'</b><span>'+esc(tx.category)+' · '+esc(how)+'</span></div>'
+        + '<p class="tamt '+(isIncome?'in':'out')+'">'+(isIncome?'+':'−')+' '+fmtBRL(tx.amount_cents)+'</p>'
+        + '<button type="button" class="round-btn" style="border:none; background:none" data-del-tx="'+tx.id+'" aria-label="Apagar '+esc(tx.description)+'">'+icon('trash')+'</button>'
+        + '</li>';
+    }
+    function extratoGroupedHTML(txs){
+      var sorted = txs.slice().sort(function(a, b){
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return (b.id || 0) - (a.id || 0);
+      });
+      var groups = [];
+      sorted.forEach(function(t){
+        var last = groups[groups.length - 1];
+        if (!last || last.date !== t.date){ last = { date: t.date, items: [] }; groups.push(last); }
+        last.items.push(t);
+      });
+      return groups.map(function(g, gi){
+        return '<div style="'+(gi > 0 ? 'margin-top:10px; ' : '')+'">'
+          + '<h3 style="padding:14px 0 2px; font-size:15px; font-weight:900; color:var(--dim)">'+esc(statementDayLabel(g.date))+'</h3>'
+          + '<ul class="divider-list">'+g.items.map(extratoRowHTML).join('')+'</ul></div>';
+      }).join('');
+    }
     function renderExtrato(){
       var args = { session_token: session.token, month: currentMonth };
       if (extState.category) args.category = extState.category;
@@ -5356,10 +5971,10 @@
         if (filtering){
           h += '<p style="border-radius:16px; background:var(--warn-soft); padding:12px 16px; font-weight:600; line-height:1.5">Total do filtro: <strong>'+fmtBRL(d.filtered_total_cents)+'</strong>. Isto é só a soma do que está aparecendo na lista — o saldo do mês continua sendo '+fmtBRL(d.month_balance_cents)+'.</p>';
         }
-        h += '<section class="card-sm" style="padding:4px 16px">'
+        h += '<section class="card-sm" style="padding:4px 16px 12px" aria-label="Lançamentos do mês, agrupados por dia">'
           + (d.transactions.length === 0
               ? '<p style="padding:24px 0; text-align:center; color:var(--dim)">'+(filtering ? 'Nada apareceu com esse filtro.' : 'Nenhum lançamento neste mês ainda. Toque em “Anotar gasto” para começar.')+'</p>'
-              : '<ul class="divider-list">'+d.transactions.map(function(t){ return txRowHTML(t, true); }).join('')+'</ul>')
+              : extratoGroupedHTML(d.transactions))
           + '</section>';
         h += '<div style="display:flex; gap:8px">'
           + '<button type="button" class="btn btn-acc" data-act="add-despesa" style="flex:1">'+icon('plus')+' Anotar</button>'
@@ -6318,7 +6933,7 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
-        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v33</p>';
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v34</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -7285,11 +7900,20 @@
           + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:#6ee7b7">'+fmtBRL(sv.amountCents)+'</span> — '+(sv.paymentMethod === 'credito' ? 'cai na fatura de '+monthNameShortLocal(shiftMonth((sv.date || todayISO()).slice(0,7), 1))+'.' : ((sv.date || todayISO()) === todayISO() ? 'já entrou no seu extrato de hoje.' : 'já entrou no seu extrato de '+formatDateBR(sv.date)+'.'))+'</p>'
           + (sv.alert ? '<p style="margin-top:16px; max-width:320px; display:flex; align-items:flex-start; gap:8px; border-radius:16px; background:rgb(251 191 36 / .15); padding:12px 16px; text-align:left; font-weight:600; color:#fde68a; line-height:1.5" role="alert"><span style="margin-top:2px">'+icon('alertTri',20)+'</span><span>'+esc(limitAlertMessage(sv.alert))+'</span></p>' : '')
           + '<div style="margin-top:24px; display:flex; flex-direction:column; gap:8px; width:100%">'
+          + (sv.id ? '<button type="button" id="gxUndo" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Desfazer</button>' : '')
           + '<button type="button" class="gx-save" id="gxAgain">Anotar outro '+(sv.kind === 'despesa' ? 'gasto' : 'valor')+'</button>'
           + '<button type="button" id="gxOpenApp2" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Abrir o app</button></div></div>';
         body.querySelector('#gxAgain').addEventListener('click', function(){
           gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
           renderGx();
+        });
+        var gxUndoBtn = body.querySelector('#gxUndo');
+        if (gxUndoBtn) gxUndoBtn.addEventListener('click', function(){
+          api.deleteTransaction({ session_token: session.token, id: sv.id }).then(function(){
+            gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
+            renderGx();
+            if (stage === 'app') rerenderTab(true);
+          }).catch(function(){ toast('Não consegui desfazer. Se precisar, apague o lançamento no Extrato.'); });
         });
         body.querySelector('#gxOpenApp2').addEventListener('click', function(){ closeQuickExpense(false); });
         return;
@@ -7307,7 +7931,8 @@
         + (st.paymentMethod === 'credito' ? '<p style="margin-top:8px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .6)">Cai na fatura do mês que vem, não mexe no dinheiro de agora.</p>' : '') : '')
         + '<p style="margin-top:24px; text-align:center; font-size:12px; font-weight:900; letter-spacing:.25em; text-transform:uppercase; color:rgb(110 231 183 / .9)">Quanto foi?</p>'
         + '<p class="gx-amount'+(cents===0?' zero':'')+'" aria-live="polite" aria-label="Valor: '+fmtBRL(cents)+'">'+fmtBRL(cents)+'</p>'
-        + '<div class="gx-fieldbox" style="margin-top:24px"><input id="gxWhat" placeholder="O que foi? Ex.: almoço" value="'+esc(st.what)+'" aria-label="O que foi?" />'
+        + '<div class="gx-fieldbox" style="margin-top:24px; padding-right:6px"><input id="gxWhat" placeholder="O que foi? Ex.: almoço" value="'+esc(st.what)+'" aria-label="O que foi?" />'
+        + receiptCameraButtonHTML('gx', true)
         + micButtonHTML('Falar o que foi', 'display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:rgb(255 255 255 / .1); color:#fff; flex:none')
         + '</div>'
         + (st.installment ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:#6ee7b7">Compra parcelada — vou criar a conta em Contas, não um gasto avulso.</p>' : '')
@@ -7407,6 +8032,9 @@
           if (saveBtn.textContent !== saveLabel) saveBtn.textContent = saveLabel;
         }
       });
+      /* Câmera discreta ao lado do microfone da descrição: foto da
+         notinha (v34), igual à conversa do Início. */
+      wireReceiptCameraButtons(body);
       body.querySelector('#gxCatField').addEventListener('click', function(){ st.pickerOpen = !st.pickerOpen; renderGx(); });
       body.querySelectorAll('[data-gx-cat]').forEach(function(b){
         b.addEventListener('click', function(){
