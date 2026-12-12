@@ -35,6 +35,13 @@
         --gold:#f5b942; --gold-soft:#fdf0d0; --gold-text:#7a4d00;
         --warn:#d97706; --warn-soft:#fdf0dd;
         --danger:#dc2626; --danger-soft:#fdeaea;
+        /* v57 (teste visual, porte do principal): cartões fortes quase
+           pretos, com verde profundo, para as contas e os totais —
+           valor bem grande em cima e selo verde de confirmação quando
+           está pago. O ouro da tocha continua sendo o acento da casa. */
+        --ink-card:#0b120e; --ink-card-2:#122019;
+        --check:#2ee59d; --check-ink:#03251a;
+        --on-gold:#3a2a00; --gold-bright:#ffd34d;
         --shadow-card:0 1px 2px rgb(26 46 34 / .05), 0 10px 28px -14px rgb(11 107 92 / .22);
         --shadow-pop:0 2px 4px rgb(26 46 34 / .06), 0 18px 38px -16px rgb(11 107 92 / .35);
       }
@@ -65,6 +72,15 @@
       /* ---------- peças ---------- */
       .card{background:var(--surface); border-radius:24px; box-shadow:var(--shadow-card); padding:20px}
       .card-sm{background:var(--surface); border-radius:24px; box-shadow:var(--shadow-card); padding:16px}
+      /* v57: cartão escuro espaçoso das contas e dos totais */
+      .ink-card{border-radius:28px; background:linear-gradient(155deg,var(--ink-card-2) 0%,var(--ink-card) 70%); padding:24px; color:#fff; box-shadow:var(--shadow-card), inset 0 0 0 1px rgb(255 255 255 / .1)}
+      .ink-flat{background:var(--ink-card)}
+      .ink-card .bar{background:rgb(255 255 255 / .15)}
+      .ink-card .bar>i{background:var(--gold)}
+      .check-badge{display:grid; place-items:center; border-radius:999px; background:var(--check); color:var(--check-ink); flex:none}
+      .big-value{font-size:48px; font-weight:900; letter-spacing:-.02em; line-height:1.1; overflow-wrap:anywhere}
+      .big-value-sm{font-size:36px; font-weight:900; letter-spacing:-.02em; line-height:1.1; overflow-wrap:anywhere}
+      @media (min-width:640px){ .big-value{font-size:60px} .big-value-sm{font-size:48px} }
       .inp{width:100%; border-radius:16px; border:1px solid var(--border); background:var(--surface); padding:12px 16px; font-size:18px; color:var(--text); outline:none}
       .inp:focus{border-color:var(--accent)}
       select.inp{appearance:auto}
@@ -439,11 +455,53 @@
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v28)
-       Porte fiel do app principal v53 (client/src/App.tsx,
+       LibertyMoney.IA — versão instalável (PWA v33)
+       Porte fiel do app principal (base v58 — client/src/App.tsx,
        QuickExpense.tsx, lib.ts e libertyFinance.ts): mesmas telas, mesmos
-       textos e mesmos comportamentos. v28: + correção do microfone da
-       v53 — vigia anti-travamento de 12 s (a escuta para sozinha com
+       textos e mesmos comportamentos. v33: + "Sobrou do seu salário"
+       da v58 — o número principal da tela (salário − já pagou, com
+       "Salário R$ X · Já pagou R$ Y · Ainda falta pagar R$ Z de
+       contas" embaixo; o ainda-falta-pagar NÃO é subtraído do
+       sobrou), conversa logo depois e "Contas deste mês" na tela
+       principal com botão grande "Pagar" (pagas embaixo, com
+       "Desfazer"; fatura do cartão como aviso); "Hoje você pode
+       gastar" e o total unificado em segundo plano, atrás do "Ver
+       mais do mês". Correção de raiz: conta paga é dinheiro que
+       saiu — pagar baixa o sobrou e o ainda-falta-pagar na mesma
+       quantia e não faz o valor do dia/saldo subirem; a última
+       parcela paga neste mês conta como paga no mês (não some do
+       total). Crédito deste mês não mexe no sobrou: "cai na fatura
+       do mês que vem". Letras e botões grandes, palavras simples,
+       visual limpo anterior mantido. v32: + teste visual da v57 —
+       em Contas, cada conta/fatura é um cartão escuro e espaçoso
+       (nome, valor bem grande, vencimento/parcela legíveis e selo
+       verde de confirmação quando paga; detalhes e apagar atrás do
+       toque em "Detalhes"); no Início, a limpeza da v56 continua —
+       só "Hoje você pode gastar", o total unificado e a conversa,
+       resto atrás de "Ver mais do mês" — com tipografia maior, mais
+       respiro, os dois totais como cartões escuros de destaque e a
+       conversa em evidência (campo em pílula, microfone dourado e
+       atalhos que só preenchem a frase). Nome, tocha dourada e
+       identidade do LibertyMoney.IA mantidos. v31: + limpeza estilo Nubank da
+       v56 — o Início mostra só "Hoje você pode gastar", o total do mês
+       numa linha e a conversa; todo o resto do mês ("Gastei de novo",
+       próxima fatura, avisos, saldo livre, salário, contas, meta e
+       lançamentos) fica atrás da dobra "Ver mais do mês", nos dois
+       modos; o total unificado virou uma linha compacta (detalhes só ao
+       tocar) no Início, em Contas e no Extrato; no Extrato, pizza e
+       evolução vivem numa seção própria "Ver gráficos", e entradas /
+       gastos / saldo viraram uma linha só; em Contas, % da renda e o
+       que falta nas parcelas foram para dentro do "Detalhes" do total,
+       e a dica de falar a conta virou uma linha sob o botão de
+       adicionar. v30: + total unificado do mês da
+       v55 — UM número só (fixas + parcelas + fatura do cartão), igual
+       no Início, em Contas e no Extrato, com o detalhamento e o já pago
+       / falta pagar; + gráfico de pizza do Extrato de volta (base nos
+       gastos ANOTADOS no mês, débito e crédito — a base antiga, pelo
+       vencimento, deixava o gráfico vazio num mês só de crédito);
+       + gráfico de evolução mensal no Extrato (barras dos últimos 6
+       meses + comparação com o mês anterior). v29: + microfone robusto da v54 — caixa de voz do sistema quando o reconhecedor embutido não devolve nada, aviso claro quando o serviço de voz não existe no aparelho, crédito/débito por voz na Liberty e no Gasto rápido, “ontem”/“hoje” no parser (a data viaja junto com o gasto). v28: + correção do microfone da
+       v54 — vigia anti-travamento de 12 s (a escuta para sozinha com
        "Não consegui ouvir. Tente de novo ou escreva." e o botão sempre
        volta ao normal) e transcrição AO VIVO nos 4 microfones (o texto
        vai aparecendo no campo enquanto a pessoa fala; só o final
@@ -496,6 +554,7 @@
       trendUp:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
       trendDown:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
       wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+      creditCard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
       piggy:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11.5 5C4 16 6.5 19 10 19c.7 0 1.2-.1 1.7-.3L12 21l2.3-.5c.4.1.8.1 1.2.1 3 0 5-1.7 5.5-4 .5.3 1 .5 1.5.5 1.4 0 2.5-1.1 2.5-2.5S20.4 12 19 12c.1-1.2.5-2.3 1-3.2-.5-.3-1-.5-1.5-.5z" transform="scale(.92) translate(1,0)"/><path d="M2 9c1.5-.8 3.5-.5 4.5.5"/><circle cx="9.5" cy="11" r=".5" fill="currentColor"/>',
       message:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
       zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
@@ -625,6 +684,10 @@
     function centsToInput(cents){ return (cents/100).toFixed(2).replace('.',','); }
     function monthKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
     function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    /* A data ISO de N dias a partir de uma data ISO: ontem é -1, anteontem é -2. */
+    function shiftDayISO(iso, delta){ var p=String(iso).split('-'); var d=new Date(Number(p[0]||2026), Number(p[1]||1)-1, Number(p[2]||1)); d.setDate(d.getDate()+delta); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    /* A data da frase: “anteontem” é dois dias atrás, “ontem” é o dia anterior, “hoje” (ou nenhuma menção) é hoje. */
+    function parseEntryDate(normalized, now){ now = now || new Date(); var today = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'); if (/\banteontem\b/.test(normalized)) return shiftDayISO(today, -2); if (/\bontem\b/.test(normalized)) return shiftDayISO(today, -1); return today; }
     var MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
     function monthLabel(key){ var p=String(key).split('-'); return (MONTH_NAMES[Number(p[1])-1]||'')+' de '+(p[0]||''); }
     function shiftMonth(key, delta){ var p=String(key).split('-'); var d=new Date(Number(p[0]||2026), Number(p[1]||1)-1+delta, 1); return monthKey(d); }
@@ -1000,7 +1063,7 @@
     }
     function recognitionSupported(){ return getRecognitionCtor() !== null; }
     /* Microfone — máquina de estados da permissão + passo a passo.
-       (Porte fiel do módulo de lib.ts do app principal, v53.)
+       (Porte fiel do módulo de lib.ts do app principal, v54.)
        CAUSA RAIZ (dez/2026): o app só usava a Web Speech API e, quando
        ela falhava com `not-allowed`, mostrava uma frase genérica
        mandando mexer nas configurações do navegador — sem dizer onde,
@@ -1014,14 +1077,14 @@
        funcionar, mostrar DENTRO do app o passo a passo de como
        liberar. Escrever continua funcionando igual. Áudio opt-in,
        desligado por padrão: nada ouve sozinho.
-       TRANSCRIÇÃO AO VIVO (v53): enquanto a pessoa fala, o texto
+       TRANSCRIÇÃO AO VIVO (v54): enquanto a pessoa fala, o texto
        provisório já aparece escrito no campo — no navegador, com os
        resultados provisórios da Web Speech API (interimResults); no
        APK, com os resultados parciais do SpeechRecognizer, que a
        ponte devolve por window.__libertyVoicePartial. O parcial só
        preenche o campo: enviar, salvar ou perguntar só acontece com
        o texto final.
-       ANTI-TRAVAMENTO (v53, Poco X8): o botão fazia o som de acionado
+       ANTI-TRAVAMENTO (v54, Poco X8): o botão fazia o som de acionado
        e ficava em "ouvindo" para sempre, porque nada garantia o fim
        da escuta quando o reconhecimento não respondia. Agora
        startDictationAsync tem um vigia: sem fala nem resultado em
@@ -1038,6 +1101,20 @@
       return 'other';
     }
     function micGuideSteps(state, env){
+      if (state === 'no-service'){
+        if (env === 'apk' || env === 'android') return [
+          'Abra o app Google e veja se ele está atualizado.',
+          'Em Ajustes > Apps > Google, toque em Ativar, se estiver desativado.',
+          'Em Ajustes > Sistema > Idiomas e entrada > Entrada de voz, escolha Google.',
+          'Depois volte aqui e toque no microfone de novo.'
+        ];
+        if (env === 'embedded') return [
+          'Aqui dentro desta janela o microfone não é liberado.',
+          'Abra o LibertyMoney.IA no app instalado ou no navegador do celular.',
+          'Lá, toque no microfone e escolha Permitir quando perguntar.'
+        ];
+        return [];
+      }
       if (state !== 'blocked') return [];
       if (env === 'apk') return [
         'Abra as Configurações do celular.',
@@ -1074,6 +1151,8 @@
         ? 'O microfone não está liberado nesta janela. Siga o passo a passo abaixo — ou escreva, que funciona igual.'
         : 'O microfone está bloqueado. Siga o passo a passo abaixo para liberar — ou escreva, que funciona igual.';
       if (state === 'unsupported') return 'Neste aparelho o microfone não funciona para mandar áudio por aqui — a transcrição de voz não está disponível. Escrever funciona igual.';
+      if (state === 'no-service') return 'O reconhecimento de voz não está disponível neste aparelho. Siga o passo a passo abaixo para ligar — ou escreva, que funciona igual.';
+      if (state === 'service') return 'O serviço de voz não respondeu. Confira a internet e toque no microfone de novo — ou escreva, que funciona igual.';
       if (state === 'no-mic') return 'Não achei um microfone neste aparelho. Você pode escrever, que funciona igual.';
       if (state === 'no-speech') return 'Não ouvi nada. Toque no microfone e fale de novo, um pouquinho mais alto.';
       if (state === 'busy') return 'O microfone está ocupado por outro app. Feche o outro app e toque no microfone de novo — ou escreva, que funciona igual.';
@@ -1083,7 +1162,7 @@
     function micProblem(state, env){
       env = env || detectMicEnvironment();
       return { state: state, title: micProblemTitle(state, env), steps: micGuideSteps(state, env),
-        canRetry: state === 'denied' || state === 'no-speech' || state === 'busy' || state === 'timeout' || state === 'error' };
+        canRetry: state === 'denied' || state === 'no-speech' || state === 'busy' || state === 'timeout' || state === 'service' || state === 'error' };
     }
     function classifyMicError(errorName, permissionState){
       if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError' || errorName === 'OverconstrainedError') return 'no-mic';
@@ -1124,41 +1203,81 @@
     function nativeVoiceSupported(){
       try{ var b = getLibertyBridge(); return !!b && b.isVoiceRecognitionAvailable && b.isVoiceRecognitionAvailable() === true; }catch(e){ return false; }
     }
-    function micAvailable(){ return recognitionSupported() || nativeVoiceSupported(); }
-    var NATIVE_VOICE_ERROR_STATE = { 'not-allowed':'blocked', 'no-speech':'no-speech', 'no-mic':'no-mic', 'service':'error', 'busy':'busy', 'unavailable':'unsupported' };
-    function startNativeDictation(cb){
-      var bridge = getLibertyBridge();
-      if (!bridge || !bridge.startVoiceRecognition) return null;
+    function systemVoiceDialogSupported(){ try{ var b = getLibertyBridge(); return !!b && b.isSystemVoiceDialogAvailable && b.isSystemVoiceDialogAvailable() === true; }catch(e){ return false; } }
+    function micAvailable(){ return recognitionSupported() || nativeVoiceSupported() || systemVoiceDialogSupported(); }
+    var NATIVE_VOICE_ERROR_STATE = { 'not-allowed':'blocked', 'no-speech':'no-speech', 'no-mic':'no-mic', 'service':'service', 'busy':'busy', 'unavailable':'no-service' };
+    function nativeStartProblem(started){
+      var state = started === 'not-allowed' ? 'blocked' : started === 'unavailable' ? 'no-service' : started === 'busy' ? 'busy' : 'error';
+      return micProblem(state);
+    }
+    /* Liga os ganchos que a ponte nativa usa para devolver o que ouviu.
+       O mesmo encaixe serve para o reconhecedor embutido e para a caixa
+       de voz do sistema: os dois devolvem pelo mesmo lugar. */
+    function bindNativeVoiceCallbacks(cb){
       var ended = false;
       function finish(){ if (ended) return; ended = true; cb.onEnd(); }
       window.__libertyVoiceResult = function(text){
-        if (ended) return; // retorno tardio de uma escuta já encerrada: ignora
+        if (ended) return;
         var clean = String(text || '').trim();
         if (clean) cb.onResult(clean);
         finish();
       };
       window.__libertyVoiceError = function(code){
-        if (ended) return; // erro tardio de uma escuta já encerrada: ignora
-        if (code === 'aborted') return;
+        if (ended) return;
+        if (code === 'aborted' || code === 'cancelled') return;
         var problem = micProblem(NATIVE_VOICE_ERROR_STATE[code] || 'error');
         cb.onError(problem.title, problem);
         finish();
       };
       window.__libertyVoiceEnd = function(){ finish(); };
       /* Transcrição ao vivo: cada pedaço provisório que o Android
-         entende já aparece escrito no campo, antes do resultado
-         final. Não encerra nada — só mostra o que está sendo
-         entendido enquanto a pessoa fala. */
+         entende já aparece escrito no campo, antes do resultado final.
+         (A caixa de voz do sistema não entrega parciais: lá, o texto só
+         aparece no fim, quando a pessoa parar de falar.) */
       window.__libertyVoicePartial = function(text){
         if (ended) return;
         var clean = String(text || '').trim();
         if (clean && cb.onPartial) cb.onPartial(clean);
       };
+      return finish;
+    }
+    /* Ouve UMA fala pelo reconhecimento nativo do Android (só no APK). */
+    function startNativeDictation(cb, opts){
+      opts = opts || {};
+      var bridge = getLibertyBridge();
+      if (!bridge || !bridge.startVoiceRecognition) return null;
+      var finish = bindNativeVoiceCallbacks(cb);
       var started;
       try{ started = bridge.startVoiceRecognition(); }catch(e){ return null; }
       if (started !== 'started'){
-        var state = started === 'not-allowed' ? 'blocked' : started === 'unavailable' ? 'unsupported' : started === 'busy' ? 'busy' : 'error';
-        var problem = micProblem(state);
+        if (opts.silentStartError){
+          if (opts.failure) opts.failure.problem = nativeStartProblem(started);
+          return null;
+        }
+        var problem = nativeStartProblem(started);
+        cb.onError(problem.title, problem);
+        finish();
+        return null;
+      }
+      return { stop: function(){ try{ if (bridge.stopVoiceRecognition) bridge.stopVoiceRecognition(); }catch(e){ finish(); } } };
+    }
+    /* Ouve UMA fala pela CAIXA DE VOZ do próprio sistema (só no APK) — o
+       diálogo do Android com o microfone. É o fallback quando o
+       reconhecedor embutido não devolve nada: no Xiaomi/HyperOS, o diálogo
+       do sistema costuma funcionar quando o listener falha em silêncio. */
+    function startSystemDialogDictation(cb, opts){
+      opts = opts || {};
+      var bridge = getLibertyBridge();
+      if (!bridge || !bridge.startSystemVoiceDialog) return null;
+      var finish = bindNativeVoiceCallbacks(cb);
+      var started;
+      try{ started = bridge.startSystemVoiceDialog(); }catch(e){ return null; }
+      if (started !== 'started'){
+        if (opts.silentStartError){
+          if (opts.failure) opts.failure.problem = nativeStartProblem(started);
+          return null;
+        }
+        var problem = nativeStartProblem(started);
         cb.onError(problem.title, problem);
         finish();
         return null;
@@ -1254,6 +1373,7 @@
        o som de acionado e ficava em "ouvindo" para sempre, porque nada
        garantia o fim da escuta quando o reconhecimento não respondia. */
     var MIC_NO_SPEECH_TIMEOUT_MS = 12000;
+    var MIC_DIALOG_TIMEOUT_MS = 60000; /* a caixa de voz do sistema é um diálogo, no ritmo da pessoa: 60 s */
     /* Depois do resultado final, este respiro para o fim da escuta chegar. */
     var MIC_END_GRACE_MS = 2500;
     /* Caminho completo do microfone, usado por todos os botões de voz
@@ -1266,7 +1386,7 @@
        Se nada funcionar, avisa com o problema estruturado (título +
        passo a passo) e resolve null. Nunca resolve null em silêncio:
        quando não há handle, o onError já foi chamado.
-       ANTI-TRAVAMENTO (v53): nenhuma escuta fica em "ouvindo" para
+       ANTI-TRAVAMENTO (v54): nenhuma escuta fica em "ouvindo" para
        sempre. Um vigia recomeça a cada pedacinho ouvido (parcial ou
        final) — falar sem parar não corta a escuta no meio — e, se nada
        chegar em 12 s, para a escuta sozinho e avisa "Não consegui
@@ -1281,6 +1401,8 @@
       var heardAnything = false; // chegou parcial ou resultado final
       var timer = null;
       var liveHandle = null;
+      var path = 'web';
+      var dialogTried = false;
       function clearTimer(){ if (timer){ clearTimeout(timer); timer = null; } }
       /* Se o fim da escuta não voltar sozinho, força ele — o botão nunca fica travado. */
       function forceEndSoon(){
@@ -1301,6 +1423,20 @@
             forceEndSoon();
             return;
           }
+          /* O reconhecedor embutido não devolveu NADA no vigia: antes de
+             desistir, abre a caixa de voz do próprio sistema — no
+             Xiaomi/HyperOS, o diálogo do sistema costuma funcionar quando
+             o listener falha em silêncio. Só uma tentativa por escuta. */
+          if (path === 'native' && !dialogTried && systemVoiceDialogSupported()){
+            dialogTried = true;
+            var dialog = startSystemDialogDictation(wrapped, { silentStartError:true });
+            if (dialog){
+              path = 'dialog';
+              liveHandle = dialog;
+              armTimer(MIC_DIALOG_TIMEOUT_MS);
+              return;
+            }
+          }
           timedOut = true;
           try{ if (liveHandle) liveHandle.stop(); }catch(e){}
           var problem = micProblem('timeout');
@@ -1309,16 +1445,34 @@
         }, ms);
       }
       /* Envolve o handle com o vigia: toda escuta que começa passa por aqui. */
-      function watch(handle){
+      function watch(handle, timeoutMs){
         liveHandle = handle;
-        armTimer(MIC_NO_SPEECH_TIMEOUT_MS);
+        armTimer(timeoutMs || MIC_NO_SPEECH_TIMEOUT_MS);
         return { stop: function(){
           clearTimer();
           try{ handle.stop(); }catch(e){}
         } };
       }
+      /* As chances nativas do APK, em ordem: o reconhecedor embutido e,
+         se ele nem começar, a caixa de voz do sistema. Em silêncio (sem
+         avisar a pessoa a cada tentativa frustrada): quem chamou mostra
+         só o motivo final, se nenhuma das duas funcionar. */
+      function tryNativeChain(){
+        var failure = {};
+        var native = startNativeDictation(wrapped, { silentStartError:true, failure:failure });
+        if (native){ path = 'native'; return watch(native); }
+        var dialog = startSystemDialogDictation(wrapped, { silentStartError:true, failure:failure });
+        if (dialog){ path = 'dialog'; return watch(dialog, MIC_DIALOG_TIMEOUT_MS); }
+        if (failure.problem){
+          errorFired = true;
+          cb.onError(failure.problem.title, failure.problem);
+          return null;
+        }
+        return null;
+      }
       var wrapped = {
         onResult: function(text){
+          if (settled) return;
           heardAnything = true;
           // O resultado final chegou: a escuta está terminando — só um
           // respiro para o fim oficial chegar, sem erro se ele atrasar.
@@ -1326,6 +1480,7 @@
           cb.onResult(text);
         },
         onPartial: function(text){
+          if (settled) return;
           heardAnything = true;
           armTimer(MIC_NO_SPEECH_TIMEOUT_MS);
           if (cb.onPartial) cb.onPartial(text);
@@ -1343,27 +1498,40 @@
         }
       };
       // Sem transcrição no navegador, mas com o reconhecimento nativo
-      // do APK: vai DIRETO ao nativo, sem passar pelo getUserMedia. Era
-      // aqui que o microfone morria no app instalado: a WebView pode
-      // nem expor mediaDevices.getUserMedia, e o caminho antigo
-      // desistia com "sem suporte" sem nunca tentar a ponte do
-      // Android — que pede a permissão do microfone sozinha.
+      // do APK: vai DIRETO ao nativo, sem passar pelo getUserMedia. Se o
+      // nativo nem começar, a caixa de voz do sistema é a segunda chance
+      // antes de qualquer aviso.
       if (!recognitionSupported() && nativeVoiceSupported()){
-        var nativeFirst = startNativeDictation(wrapped);
-        if (nativeFirst) return Promise.resolve(watch(nativeFirst));
+        var chain = tryNativeChain();
+        if (chain) return Promise.resolve(chain);
         if (!errorFired){
-          var problemU = micProblem('unsupported');
+          var problemU = micProblem(detectMicEnvironment() === 'apk' ? 'no-service' : 'unsupported');
           cb.onError(problemU.title, problemU);
         }
+        return Promise.resolve(null);
+      }
+      // Sem transcrição no navegador e sem o reconhecedor embutido, mas
+      // com a caixa de voz do sistema: vai direto a ela — num aparelho sem
+      // o serviço de voz do listener, o diálogo do sistema pode ser o
+      // único caminho que funciona, e o botão não some por causa disso.
+      if (!recognitionSupported() && !nativeVoiceSupported() && systemVoiceDialogSupported()){
+        var failureD = {};
+        var dialogOnly = startSystemDialogDictation(wrapped, { silentStartError:true, failure:failureD });
+        if (dialogOnly){
+          path = 'dialog';
+          return Promise.resolve(watch(dialogOnly, MIC_DIALOG_TIMEOUT_MS));
+        }
+        var problemD = failureD.problem || micProblem('no-service');
+        cb.onError(problemD.title, problemD);
         return Promise.resolve(null);
       }
       return ensureMicAccess().then(function(access){
         if (!access.ok){
           // Dentro da janela do artefato (iframe), o pedido de
-          // permissão NUNCA aparece: um "negado" ali é, na prática,
-          // "bloqueado nesta janela" — e o aviso certo é o passo a
+          // permissão NUNCA aparece: um “negado” ali é, na prática,
+          // “bloqueado nesta janela” — e o aviso certo é o passo a
           // passo da janela (abrir o app instalado ou o navegador),
-          // não "toque de novo e permita".
+          // não “toque de novo e permita”.
           if (detectMicEnvironment() === 'embedded' && (access.problem.state === 'denied' || access.problem.state === 'blocked')){
             var problemE = micProblem('blocked', 'embedded');
             cb.onError(problemE.title, problemE);
@@ -1371,21 +1539,29 @@
           }
           // Segunda chance real antes de desistir: o reconhecimento
           // nativo do Android pede a própria permissão — se ele
-          // funcionar, o getUserMedia ter falhado não importa.
-          if (nativeVoiceSupported()){
-            var nativeRetry = startNativeDictation(wrapped);
-            if (nativeRetry) return watch(nativeRetry);
+          // funcionar, o getUserMedia ter falhado não importa. A caixa
+          // de voz do sistema é a terceira chance, na mesma tentativa.
+          if (nativeVoiceSupported() || systemVoiceDialogSupported()){
+            var chain2 = tryNativeChain();
+            if (chain2) return chain2;
             if (errorFired) return null; // o nativo já explicou o que houve
+          }
+          // Sem captura de áudio neste ambiente E sem caminho nativo:
+          // dentro do APK, isso é “sem serviço de voz no aparelho”.
+          if (access.problem.state === 'unsupported'){
+            var problemU2 = micProblem(detectMicEnvironment() === 'apk' ? 'no-service' : 'unsupported');
+            cb.onError(problemU2.title, problemU2);
+            return null;
           }
           cb.onError(access.problem.title, access.problem);
           return null;
         }
         var handle = startDictation(wrapped);
-        if (handle) return watch(handle);
-        var native = startNativeDictation(wrapped);
-        if (native) return watch(native);
+        if (handle){ path = 'web'; return watch(handle); }
+        var chain3 = tryNativeChain();
+        if (chain3) return chain3;
         if (!errorFired){
-          var problem = micProblem('unsupported');
+          var problem = micProblem(detectMicEnvironment() === 'apk' ? 'no-service' : 'unsupported');
           cb.onError(problem.title, problem);
         }
         return null;
@@ -1460,7 +1636,7 @@
       }
       var tokens = normalized.split(' ').filter(Boolean);
       while (tokens.length > 0 && LEADING_FILLERS[tokens[0]]) tokens.shift();
-      var joined = tokens.filter(function(t){ return t !== 'reais' && t !== 'real' && t !== 'centavos' && t !== 'centavo' && t !== 'credito' && t !== 'debito' && t !== 'cartao' && !/^\d+$/.test(t); }).join(' ').trim();
+      var joined = tokens.filter(function(t){ return t !== 'reais' && t !== 'real' && t !== 'centavos' && t !== 'centavo' && t !== 'ontem' && t !== 'anteontem' && t !== 'hoje' && t !== 'hj' && t !== 'credito' && t !== 'debito' && t !== 'cartao' && !/^\d+$/.test(t); }).join(' ').trim();
       if (!joined) return '';
       return joined.charAt(0).toUpperCase() + joined.slice(1);
     }
@@ -1512,13 +1688,15 @@
         var digit = /^r\$(\d[\d.,]*)$/.exec(tok) || /^(\d[\d.,]*)$/.exec(tok);
         if (digit){
           var dc = parseMoneyToken(digit[1]);
-          if (dc !== null) found.push({ cents:dc, start:i, end:i, currencyMarked: tok.indexOf('r$') === 0, spanText:digit[1], digitRaw:digit[1] });
+          if (dc !== null && !(digit[1] === '1' && tokens[i+1] !== undefined && ITEM_TOKENS[tokens[i+1]])) found.push({ cents:dc, start:i, end:i, currencyMarked: tok.indexOf('r$') === 0, spanText:digit[1], digitRaw:digit[1] });
           i++; continue;
         }
         if (tok === 'mil' || NUMBER_WORDS[tok] !== undefined){
           var wn = readWordNumber(tokens, i);
           if (wn && wn.value > 0){
-            found.push({ cents:wn.value*100, start:i, end:wn.end, currencyMarked:false, spanText:tokens.slice(i, wn.end+1).join(' '), digitRaw:null });
+            var isArticle = wn.value === 1 && wn.end === i && (tok === 'um' || tok === 'uma');
+            var nextTok = tokens[wn.end+1];
+            if (!(isArticle && nextTok !== undefined && ITEM_TOKENS[nextTok])) found.push({ cents:wn.value*100, start:i, end:wn.end, currencyMarked:false, spanText:tokens.slice(i, wn.end+1).join(' '), digitRaw:null });
             i = wn.end + 1; continue;
           }
         }
@@ -1553,13 +1731,14 @@
       var chosen = marked.length > 0 ? marked[marked.length-1] : pool[pool.length-1];
       return { cents:chosen.cents, amountRaw:chosen.digitRaw, spanText:chosen.spanText };
     }
-    function parseNaturalPhrase(raw){
+    function parseNaturalPhrase(raw, now){
       raw = String(raw||'');
       var normalized = normalizeText(raw);
       var found = findAmountInPhrase(normalized);
       var amountCents = found ? found.cents : null;
       var amountRaw = found ? found.amountRaw : null;
       var amountSpanText = found ? found.spanText : null;
+      var entryDate = parseEntryDate(normalized, now);
       /* Forma de pagamento entendida da frase: “no crédito”/“crédito” →
          credito; “no débito”/“débito” → debito; sem nada, debito. Entrada
          (receita) não tem forma de pagamento: vem sempre "debito". */
@@ -1569,21 +1748,31 @@
       if (isIncome){
         for (r=0;r<INCOME_KEYWORD_RULES.length;r++){
           for (t2=0;t2<INCOME_KEYWORD_RULES[r].terms.length;t2++){
-            if (matchTerm(normalized, INCOME_KEYWORD_RULES[r].terms[t2][0])) return { kind:'receita', amountCents:amountCents, description:INCOME_KEYWORD_RULES[r].terms[t2][1], category:INCOME_KEYWORD_RULES[r].category, paymentMethod:'debito' };
+            if (matchTerm(normalized, INCOME_KEYWORD_RULES[r].terms[t2][0])) return { kind:'receita', amountCents:amountCents, description:INCOME_KEYWORD_RULES[r].terms[t2][1], category:INCOME_KEYWORD_RULES[r].category, paymentMethod:'debito', entryDate:entryDate };
           }
         }
         var fb1 = cleanFallbackDescription(raw, amountRaw, amountSpanText);
-        return { kind:'receita', amountCents:amountCents, description:fb1 || 'Entrada', category:'Outros', paymentMethod:'debito' };
+        return { kind:'receita', amountCents:amountCents, description:fb1 || 'Entrada', category:'Outros', paymentMethod:'debito', entryDate:entryDate };
       }
       for (r=0;r<EXPENSE_KEYWORD_RULES.length;r++){
         for (t2=0;t2<EXPENSE_KEYWORD_RULES[r].terms.length;t2++){
-          if (matchTerm(normalized, EXPENSE_KEYWORD_RULES[r].terms[t2][0])) return { kind:'despesa', amountCents:amountCents, description:EXPENSE_KEYWORD_RULES[r].terms[t2][1], category:EXPENSE_KEYWORD_RULES[r].category, paymentMethod:paymentMethod };
+          if (matchTerm(normalized, EXPENSE_KEYWORD_RULES[r].terms[t2][0])) return { kind:'despesa', amountCents:amountCents, description:EXPENSE_KEYWORD_RULES[r].terms[t2][1], category:EXPENSE_KEYWORD_RULES[r].category, paymentMethod:paymentMethod, entryDate:entryDate };
         }
       }
       var fb2 = cleanFallbackDescription(raw, amountRaw, amountSpanText);
-      return { kind:'despesa', amountCents:amountCents, description:fb2 || 'Gasto', category:'Outros', paymentMethod:paymentMethod };
+      return { kind:'despesa', amountCents:amountCents, description:fb2 || 'Gasto', category:'Outros', paymentMethod:paymentMethod, entryDate:entryDate };
     }
 
+    /* A frase parece um LANÇAMENTO (“gastei 42 no mercado”, “comprei um
+       sorvete no crédito ontem”), e não uma pergunta (“quanto gastei no
+       mercado este mês?”)? Vale para texto e para o que o microfone
+       transcreveu — a Liberty usa isto para anotar o gasto direto, em vez
+       de mandar a frase para a assistente responder como pergunta. */
+    var EXPENSE_VERBS = /\b(gastei|gastar|paguei|pagar|coloquei|colocar|comprei|comprar|anotei|anote|anotar|anota|recebi|receber|ganhei|ganhar|entrou|entraram|caiu|depositaram|depositou|lancei|lancar|saquei|transferi)\b/;
+    var QUESTION_START = /^(quanto|quantos|qual|quais|como|quando|onde|por que|porque|o que|voce|vc|tem|da pra|vale|posso|devo|me|meu|minhas|e|se)\b/;
+    function isExpenseStatement(raw){ var normalized = normalizeText(raw); if (!normalized || normalized.indexOf('?') >= 0) return false; if (QUESTION_START.test(normalized)) return false; return EXPENSE_VERBS.test(normalized); }
+    function expenseFromPhrase(raw, now){ if (!isExpenseStatement(raw)) return null; var parsed = parseNaturalPhrase(raw, now); if (parsed.amountCents === null) return null; return parsed; }
+    function expenseConfirmationText(entry){ var base = entry.description + ' — ' + fmtBRL(entry.amountCents || 0) + ' · ' + entry.category; var creditNote = entry.kind === 'despesa' && entry.paymentMethod === 'credito' ? ' · Crédito — fatura de ' + monthNameShortLocal(shiftMonth(entry.entryDate.slice(0, 7), 1)) : ''; var dateNote = entry.entryDate !== todayISO() ? ' · ' + formatDateBR(entry.entryDate) : ''; return base + creditNote + dateNote; }
     /* ---------- Conta fixa / parcelada pela conversa (lib.ts, v50) ----------
        A pessoa também cadastra conta falando ou escrevendo, sem abrir o
        formulário de Contas: "adiciona a conta de luz, 250 reais, vence dia
@@ -1666,7 +1855,7 @@
     }
     /* Palavras que não fazem parte do nome da conta ou da compra. */
     var BILL_NAME_FILLERS = {};
-    ['eu','adiciona','adicionar','cria','criar','cadastra','cadastrar','inclui','incluir','coloca','colocar','nova','novo','conta','de','do','da','dos','das','o','a','os','as','um','uma','uns','umas','comprei','comprar','compra','parcelada','parcelado','parcelamento','parcela','parcelas','em','vezes','vez','x','hoje','hj','agora','passei','passar','cartao','no','na','nos','nas','por','pra','para','pelo','pela','vence','vencer','vencimento','dia','reais','real','conto','contos','pila','centavos','centavo','cada','e','que','se','me','minha'].forEach(function(w){ BILL_NAME_FILLERS[w] = 1; });
+    ['eu','adiciona','adicionar','cria','criar','cadastra','cadastrar','inclui','incluir','coloca','colocar','nova','novo','conta','de','do','da','dos','das','o','a','os','as','um','uma','uns','umas','comprei','comprar','compra','parcelada','parcelado','parcelamento','parcela','parcelas','em','vezes','vez','x','hoje','hj','ontem','anteontem','agora','passei','passar','cartao','no','na','nos','nas','por','pra','para','pelo','pela','vence','vencer','vencimento','dia','reais','real','conto','contos','pila','centavos','centavo','cada','e','que','se','me','minha'].forEach(function(w){ BILL_NAME_FILLERS[w] = 1; });
     /* O nome da conta ou da compra: o que sobra depois de tirar verbos, valores, parcelas e dia. */
     function extractBillName(tokens, skip){
       var skipped = {}, s, i;
@@ -2675,9 +2864,9 @@
         }
       });
     }
-    function invalidateTxReads(){ invalidateReads(['summary:', 'txlist:', 'alerts:', 'notices:']); }
+    function invalidateTxReads(){ invalidateReads(['summary:', 'txlist:', 'evolution:', 'alerts:', 'notices:']); }
     function invalidateSettingsReads(){ invalidateReads(['settings', 'summary:', 'alerts:', 'notices:']); }
-    function invalidateBillReads(){ invalidateReads(['summary:', 'notices:']); }
+    function invalidateBillReads(){ invalidateReads(['summary:', 'txlist:', 'evolution:', 'notices:']); }
     function invalidateGoalReads(){ invalidateReads(['summary:']); }
     function invalidateAllReads(){ readCache = {}; }
 
@@ -2840,7 +3029,7 @@
       var extra = Object.keys(limits).filter(function(c){ return LIMIT_ORDER.indexOf(c) < 0; }).sort().map(function(c){ return { category:c, pct:limits[c] || 0 }; });
       return ordered.concat(extra);
     }
-    function billInfoLocal(bill, paidCount, month){
+    function billInfoLocal(bill, paidCount, month, paidThisMonth){
       if (bill.kind !== 'parcela' || !bill.totalInstallments || !bill.startMonth){
         return { paidInstallments:paidCount, remainingInstallments:null, remainingCents:null, currentInstallment:null, endMonth:null, finished:false, activeThisMonth:true };
       }
@@ -2856,7 +3045,9 @@
         currentInstallment: current,
         endMonth: monthFromIndex(monthIndex(bill.startMonth) + total - 1),
         finished: finished,
-        activeThisMonth: !finished && current !== null
+        /* Última parcela paga NESTE mês continua ativa neste mês (como
+           paga) — ela não some dos números do mês em que foi paga (v58). */
+        activeThisMonth: current !== null && (!finished || !!paidThisMonth)
       };
     }
     function paidMapsFrom(payments, month){
@@ -2876,6 +3067,78 @@
       var items = txs.filter(function(t){ return t.kind === 'despesa' && t.paymentMethod === 'credito' && t.date.indexOf(month) === 0; })
         .sort(function(a, b){ return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1); });
       return { totalCents: items.reduce(function(a, t){ return a + t.amountCents; }, 0), dueMonth: nextMonthKeyLocal(month), items: items };
+    }
+    /* ---------- Total unificado do mês (v55, porte do principal) ----------
+       UM número só por mês, o mesmo em todas as telas: tudo que o mês
+       custa — contas fixas do mês + parcelas do mês + compras no crédito
+       cuja fatura cai naquele mês. Uma conta marcada como paga CONTINUA
+       contando no total do mês (a obrigação existiu); o "já pago /
+       falta pagar" explica a diferença. O gasto no débito NÃO entra
+       aqui: ele já saiu do dinheiro na hora e aparece nos gastos do
+       mês, não nas obrigações a pagar. */
+    function computeMonthTotalLocal(bills, payments, txs, month){
+      var maps = paidMapsFrom(payments, month);
+      var fixed = 0, installments = 0, paid = 0;
+      bills.forEach(function(b){
+        if (!billInfoLocal(b, maps.paidCounts[b.id] || 0, month, !!maps.paidIds[b.id]).activeThisMonth) return;
+        if (b.kind === 'parcela') installments += b.amountCents; else fixed += b.amountCents;
+        if (maps.paidIds[b.id]) paid += b.amountCents;
+      });
+      var creditBill = 0;
+      txs.forEach(function(t){
+        if (t.kind !== 'despesa' || t.paymentMethod !== 'credito') return;
+        if (effectiveMonthLocal(t.date, t.paymentMethod) === month) creditBill += t.amountCents;
+      });
+      var total = fixed + installments + creditBill;
+      return { total_cents: total, fixed_cents: fixed, installments_cents: installments, credit_bill_cents: creditBill, paid_cents: paid, unpaid_cents: total - paid };
+    }
+    /* ---------- "Sobrou do seu salário" (v58, porte do principal) ----------
+       A conta que a pessoa faz de cabeça: entrou o salário, pagou uma
+       conta, o valor sai do salário na hora. Salário R$ 6.000, pagou a
+       energia de R$ 250 → sobrou R$ 5.750; pagou outra de R$ 300 →
+       sobrou R$ 5.450. Definições do mês:
+       - "Já pagou" = contas do mês marcadas como pagas + gastos
+         anotados no débito no mês (o dinheiro que já saiu).
+       - "Ainda falta pagar" = contas do mês ainda não pagas (fixas +
+         parcelas + fatura do cartão que vence neste mês) — é o
+         unpaid_cents do total unificado. É só informação: NÃO é
+         subtraído do "sobrou" (no exemplo, sobrou 5.450 mesmo ainda
+         faltando pagar 1.450 — daquele sobrou ainda saem essas contas).
+       - "Sobrou do seu salário" = salário/renda do mês − já pagou.
+         Pode ficar negativo: a tela diz "Faltou R$ X", sem jargão.
+       Crédito lançado neste mês não mexe no sobrou deste mês: ele cai
+       na fatura do mês que vem e entra no "ainda falta pagar" de lá. */
+    function computeSalaryBalanceLocal(incomeCents, bills, payments, txs, month){
+      var total = computeMonthTotalLocal(bills, payments, txs, month);
+      var debitSpent = 0;
+      txs.forEach(function(t){
+        if (t.kind !== 'despesa' || t.paymentMethod !== 'debito') return;
+        if (t.date.indexOf(month) === 0) debitSpent += t.amountCents;
+      });
+      var alreadyPaid = total.paid_cents + debitSpent;
+      return {
+        income_cents: incomeCents,
+        already_paid_cents: alreadyPaid,
+        still_to_pay_cents: total.unpaid_cents,
+        left_cents: incomeCents - alreadyPaid
+      };
+    }
+    /* Evolução mensal (v55): o total de cada um dos últimos 6 meses —
+       gasto anotado do mês (débito + crédito por vencimento, ou seja, a
+       fatura que caiu ali) MAIS as contas fixas e parcelas ativas do
+       mês. Sem contar nada duas vezes: a fatura do cartão já está
+       dentro do gasto por vencimento. */
+    function computeMonthlyEvolutionLocal(bills, payments, txs, endMonth){
+      var out = [];
+      for (var i = 5; i >= 0; i--){
+        var month = monthFromIndex(monthIndex(endMonth) - i);
+        var spent = 0;
+        txs.forEach(function(t){ if (t.kind === 'despesa' && effectiveMonthLocal(t.date, t.paymentMethod) === month) spent += t.amountCents; });
+        var obl = computeMonthTotalLocal(bills, payments, txs, month);
+        var billsCents = obl.fixed_cents + obl.installments_cents;
+        out.push({ month: month, total_cents: spent + billsCents, spent_cents: spent, bills_cents: billsCents });
+      }
+      return out;
     }
     /* O intervalo que pode CONTAR no mês (pelo mês de vencimento): débito
        lançado no mês + crédito lançado no mês anterior. */
@@ -2908,11 +3171,20 @@
         if (b.kind === 'parcela') return billInfoLocal(b, maps.paidCounts[b.id]||0, month).currentInstallment !== null;
         return true;
       }).reduce(function(a, b){ return a + b.amountCents; }, 0);
+      /* Conta paga é dinheiro que SAIU (v58). Antes, o saldo livre era
+         renda − gastos − contas não pagas: a conta já estava reservada
+         antes de pagar, então marcar paga fazia o saldo, o "sobra no
+         mês" e o "hoje você pode gastar" SUBIREM o valor da conta,
+         como se ela nunca tivesse existido. Agora as pagas do mês
+         também saem da conta: pagar move o valor de "falta pagar"
+         para "já pagou" sem inflar nenhum número derivado. */
+      var paidBills = bills.filter(function(b){ return !!maps.paidIds[b.id]; })
+        .reduce(function(a, b){ return a + b.amountCents; }, 0);
       var income = s.monthlyIncomeCents + receitas;
       return {
         incomeCents: income,
         spentCents: spent,
-        availableCents: income - spent - unpaid,
+        availableCents: income - spent - unpaid - paidBills,
         unpaidBillsCents: unpaid,
         pctUsed: income > 0 ? Math.min(100, Math.round((spent/income)*100)) : 0
       };
@@ -3177,7 +3449,7 @@
       });
       var spentByCategory = Object.keys(byCat).map(function(k){ return { category:k, total_cents:byCat[k] }; });
       var bills = parts.bills.map(function(b){
-        var info = billInfoLocal(b, maps.paidCounts[b.id] || 0, month);
+        var info = billInfoLocal(b, maps.paidCounts[b.id] || 0, month, !!maps.paidIds[b.id]);
         return {
           name:b.name, amount_cents:b.amountCents, due_day:b.dueDay, paid:!!maps.paidIds[b.id],
           kind:b.kind, total_installments:b.totalInstallments, paid_installments:info.paidInstallments,
@@ -3285,6 +3557,9 @@
                  neste JÁ está lá e NÃO está na próxima fatura. */
               var dailyRemainingCents = data.availableCents - nextBill.totalCents;
               var dailyCents = daysLeft === null ? 0 : computeDailyBudget(dailyRemainingCents, daysLeft);
+              /* Total unificado do mês (v55): o MESMO número no Início,
+                 em Contas e no Extrato. */
+              var monthTotal = computeMonthTotalLocal(bills, payments, txs, month);
               return {
                 monthly_income_cents: s.monthlyIncomeCents,
                 payday_day: s.paydayDay,
@@ -3302,8 +3577,13 @@
                 next_bill_cents: nextBill.totalCents,
                 next_bill_due_month: nextBill.dueMonth,
                 next_bill_items: nextBill.items.map(txOutLocal),
+                month_total: monthTotal,
+                /* "Sobrou do seu salário" (v58): salário − já pagou
+                   (contas pagas + débito do mês), com o ainda falta
+                   pagar ao lado. */
+                salary_balance: computeSalaryBalanceLocal(data.incomeCents, bills, payments, txs, month),
                 bills: bills.map(function(b){
-                  var info = billInfoLocal(b, maps.paidCounts[b.id] || 0, month);
+                  var info = billInfoLocal(b, maps.paidCounts[b.id] || 0, month, !!maps.paidIds[b.id]);
                   return { id:b.id, name:b.name, amount_cents:b.amountCents, due_day:b.dueDay, paid: !!maps.paidIds[b.id], kind:b.kind, total_installments:b.totalInstallments, paid_installments:info.paidInstallments, remaining_installments:info.remainingInstallments, remaining_cents:info.remainingCents, current_installment:info.currentInstallment, start_month:b.startMonth, end_month:info.endMonth, finished:info.finished, active_this_month:info.activeThisMonth };
                 }),
                 goals: goals.map(function(g){ return { id:g.id, name:g.name, target_cents:g.targetCents, saved_cents:g.savedCents }; }),
@@ -3319,12 +3599,9 @@
         return cachedRead(cacheKey, function(){
           return callWithAuth(args.session_token, function(token){
             var userId = requireUserId(token);
-            var range = effectiveMonthDateRangeLocal(month);
-            return Promise.all([
-              loadSettings(token, userId),
-              sbListTxInRange(token, userId, range.from, range.to)
-            ]).then(function(res){
-              var s = res[0], all = res[1];
+            return loadMonthParts(token, userId, month).then(function(parts){
+              var s = parts.settings, all = parts.txs;
+              var monthTotal = computeMonthTotalLocal(parts.bills, parts.payments, all, month);
               /* Os TOTAIS do mês são pelo mês do vencimento; a LISTA
                  mostra os dois lados: o lançado neste mês (o crédito
                  marcado "fatura do mês que vem") e o crédito do mês
@@ -3346,10 +3623,20 @@
                  crédito que ainda vai vencer fica fora. */
               var filteredTotal = filtered.filter(function(t){ return effectiveMonthLocal(t.date, t.paymentMethod) === month; })
                 .reduce(function(a, t){ return a + (t.kind === 'receita' ? t.amountCents : -t.amountCents); }, 0);
+              /* O GRÁFICO DE PIZZA mostra os gastos ANOTADOS no mês
+                 (pela data do lançamento, débito e crédito): é o "para
+                 onde foi o dinheiro" do mês que a pessoa está vendo. A
+                 base antiga era o mês do VENCIMENTO — num mês em que
+                 tudo foi comprado no crédito, o gráfico ficava vazio
+                 (só a mensagem "quando você anotar gastos...") mesmo
+                 com gastos anotados, e parecia ter sumido. O "GASTOS
+                 DO MÊS" continua pelo vencimento, como antes. */
+              var launchedInMonth = all.filter(function(t){ return t.kind === 'despesa' && t.date.indexOf(month) === 0; });
+              var pieTotal = launchedInMonth.reduce(function(a, t){ return a + t.amountCents; }, 0);
               var byCategory = {};
-              inMonth.forEach(function(t){ if (t.kind === 'despesa') byCategory[t.category] = (byCategory[t.category] || 0) + t.amountCents; });
+              launchedInMonth.forEach(function(t){ byCategory[t.category] = (byCategory[t.category] || 0) + t.amountCents; });
               var expenseByCategory = Object.keys(byCategory).map(function(category){
-                return { category: category, total_cents: byCategory[category], pct: spent > 0 ? Math.round((byCategory[category] / spent) * 1000) / 10 : 0 };
+                return { category: category, total_cents: byCategory[category], pct: pieTotal > 0 ? Math.round((byCategory[category] / pieTotal) * 1000) / 10 : 0 };
               }).sort(function(a, b){ return b.total_cents - a.total_cents; });
               var nextBill = nextBillOfLocal(all, month);
               return {
@@ -3360,10 +3647,31 @@
                 filtered_total_cents: filteredTotal,
                 categories: Object.keys(catSet).sort(),
                 expense_by_category: expenseByCategory,
+                pie_total_cents: pieTotal,
+                month_total: monthTotal,
                 next_bill_cents: nextBill.totalCents,
                 next_bill_due_month: nextBill.dueMonth,
                 next_bill_items: nextBill.items.map(txOutLocal)
               };
+            });
+          });
+        });
+      },
+      getMonthlyEvolution: function(args){
+        var month = args.month;
+        return cachedRead('evolution:' + month, function(){
+          return callWithAuth(args.session_token, function(token){
+            var userId = requireUserId(token);
+            /* 7 meses de lançamentos: os 6 meses do gráfico MAIS o mês
+               anterior ao primeiro, porque o crédito lançado lá vence
+               no primeiro mês do gráfico e conta nele. */
+            var prevMonth = monthFromIndex(monthIndex(month) - 6);
+            return Promise.all([
+              sbListTxInRange(token, userId, prevMonth + '-01', nextMonthKeyLocal(month) + '-01'),
+              sbListBills(token, userId),
+              sbListBillPayments(token, userId)
+            ]).then(function(res){
+              return { months: computeMonthlyEvolutionLocal(res[1], res[2], res[0], month) };
             });
           });
         });
@@ -3584,7 +3892,7 @@
               var maps = paidMapsFrom(payments, month);
               var dueBills = dueBillsForNoticeLocal(
                 bills.map(function(b){
-                  return { id: b.id, name: b.name, amount_cents: b.amountCents, due_day: b.dueDay, active_this_month: billInfoLocal(b, maps.paidCounts[b.id] || 0, month).activeThisMonth, paid: !!maps.paidIds[b.id] };
+                  return { id: b.id, name: b.name, amount_cents: b.amountCents, due_day: b.dueDay, active_this_month: billInfoLocal(b, maps.paidCounts[b.id] || 0, month, !!maps.paidIds[b.id]).activeThisMonth, paid: !!maps.paidIds[b.id] };
                 }),
                 { y: tp.y, m: tp.m, d: tp.d }
               );
@@ -3681,7 +3989,7 @@
               var payments = parts.payments;
               var maps = paidMapsFrom(payments, month);
               var infos = {};
-              bills.forEach(function(b){ infos[b.id] = billInfoLocal(b, maps.paidCounts[b.id] || 0, month); });
+              bills.forEach(function(b){ infos[b.id] = billInfoLocal(b, maps.paidCounts[b.id] || 0, month, !!maps.paidIds[b.id]); });
               var total = bills.filter(function(b){ return infos[b.id].activeThisMonth; }).reduce(function(a, b){ return a + b.amountCents; }, 0);
               var unpaid = bills.filter(function(b){ return !maps.paidIds[b.id] && infos[b.id].activeThisMonth; });
               var parcelas = bills.filter(function(b){ return b.kind === 'parcela'; }).map(function(b){
@@ -3707,7 +4015,17 @@
                 ? 'Você não anotou nenhum gasto neste mês ainda.'
                 : 'Você gastou ' + fmtBRL(data.spentCents) + ' neste mês, em ' + expenses.length + ' ' + (expenses.length === 1 ? 'lançamento' : 'lançamentos') + '. Isso é ' + data.pctUsed + '% de tudo que entrou.';
             } else if (/sobrou|saldo|tenho|disponivel|ficou/.test(q)){
-              answer = 'Contando sua renda, o que entrou e o que saiu, e já descontando as contas fixas que faltam pagar (' + fmtBRL(data.unpaidBillsCents) + '), você ainda tem ' + fmtBRL(data.availableCents) + ' este mês.';
+              /* A conta principal da tela (v58): a Liberty responde
+                 "quanto sobrou?" com o mesmo número que a pessoa está
+                 vendo — salário menos o que já saiu. */
+              var salaryBal = computeSalaryBalanceLocal(data.incomeCents, parts.bills, parts.payments, txs, month);
+              answer = (salaryBal.left_cents < 0
+                  ? 'Faltou do seu salário ' + fmtBRL(Math.abs(salaryBal.left_cents)) + ' neste mês.'
+                  : 'Sobrou do seu salário ' + fmtBRL(salaryBal.left_cents) + ' neste mês.')
+                + ' Já pagou ' + fmtBRL(salaryBal.already_paid_cents)
+                + (salaryBal.still_to_pay_cents > 0
+                    ? ' e ainda falta pagar ' + fmtBRL(salaryBal.still_to_pay_cents) + ' de contas — esse valor ainda vai sair do que sobrou.'
+                    : ' e todas as contas deste mês estão pagas.');
             } else if (/entrou|receita|ganhei|renda/.test(q)){
               answer = 'Neste mês entraram ' + fmtBRL(data.incomeCents) + ' no total: ' + fmtBRL(s.monthlyIncomeCents) + ' da sua renda mensal mais ' + fmtBRL(data.incomeCents - s.monthlyIncomeCents) + ' de outras entradas anotadas.';
             } else {
@@ -4007,7 +4325,17 @@
     }
     function wireMicButton(btn, onText, onError, onListeningChange, onPartial){
       if (!btn) return function(){};
-      if (!micAvailable()){ btn.style.display = 'none'; return function(){}; }
+      if (!micAvailable()){
+        /* v54: sem serviço de voz nenhum, o botão NÃO some — fica apagado e,
+           ao tocar, mostra o motivo + o passo a passo de como ligar (app
+           Google / entrada de voz). Sumir em silêncio deixava a pessoa sem
+           saber por que o microfone não existia. */
+        btn.style.opacity = '0.45';
+        btn.setAttribute('aria-label', 'Microfone indisponível — toque para saber o motivo');
+        btn.setAttribute('title', 'Microfone indisponível');
+        btn.addEventListener('click', function(){ if (onError) onError(micProblem('no-service')); });
+        return function(){};
+      }
       var handle = null, listening = false, starting = false;
       function setUI(on){
         listening = on;
@@ -4096,24 +4424,121 @@
     function starSVG(filled){
       return '<svg width="20" height="20" viewBox="0 0 24 24" fill="'+(filled ? 'currentColor' : 'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
     }
+    /* "Sobrou do seu salário" (v58, porte do principal) — O número
+       principal do app, em linguagem de gente. Salário R$ 6.000, pagou
+       a energia de R$ 250 → sobrou R$ 5.750, na hora. Embaixo, a conta
+       inteira numa linha: salário, já pagou, ainda falta pagar. O
+       "ainda falta pagar" NÃO é subtraído do sobrou — é o aviso de que
+       daquele dinheiro ainda saem as contas restantes. Negativo vira
+       "Faltou do seu salário", em vermelho, sem jargão. O "por dia"
+       continua, mas pequeno, em segundo plano. */
+    function salaryBalanceHTML(d){
+      var balance = d.salary_balance;
+      if (!balance) return '';
+      var negative = balance.left_cents < 0;
+      var h = '<section class="ink-card" aria-label="Sobrou do seu salário">'
+        + '<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">'
+        + '<p style="font-size:20px; font-weight:800; color:rgb(255 255 255 / .85)">'+(negative ? 'Faltou do seu salário' : 'Sobrou do seu salário')+'</p>'
+        + (!negative ? '<span class="check-badge" style="width:36px; height:36px" aria-hidden="true">'+icon('check',20)+'</span>' : '')
+        + '</div>'
+        + '<p class="big-value" style="margin-top:4px; white-space:nowrap'+(negative ? '; color:var(--danger)' : '')+'">'+fmtBRL(Math.abs(balance.left_cents))+'</p>';
+      if (balance.income_cents > 0){
+        h += '<p style="margin-top:16px; font-size:18px; font-weight:600; color:rgb(255 255 255 / .8); line-height:1.5">Salário '+fmtBRL(balance.income_cents)+' · Já pagou '+fmtBRL(balance.already_paid_cents)+' · '
+          + (balance.still_to_pay_cents > 0
+              ? 'Ainda falta pagar '+fmtBRL(balance.still_to_pay_cents)+' de contas'
+              : '<span style="font-weight:700; color:var(--check)">Todas as contas deste mês estão pagas</span>')
+          + '</p>';
+      } else {
+        h += '<div style="margin-top:16px">'
+          + '<p style="font-size:18px; font-weight:600; color:rgb(255 255 255 / .8); line-height:1.5">Coloque quanto você ganha por mês e o app desconta cada conta paga do seu salário, na hora.</p>'
+          + '<button type="button" data-act="goto-ajustes" style="margin-top:12px; width:100%; border-radius:16px; background:var(--accent); padding:16px; font-size:18px; font-weight:800; color:var(--accent-text)">Colocar meu salário</button>'
+          + '</div>';
+      }
+      if (d.next_bill_cents > 0){
+        h += '<p style="margin-top:12px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">No crédito deste mês: '+fmtBRL(d.next_bill_cents)+' — cai na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+', não sai do salário de agora.</p>';
+      }
+      if (!negative && d.days_left_in_month !== null && d.daily_cents > 0){
+        h += '<p style="margin-top:12px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Dá para gastar uns '+fmtBRL(d.daily_cents)+' por dia até o fim do mês.</p>';
+      }
+      return h + '</section>';
+    }
+    /* "Contas deste mês" (v58, porte do principal) — na tela principal,
+       sem precisar trocar de tela: cada conta que falta pagar é um
+       cartão com nome, valor bem grande, dia do vencimento e um botão
+       grande "Pagar". Tocou, o valor sai do "Sobrou do seu salário"
+       na hora. As já pagas ficam embaixo, com o selo verde e um
+       "Desfazer" para quem tocou sem querer. A fatura do cartão que
+       vence neste mês aparece como linha de aviso (ela não tem botão
+       de pagar — quem paga é o banco). */
+    var homePaying = false;
+    function homeBillsHTML(d){
+      var active = d.bills.filter(function(b){ return b.active_this_month; });
+      var unpaid = active.filter(function(b){ return !b.paid; }).sort(function(a, b){ return a.due_day - b.due_day; });
+      var paid = active.filter(function(b){ return b.paid; }).sort(function(a, b){ return a.due_day - b.due_day; });
+      var creditBillCents = d.month_total ? d.month_total.credit_bill_cents : 0;
+      if (active.length === 0 && creditBillCents <= 0) return '';
+      var h = '<section aria-label="Contas deste mês">'
+        + '<h3 style="padding:0 4px; font-size:24px; font-weight:900; letter-spacing:-.02em">Contas deste mês</h3>';
+      if (unpaid.length === 0 && creditBillCents <= 0){
+        h += '<p style="margin-top:8px; display:flex; align-items:center; gap:8px; padding:0 4px; font-size:18px; font-weight:700; color:var(--check)"><span style="flex:none">'+icon('check',24)+'</span> Tudo pago neste mês. Parabéns!</p>';
+      }
+      h += '<ul style="margin:12px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px">'
+        + unpaid.map(function(b){
+            return '<li class="ink-card" style="padding:20px">'
+              + '<p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:20px; font-weight:800">'+esc(b.name)+'</p>'
+              + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(b.amount_cents)+'</p>'
+              + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .7)">'
+              + (b.kind === 'parcela' && b.current_installment !== null && b.total_installments !== null
+                  ? 'Parcela '+b.current_installment+' de '+b.total_installments+' · Vence dia '+b.due_day
+                  : 'Vence dia '+b.due_day)
+              + '</p>'
+              + '<button type="button" data-pay-bill="'+b.id+'" aria-label="Pagar '+esc(b.name)+', '+fmtBRL(b.amount_cents)+'"'+(homePaying ? ' disabled' : '')+' style="margin-top:16px; width:100%; border-radius:16px; background:var(--accent); padding:16px; font-size:20px; font-weight:800; color:var(--accent-text)'+(homePaying ? '; opacity:.6' : '')+'">Pagar</button>'
+              + '</li>';
+          }).join('');
+      if (creditBillCents > 0){
+        h += '<li class="ink-card ink-flat" style="padding:20px">'
+          + '<p style="display:flex; align-items:center; gap:8px; font-size:20px; font-weight:800"><span style="flex:none; color:var(--gold-bright)">'+icon('creditCard',24)+'</span> Fatura do cartão</p>'
+          + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(creditBillCents)+'</p>'
+          + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .7); line-height:1.5">Vence neste mês — já está no “ainda falta pagar”.</p>'
+          + '</li>';
+      }
+      h += paid.map(function(b){
+            return '<li class="ink-card ink-flat" style="display:flex; align-items:center; gap:12px; border-radius:24px; padding:16px">'
+              + '<span class="check-badge" style="width:40px; height:40px" aria-hidden="true">'+icon('check',20)+'</span>'
+              + '<div style="flex:1; min-width:0">'
+              + '<p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:18px; font-weight:800">'+esc(b.name)+'</p>'
+              + '<p style="font-weight:600; color:var(--check)">Pago · '+fmtBRL(b.amount_cents)+'</p>'
+              + '</div>'
+              + '<button type="button" data-unpay-bill="'+b.id+'" aria-label="Desfazer pagamento de '+esc(b.name)+'"'+(homePaying ? ' disabled' : '')+' style="flex:none; border-radius:999px; background:rgb(255 255 255 / .1); padding:10px 16px; font-weight:800; color:#fff'+(homePaying ? '; opacity:.6' : '')+'">Desfazer</button>'
+              + '</li>';
+          }).join('')
+        + '</ul>'
+        + '<button type="button" data-act="goto-contas" style="margin-top:12px; padding:0 4px; font-size:18px; font-weight:700; color:var(--accent); text-decoration:underline">Ver todas as contas</button>'
+        + '</section>';
+      return h;
+    }
     /* "Posso gastar hoje?" (DailyBudgetCard do principal v32): o
        primeiro cartão do Início. O valor já vem com as contas reais:
        renda + entradas − gastos − contas fixas que faltam pagar,
        dividido pelos dias que faltam no mês, contando hoje. Sem sobra,
        a frase é calma e direta, sem alarme vermelho e sem culpa. */
     function dailyBudgetHTML(d){
-      var h = '<section style="border-radius:24px; background:var(--accent-soft); padding:20px" aria-label="Quanto você pode gastar hoje">';
+      /* v57: cartão escuro de destaque — valor bem grande, selo verde
+         de confirmação e "por dia" em pílula dourada. */
+      var h = '<section class="ink-card" aria-label="Quanto você pode gastar hoje">';
       if (d.daily_cents > 0){
-        h += '<p style="font-size:18px; font-weight:800">Hoje você pode gastar</p>'
-          + '<p style="font-size:36px; font-weight:900; letter-spacing:-.02em; overflow-wrap:anywhere; color:var(--accent)">'+fmtBRL(d.daily_cents)+'</p>'
-          + '<p style="font-size:14px; font-weight:700; color:var(--dim)">por dia</p>'
-          + '<p style="margin-top:8px; font-weight:600">Sobra '+fmtBRL(d.remaining_cents)+' no mês, faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
+        h += '<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">'
+          + '<p style="font-size:18px; font-weight:800; color:rgb(255 255 255 / .85)">Hoje você pode gastar</p>'
+          + '<span class="check-badge" style="width:36px; height:36px" aria-hidden="true">'+icon('check',20)+'</span></div>'
+          + '<p class="big-value" style="margin-top:4px">'+fmtBRL(d.daily_cents)+'</p>'
+          + '<p style="margin-top:8px; display:inline-flex; border-radius:999px; background:rgb(255 255 255 / .1); padding:4px 12px; font-size:14px; font-weight:900; color:var(--gold-bright)">por dia</p>'
+          + '<p style="margin-top:16px; font-weight:600; color:rgb(255 255 255 / .75)">Sobra '+fmtBRL(d.remaining_cents)+' no mês, faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
       } else if (d.remaining_cents > 0){
-        h += '<p style="font-size:24px; font-weight:900">Hoje é melhor não gastar</p>'
-          + '<p style="margin-top:4px; font-weight:600">Sobra só '+fmtBRL(d.remaining_cents)+' no mês, e faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
+        h += '<p style="font-size:30px; font-weight:900; letter-spacing:-.02em">Hoje é melhor não gastar</p>'
+          + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .75)">Sobra só '+fmtBRL(d.remaining_cents)+' no mês, e faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
       } else {
-        h += '<p style="font-size:24px; font-weight:900">Hoje é melhor não gastar</p>'
-          + '<p style="margin-top:4px; font-weight:600">Não sobra nada neste mês. Amanhã é um dia novo.</p>';
+        h += '<p style="font-size:30px; font-weight:900; letter-spacing:-.02em">Hoje é melhor não gastar</p>'
+          + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .75)">Não sobra nada neste mês. Amanhã é um dia novo.</p>';
       }
       return h + '</section>';
     }
@@ -4123,16 +4548,104 @@
        quando há algo no crédito; sem nada, nem aparece. */
     function nextBillCardHTML(d){
       if (!d.next_bill_cents || d.next_bill_cents <= 0 || !d.next_bill_items || !d.next_bill_items.length) return '';
-      var h = '<section class="card" aria-label="Próxima fatura do cartão"><div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px"><div style="min-width:0">'
-        + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('wallet',20)+'</span> Próxima fatura</h3>'
-        + '<p style="margin-top:2px; font-size:14px; font-weight:600; color:var(--dim)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, o saldo do mês não mexeu — mas o valor do dia já conta esse gasto.</p></div>'
-        + '<p style="flex:none; font-size:24px; font-weight:900; color:var(--gold-text); overflow-wrap:anywhere">'+fmtBRL(d.next_bill_cents)+'</p></div>'
-        + '<ul class="divider-list" style="margin-top:8px">'
+      /* v57: mesmo cartão escuro das contas — valor bem grande em cima. */
+      var h = '<section class="ink-card ink-flat" aria-label="Próxima fatura do cartão">'
+        + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--gold-bright)">'+icon('creditCard',20)+'</span> Próxima fatura</h3>'
+        + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(d.next_bill_cents)+'</p>'
+        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .65)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, o saldo do mês não mexeu — mas o valor do dia já conta esse gasto.</p>'
+        + '<ul style="margin:12px 0 0; padding:0; list-style:none; border-top:1px solid rgb(255 255 255 / .1)">'
         + d.next_bill_items.map(function(t){
-            return '<li class="txrow"><div class="tmid"><b>'+esc(t.description)+'</b><span>'+esc(t.category)+' · '+formatDateBR(t.date)+'</span></div><p class="tamt">'+fmtBRL(t.amount_cents)+'</p></li>';
+            return '<li style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgb(255 255 255 / .1)"><div style="flex:1; min-width:0"><p style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+esc(t.description)+'</p><p style="font-size:14px; color:rgb(255 255 255 / .6)">'+esc(t.category)+' · '+formatDateBR(t.date)+'</p></div><p style="flex:none; font-size:18px; font-weight:800">'+fmtBRL(t.amount_cents)+'</p></li>';
           }).join('')
         + '</ul></section>';
       return h;
+    }
+    /* "Total a pagar no mês" (v55; cartão de destaque escuro na v57,
+       porte do principal) — UM número só por mês, o mesmo no Início,
+       em Contas e no Extrato: contas fixas + parcelas + fatura do
+       cartão que vence no mês. Na tela ele é UM cartão só — rótulo +
+       valor bem grande + quanto falta pagar (ou o selo verde "Tudo
+       pago") + "Detalhes"; o detalhamento (fixas, parcelas, fatura,
+       já pago / falta pagar, mais o extraHTML opcional) só aparece
+       ao tocar no cartão. */
+    var monthTotalOpen = false;
+    function monthTotalCardHTML(total, month, extraHTML){
+      var name = monthNameShortLocal(month);
+      if (!total || total.total_cents <= 0){
+        return '<section class="ink-card ink-flat" aria-label="Total a pagar em '+esc(name)+'">'
+          + '<p style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span class="check-badge" style="width:32px; height:32px" aria-hidden="true">'+icon('check',16)+'</span> Nada a pagar em '+esc(name)+'</p>'
+          + '<p style="margin-top:4px; font-weight:600; color:rgb(255 255 255 / .65)">Nenhuma conta fixa, parcela ou fatura do cartão neste mês.</p></section>';
+      }
+      var allPaid = total.unpaid_cents <= 0;
+      function row(label, cents){
+        return '<li style="display:flex; justify-content:space-between; gap:8px"><span>'+label+'</span><span style="flex:none; font-weight:800; color:#fff">'+fmtBRL(cents)+'</span></li>';
+      }
+      var h = '<section class="ink-card ink-flat" aria-label="Total a pagar em '+esc(name)+'">'
+        + '<button type="button" data-act="toggle-month-total" aria-expanded="'+monthTotalOpen+'" style="display:flex; width:100%; align-items:flex-start; gap:12px; text-align:left; background:none; border:none; padding:0; color:#fff">'
+        + '<span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; color:rgb(255 255 255 / .6)">Total a pagar em '+esc(name)+'</span>'
+        + '<span class="big-value-sm" style="display:block; margin-top:4px">'+fmtBRL(total.total_cents)+'</span>'
+        + '<span style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px">'
+        + (allPaid
+            ? '<span style="display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:var(--check); padding:4px 12px; font-size:14px; font-weight:900; color:var(--check-ink)">'+icon('check',16)+' Tudo pago</span>'
+            : '<span style="display:inline-flex; border-radius:999px; background:rgb(255 255 255 / .1); padding:4px 12px; font-size:14px; font-weight:900; color:#fff">Falta pagar '+fmtBRL(total.unpaid_cents)+'</span>')
+        + (total.paid_cents > 0 && !allPaid
+            ? '<span style="display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--check)">'+icon('check',16)+' Já pago '+fmtBRL(total.paid_cents)+'</span>'
+            : '')
+        + '</span></span>'
+        + '<span style="flex:none; display:flex; align-items:center; gap:4px; padding-top:4px; font-size:14px; font-weight:900; color:var(--gold-bright)">'+(monthTotalOpen ? 'Esconder' : 'Detalhes')
+        + '<span style="display:inline-block; '+(monthTotalOpen ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></span></button>';
+      if (monthTotalOpen){
+        h += '<div style="margin-top:16px; border-top:1px solid rgb(255 255 255 / .1); padding-top:16px">'
+          + '<ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-weight:600; color:rgb(255 255 255 / .65)">'
+          + row('Contas fixas', total.fixed_cents)
+          + row('Parcelas do mês', total.installments_cents)
+          + row('Fatura do cartão', total.credit_bill_cents)
+          + '</ul>'
+          + '<p style="margin-top:12px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .6)">Já pago '+fmtBRL(total.paid_cents)+' · Falta pagar '+fmtBRL(total.unpaid_cents)+'</p>'
+          + (extraHTML || '')
+          + '</div>';
+      }
+      return h + '</section>';
+    }
+    /* Evolução mensal (v55, porte do principal) — barras dos últimos 6
+       meses com o total gasto em cada mês e a comparação do mês mais
+       recente com o anterior, em palavras simples. */
+    function fmtCompactBRL(cents){
+      if (cents % 100 === 0) return 'R$ ' + Math.round(cents / 100).toLocaleString('pt-BR');
+      return fmtBRL(cents);
+    }
+    function evolutionCardHTML(months){
+      if (!months || !months.length) return '';
+      var max = 1;
+      months.forEach(function(m){ if (m.total_cents > max) max = m.total_cents; });
+      var last = months[months.length - 1];
+      var prev = months.length > 1 ? months[months.length - 2] : null;
+      var comparison = null;
+      if (last && prev){
+        var lastName = monthNameShortLocal(last.month), prevName = monthNameShortLocal(prev.month);
+        var diff = last.total_cents - prev.total_cents;
+        if (prev.total_cents <= 0 && last.total_cents <= 0) comparison = 'Nenhum gasto registrado em '+prevName+' nem em '+lastName+'.';
+        else if (prev.total_cents <= 0) comparison = 'Em '+lastName+' você gastou '+fmtBRL(last.total_cents)+' — em '+prevName+' não houve gastos registrados.';
+        else if (diff === 0) comparison = 'Em '+lastName+' você gastou '+fmtBRL(last.total_cents)+', o mesmo que em '+prevName+'.';
+        else if (diff < 0) comparison = 'Em '+lastName+' você gastou '+fmtBRL(last.total_cents)+' — '+fmtBRL(-diff)+' a menos que em '+prevName+' ('+Math.round((-diff/prev.total_cents)*100)+'% a menos).';
+        else comparison = 'Em '+lastName+' você gastou '+fmtBRL(last.total_cents)+' — '+fmtBRL(diff)+' a mais que em '+prevName+' ('+Math.round((diff/prev.total_cents)*100)+'% a mais).';
+      }
+      var bars = months.map(function(m, i){
+        var isLast = i === months.length - 1;
+        var heightPct = m.total_cents > 0 ? Math.max(6, Math.round((m.total_cents/max)*100)) : 2;
+        return '<div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px">'
+          + '<p style="width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font-size:11px; line-height:1.2; font-weight:800" title="'+fmtBRL(m.total_cents)+'">'+fmtCompactBRL(m.total_cents)+'</p>'
+          + '<div style="display:flex; align-items:flex-end; height:112px; width:100%"><div style="width:100%; border-radius:8px 8px 0 0; background:'+(isLast?'var(--accent)':'var(--gold)')+'; height:'+heightPct+'%; min-height:'+(m.total_cents > 0 ? 8 : 3)+'px" title="'+esc(monthLabel(m.month))+': '+fmtBRL(m.total_cents)+'"></div></div>'
+          + '<p style="font-size:11px; font-weight:700; '+(isLast?'color:var(--accent)':'color:var(--dim)')+'">'+esc(monthNameShortLocal(m.month).slice(0,3))+'</p></div>';
+      }).join('');
+      var trendIcon = '';
+      if (last && prev && last.total_cents < prev.total_cents) trendIcon = '<span style="margin-top:2px; flex:none; color:var(--accent)">'+icon('trendDown',20)+'</span>';
+      else if (last && prev && last.total_cents > prev.total_cents) trendIcon = '<span style="margin-top:2px; flex:none; color:var(--danger)">'+icon('trendUp',20)+'</span>';
+      return '<section class="card" aria-label="Evolução dos gastos por mês"><h3 style="font-size:18px; font-weight:800">Evolução dos gastos</h3>'
+        + '<p style="font-size:14px; font-weight:600; color:var(--dim)">Total gasto por mês — gastos anotados + contas fixas e parcelas do mês.</p>'
+        + '<div style="display:flex; align-items:flex-end; gap:6px; margin-top:16px" role="img" aria-label="Total gasto em cada um dos últimos 6 meses">'+bars+'</div>'
+        + (comparison ? '<p style="display:flex; align-items:flex-start; gap:8px; margin-top:12px; font-weight:600; line-height:1.5">'+trendIcon+'<span>'+esc(comparison)+'</span></p>' : '')
+        + '</section>';
     }
     /* "Gastei de novo" (RepeatChips do principal v32): um toque anota
        o mesmo gasto de novo, hoje, na mesma categoria, e mostra o
@@ -4233,8 +4746,6 @@
         var topAlert = null;
         alertList.forEach(function(a){ if (topAlert === null || a.pct > topAlert.pct) topAlert = a; });
         var isEmpty = d.monthly_income_cents === 0 && d.income_cents === 0 && d.spent_cents === 0 && d.bills.length === 0;
-        var unpaidBills = d.bills.filter(function(b){ return !b.paid && b.active_this_month; });
-        var nextBills = unpaidBills.slice(0,3);
         var firstGoal = d.goals[0];
         /* O resto do mês (v52): salário, contas, meta e lançamentos
            vão para moreHTML e só aparecem atrás da dobra. */
@@ -4247,29 +4758,50 @@
           + icon('bell',24)
           + (unreadCount > 0 ? '<span style="position:absolute; top:-4px; right:-4px; display:grid; place-items:center; height:24px; min-width:24px; border-radius:999px; background:var(--danger); padding:0 4px; font-size:12px; font-weight:900; color:#fff">'+unreadCount+'</span>' : '')
           + '</button></div>';
-        if (!isEmpty && d.days_left_in_month !== null){
-          h += dailyBudgetHTML(d);
+        /* v58: a tela principal tem só o essencial — quanto sobrou do
+           salário (o número grande), o jeito de anotar falando ou
+           escrevendo, e as contas do mês com botão grande "Pagar".
+           Todo o resto fica atrás do "Ver mais do mês". */
+        if (!isEmpty){
+          h += salaryBalanceHTML(d);
         }
         /* Falar ou escrever é O jeito principal de colocar qualquer
-           coisa — por isso a conversa vem logo depois da resposta do
-           dia, no topo, e não enterrada no meio da tela. (v52) */
+           coisa — por isso a conversa vem logo depois do sobrou, no
+           topo, e não enterrada no meio da tela. */
         h += quickTalkHTML();
-        h += repeatChipsHTML();
+        if (!isEmpty){
+          h += homeBillsHTML(d);
+        }
+        /* v56, limpeza estilo Nubank: daqui para baixo, tudo o que era
+           empilhado na primeira tela ("Gastei de novo", formulário,
+           próxima fatura, avisos, troca de mês, alerta de limite, saldo
+           livre, entrou/saiu) vai para moreHTML — atrás do botão "Ver
+           mais do mês", nos dois modos. Nada foi removido. */
+        /* v58: o "hoje você pode gastar" e o total unificado continuam
+           existindo, em segundo plano — o número principal da tela é o
+           "Sobrou do seu salário". */
+        if (!isEmpty && d.days_left_in_month !== null){
+          moreHTML += dailyBudgetHTML(d);
+        }
+        if (!isEmpty){
+          moreHTML += monthTotalCardHTML(d.month_total, currentMonth);
+        }
+        moreHTML += repeatChipsHTML();
         /* A conversa acima é o caminho principal; o formulário fica aqui
            como alternativa, numa linha discreta — sem dois botões grandes
            competindo com o "Anote como numa conversa". (v52) */
         if (!appSimple){
-          h += '<p style="text-align:center; color:var(--dim)">Prefere preencher o formulário? <button type="button" data-act="add-despesa" style="font-weight:700; color:var(--accent); text-decoration:underline">Anotar gasto</button> · <button type="button" data-act="add-receita" style="font-weight:700; color:var(--accent); text-decoration:underline">Anotar entrada</button></p>';
+          moreHTML += '<p style="text-align:center; color:var(--dim)">Prefere preencher o formulário? <button type="button" data-act="add-despesa" style="font-weight:700; color:var(--accent); text-decoration:underline">Anotar gasto</button> · <button type="button" data-act="add-receita" style="font-weight:700; color:var(--accent); text-decoration:underline">Anotar entrada</button></p>';
         }
-        h += nextBillCardHTML(d);
+        moreHTML += nextBillCardHTML(d);
         if (isCurrentMonth && homeNotices){
-          h += dueBillsCardHTML(homeNotices.due_bills, !appSimple);
-          if (homeNotices.weekly_summary) h += weeklySummaryCardHTML(homeNotices.weekly_summary);
-          if (homeNotices.backup_reminder) h += backupReminderCardHTML();
+          moreHTML += dueBillsCardHTML(homeNotices.due_bills, !appSimple);
+          if (homeNotices.weekly_summary) moreHTML += weeklySummaryCardHTML(homeNotices.weekly_summary);
+          if (homeNotices.backup_reminder) moreHTML += backupReminderCardHTML();
         }
-        h += monthSwitcherHTML(currentMonth);
+        moreHTML += monthSwitcherHTML(currentMonth);
         if (topAlert){
-          h += '<button type="button" data-act="open-alerts" style="display:flex; align-items:flex-start; gap:8px; width:100%; border-radius:24px; background:var(--warn-soft); padding:12px 16px; text-align:left; font-weight:600; color:var(--text); line-height:1.5">'
+          moreHTML += '<button type="button" data-act="open-alerts" style="display:flex; align-items:flex-start; gap:8px; width:100%; border-radius:24px; background:var(--warn-soft); padding:12px 16px; text-align:left; font-weight:600; color:var(--text); line-height:1.5">'
             + '<span style="color:var(--warn); margin-top:2px">'+icon('alertTri',24)+'</span>'
             + '<span>'+esc(limitAlertMessage(topAlert))
             + (alertList.length > 1 ? ' Toque para ver '+(alertList.length === 2 ? 'o outro aviso' : 'os outros '+(alertList.length - 1)+' avisos')+'.' : '')
@@ -4288,7 +4820,7 @@
             + '<button type="button" class="btn btn-acc" data-act="goto-ajustes" style="margin-top:16px; width:100%; padding:16px; font-size:18px">Começar pelos Ajustes</button>'
             + '</div></section>';
         } else {
-          h += '<section class="hero-home"><img class="himg" src="assets/liberty-hero.webp" alt="" aria-hidden="true" />'
+          moreHTML += '<section class="hero-home"><img class="himg" src="assets/liberty-hero.webp" alt="" aria-hidden="true" />'
             + '<div style="position:relative; padding:20px; padding-right:112px">'
             + '<p class="saldo-chip"><i></i> Saldo livre</p>'
             + '<p style="margin-top:12px; font-size:16px; font-weight:700; color:rgb(255 255 255 / .85)">Você ainda tem este mês</p>'
@@ -4300,44 +4832,33 @@
             + '<p style="font-size:14px; font-weight:700">Você já usou '+d.pct_used+'% do que entrou</p>'
             + '<p style="font-size:14px; font-weight:700; color:var(--gold)">'+(d.days_until_payday === 0 ? 'Hoje é dia de pagamento!' : fmtBRL(d.per_day_cents)+'/dia até o salário')+'</p>'
             + '</div></div></section>';
-          h += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
+          moreHTML += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
             + '<section class="card-sm"><p style="display:flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--dim)">'+icon('trendUp',16)+' Entrou</p><p style="font-size:24px; font-weight:800; color:var(--accent)">'+fmtBRL(d.income_cents)+'</p></section>'
             + '<section class="card-sm"><p style="display:flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--dim)">'+icon('trendDown',16)+' Saiu</p><p style="font-size:24px; font-weight:800; color:var(--danger)">'+fmtBRL(d.spent_cents)+'</p></section></div>';
-          if (!appSimple){
           moreHTML += '<section class="card-sm"><p style="font-size:18px; font-weight:800">Até o próximo salário</p><p style="margin-top:4px; color:var(--dim); line-height:1.5">'
             + (d.days_until_payday === 0 ? 'Hoje é dia de pagamento!' : 'Faltam <strong style="color:var(--text)">'+d.days_until_payday+' '+(d.days_until_payday===1?'dia':'dias')+'</strong> (dia '+d.payday_day+'). Dá para gastar uns <strong style="color:var(--text)">'+fmtBRL(d.per_day_cents)+' por dia</strong> sem apertar.')
             + '</p></section>';
-          }
         }
-        if (!appSimple && nextBills.length){
-          moreHTML += '<section class="card-sm"><h3 style="font-size:18px; font-weight:800">Contas para pagar</h3><ul class="divider-list" style="margin-top:4px">'
-            + nextBills.map(function(b){
-                return '<li class="txrow"><span class="tic" style="background:var(--warn-soft); color:var(--warn)">'+icon('calendar')+'</span>'
-                  + '<div class="tmid"><b>'+esc(b.name)+'</b><span>'
-                  + (b.kind === 'parcela' && b.current_installment !== null && b.total_installments !== null ? 'Parcela '+b.current_installment+' de '+b.total_installments+' · Vence dia '+b.due_day+' · '+fmtBRL(b.amount_cents) : 'Vence dia '+b.due_day+' · '+fmtBRL(b.amount_cents))
-                  + '</span></div>'
-                  + '<button type="button" class="chip-btn" data-pay-bill="'+b.id+'" style="background:var(--accent-soft); color:var(--accent); box-shadow:none; flex:none">'+icon('check',16)+' Paguei</button></li>';
-              }).join('')
-            + '</ul><button type="button" data-act="goto-contas" style="font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Ver todas as contas fixas</button></section>';
-        }
-        if (!appSimple && firstGoal){
+        if (firstGoal){
           var gpct = firstGoal.target_cents > 0 ? Math.floor((firstGoal.saved_cents/firstGoal.target_cents)*100) : 0;
           moreHTML += '<section class="card-sm"><h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('piggy')+'</span> Sua meta: '+esc(firstGoal.name)+'</h3>'
             + '<div style="margin-top:12px">'+progressBarHTML(gpct)+'</div>'
             + '<p style="margin-top:8px; color:var(--dim)">Você já guardou <strong style="color:var(--text)">'+fmtBRL(firstGoal.saved_cents)+'</strong> de '+fmtBRL(firstGoal.target_cents)+'.</p>'
             + '<button type="button" data-act="goto-metas" style="font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Guardar dinheiro na meta</button></section>';
         }
-        if (!appSimple && d.recent.length){
+        if (d.recent.length){
           moreHTML += '<section class="card-sm"><h3 style="font-size:18px; font-weight:800">Últimos lançamentos</h3><ul class="divider-list">'
             + d.recent.map(function(t){ return txRowHTML(t, false); }).join('')
             + '</ul><button type="button" data-act="goto-extrato" style="font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Ver o extrato completo</button></section>';
         }
-        /* O resto do mês, fechado: nada foi tirado do app — só saiu da
-           frente de quem abre o app para o dia a dia. Um toque abre. (v52) */
-        if (!appSimple && !isEmpty){
+        /* O resto do mês, fechado (v56: nos dois modos — o espírito do
+           modo simples vale para o app inteiro): nada foi tirado do
+           app — só saiu da frente de quem abre o app para o dia a dia.
+           Um toque abre. */
+        if (!isEmpty){
           h += '<button type="button" data-act="toggle-more-month" aria-expanded="'+showMoreMonth+'" style="display:flex; width:100%; align-items:center; gap:8px; border-radius:24px; background:var(--surface); padding:16px 20px; text-align:left; font-size:18px; font-weight:800; color:var(--text)">'
             + '<span style="flex:1">Ver mais do mês</span>'
-            + '<span style="font-size:14px; font-weight:700; color:var(--dim)">salário, contas, meta e lançamentos</span>'
+            + '<span style="font-size:14px; font-weight:700; color:var(--dim)">resumo, contas, metas e avisos</span>'
             + '<span style="flex:none; color:var(--dim); display:inline-block; '+(showMoreMonth ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></button>';
           if (showMoreMonth) h += '<div class="stack">' + moreHTML + '</div>';
         }
@@ -4355,19 +4876,32 @@
        valor, ele pergunta só o valor. Errou? O “Anotado!” tem Desfazer. */
     function quickTalkHTML(){
       var st = homeState;
-      var h = '<section class="card" aria-label="Anotar conversando">'
-        + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--accent)">'+icon('message',24)+'</span> Anote como numa conversa</h3>'
-        + '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Escreva'+(micAvailable() ? ' ou fale' : '')+' uma vez só: <strong style="color:var(--text)">“gastei 42 no mercado”</strong>, <strong style="color:var(--text)">“coloquei gasolina, cem reais”</strong> — eu entendo o valor e já anoto na hora, na categoria certa. Conta também: <strong style="color:var(--text)">“conta de luz, 250, vence dia 10”</strong>.</p>'
-        + '<form id="qtForm" style="margin-top:12px; display:flex; align-items:center; gap:8px">'
-        + '<input id="qtPhrase" class="inp" style="flex:1; min-width:0" placeholder="Ex.: gastei 42 no mercado" value="'+esc(st.phrase)+'" aria-label="Conte o que você gastou ou recebeu" />'
-        + micButtonHTML('Falar o gasto', 'display:grid; place-items:center; width:48px; height:48px; border-radius:999px; background:var(--accent-soft); color:var(--accent); flex:none')
-        + '<button type="submit" class="btn btn-acc" style="flex:none; padding:12px 16px" '+(st.saving?'disabled':'')+'>'+(st.saving ? 'Anotando…' : 'Anotar')+'</button>'
+      /* v57: a conversa em evidência — título maior, campo em pílula,
+         microfone dourado e atalhos que só preenchem a frase (nada é
+         salvo pelo atalho sozinho). */
+      var shortcuts = [
+        { label:'Gastei no mercado', phrase:'gastei no mercado' },
+        { label:'Conta fixa', phrase:'adiciona a conta de luz, vence dia ' },
+        { label:'Compra parcelada', phrase:'comprei parcelado em 12 vezes' }
+      ];
+      var h = '<section class="card" style="border-radius:28px; padding:24px" aria-label="Anotar conversando">'
+        + '<h3 style="display:flex; align-items:center; gap:10px; font-size:24px; font-weight:900; letter-spacing:-.02em"><span style="display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:999px; background:var(--gold); color:var(--on-gold)">'+icon('message',20)+'</span> Anote como numa conversa</h3>'
+        + '<p style="margin-top:8px; color:var(--dim); line-height:1.5">Escreva'+(micAvailable() ? ' ou fale' : '')+' uma vez só — <strong style="color:var(--text)">“gastei 42 no mercado”</strong> — e já anoto na hora, na categoria certa. Conta também: <strong style="color:var(--text)">“adiciona a conta de luz, 250 reais, vence dia 10”</strong>.</p>'
+        + '<form id="qtForm" style="margin-top:16px; display:flex; align-items:center; gap:8px">'
+        + '<input id="qtPhrase" class="inp" style="flex:1; min-width:0; border-radius:999px; background:var(--bg); padding:14px 20px; font-size:18px" placeholder="Ex.: gastei 42 no mercado" value="'+esc(st.phrase)+'" aria-label="Conte o que você gastou ou recebeu" />'
+        + micButtonHTML('Falar o gasto', 'display:grid; place-items:center; width:48px; height:48px; border-radius:999px; background:var(--gold); color:var(--on-gold); flex:none')
+        + '<button type="submit" class="btn" style="flex:none; border-radius:999px; background:var(--surface-alt); color:var(--text); box-shadow:inset 0 0 0 1px var(--border); padding:12px 16px" '+(st.saving?'disabled':'')+'>'+(st.saving ? 'Anotando…' : 'Anotar')+'</button>'
         + '</form>'
+        + '<div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px">'
+        + shortcuts.map(function(sc, i){
+            return '<button type="button" data-qt-shortcut="'+i+'" data-qt-phrase="'+esc(sc.phrase)+'" style="border-radius:999px; background:var(--bg); box-shadow:inset 0 0 0 1px var(--border); padding:8px 14px; font-size:14px; font-weight:700; color:var(--dim)">'+esc(sc.label)+'</button>';
+          }).join('')
+        + '</div>'
         + micProblemHTML(st.micError)
         + (st.error ? '<p class="ferr" style="margin-top:8px">'+esc(st.error)+'</p>' : '');
       if (st.missing){
         h += '<div style="margin-top:12px; border-radius:16px; background:var(--bg); padding:16px">'
-          + '<p style="font-weight:600">'+esc(st.missing.parsed.description)+' · '+esc(st.missing.parsed.category)+' — só falta o valor: quanto foi?</p>'
+          + '<p style="font-weight:600">'+esc(st.missing.parsed.description)+' · '+esc(st.missing.parsed.category)+(st.missing.parsed.paymentMethod === 'credito' ? ' · Crédito — fatura de ' + monthNameShortLocal(shiftMonth(st.missing.parsed.entryDate.slice(0,7), 1)) : '')+' — só falta o valor: quanto foi?</p>'
           + '<form id="qtMissingForm" style="margin-top:8px; display:flex; align-items:center; gap:8px">'
           + '<input id="qtMissingAmount" class="inp" style="flex:1; min-width:0; font-size:20px; font-weight:800" inputmode="decimal" placeholder="0,00" value="'+esc(st.missing.amountText)+'" aria-label="Valor que faltou na frase" />'
           + '<button type="submit" class="btn btn-acc" style="flex:none; padding:12px 16px" '+(st.saving?'disabled':'')+'>Anotar</button>'
@@ -4474,9 +5008,9 @@
     function qtSaveEntry(parsed, amountCents){
       var st = homeState;
       st.saving = true;
-      api.addTransaction({ session_token: session.token, kind: parsed.kind, description: parsed.description, category: parsed.category, amount_cents: amountCents, date: todayISO(), payment_method: parsed.paymentMethod || 'debito' }).then(function(data){
+      api.addTransaction({ session_token: session.token, kind: parsed.kind, description: parsed.description, category: parsed.category, amount_cents: amountCents, date: parsed.entryDate, payment_method: parsed.paymentMethod || 'debito' }).then(function(data){
         st.saving = false;
-        st.saved = { id: data.id, text: parsed.description + ' — ' + fmtBRL(amountCents) + ' · ' + parsed.category, alert: data.alert || null };
+        st.saved = { id: data.id, text: expenseConfirmationText({ kind: parsed.kind, description: parsed.description, category: parsed.category, amountCents: amountCents, paymentMethod: parsed.paymentMethod || 'debito', entryDate: parsed.entryDate }), alert: data.alert || null };
         st.phrase = '';
         st.missing = null;
         st.error = null;
@@ -4548,8 +5082,10 @@
          serve aos Ajustes (“Abrir o gasto rápido agora”); a tela avulsa
          volta ao Início pelo X, sem ciclo. */
       bindClick(root, '[data-act="open-gx"]', function(){ openQuickExpense(); });
-      /* "Ver mais do mês" (v52): abre/fecha a dobra do resto do mês. */
+      /* "Ver mais do mês" (v52, v56): abre/fecha a dobra do resto do mês. */
       bindClick(root, '[data-act="toggle-more-month"]', function(){ showMoreMonth = !showMoreMonth; rerenderTab(true); });
+      /* Total do mês, linha compacta (v56): abre/fecha o detalhamento. */
+      bindClick(root, '[data-act="toggle-month-total"]', function(){ monthTotalOpen = !monthTotalOpen; rerenderTab(true); });
       /* Avisos do Início (v34): dispensar o resumo da semana e o
          lembrete de backup; "Guardar agora" abre os Ajustes direto
          no Backup, já expandido — vale até no Modo simples. */
@@ -4638,6 +5174,21 @@
         ev.preventDefault();
         qtSubmitPhrase(phraseEl ? phraseEl.value : homeState.phrase);
       });
+      /* Atalhos da conversa (v57): um toque preenche a frase de exemplo
+         no campo — a pessoa só troca o valor e anota. Nada é salvo pelo
+         atalho sozinho. */
+      root.querySelectorAll('[data-qt-shortcut]').forEach(function(b){
+        b.addEventListener('click', function(){
+          homeState.phrase = b.getAttribute('data-qt-phrase') || '';
+          homeState.saved = null; homeState.savedBill = null;
+          homeState.missing = null; homeState.missingBill = null; homeState.missingBillText = '';
+          homeState.error = null;
+          rerenderTab(true).then(function(){
+            var el = $('tabMain').querySelector('#qtPhrase');
+            if (el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){} }
+          });
+        });
+      });
       var missForm = root.querySelector('#qtMissingForm');
       if (missForm) missForm.addEventListener('submit', function(ev){
         ev.preventDefault();
@@ -4687,9 +5238,23 @@
           rerenderTab(true);
         }).catch(function(){ homeState.error = 'Não consegui desfazer. Se precisar, apague o lançamento no Extrato.'; rerenderTab(true); });
       });
-      root.querySelectorAll('[data-pay-bill]').forEach(function(b){
+      /* "Pagar" / "Desfazer" das contas do mês (v58): tocou, o valor
+         sai do "Sobrou do seu salário" na hora (ou volta, no
+         Desfazer). Enquanto salva, os botões ficam desligados. */
+      root.querySelectorAll('[data-pay-bill], [data-unpay-bill]').forEach(function(b){
         b.addEventListener('click', function(){
-          api.toggleBillPaid({ session_token: session.token, bill_id: Number(b.getAttribute('data-pay-bill')), month: currentMonth, paid: true }).then(function(){ rerenderTab(); });
+          if (homePaying) return;
+          var pay = b.hasAttribute('data-pay-bill');
+          var billId = Number(b.getAttribute(pay ? 'data-pay-bill' : 'data-unpay-bill'));
+          homePaying = true;
+          root.querySelectorAll('[data-pay-bill], [data-unpay-bill]').forEach(function(x){ x.disabled = true; x.style.opacity = '.6'; });
+          api.toggleBillPaid({ session_token: session.token, bill_id: billId, month: currentMonth, paid: pay }).then(function(){
+            homePaying = false;
+            rerenderTab();
+          }).catch(function(){
+            homePaying = false;
+            rerenderTab(true);
+          });
         });
       });
     }
@@ -4697,7 +5262,7 @@
     /* =====================================================================
        EXTRATO (StatementScreen + ExpensePie)
        ===================================================================== */
-    var extState = { category:null, search:'', touched:null };
+    var extState = { category:null, search:'', touched:null, charts:false };
     function pieSVGHTML(slices, totalCents){
       var size = 240, cx = 120, cy = 120, rO = 105, rI = 66;
       var acc = 0, paths = '';
@@ -4729,22 +5294,38 @@
       var args = { session_token: session.token, month: currentMonth };
       if (extState.category) args.category = extState.category;
       if (extState.search.trim()) args.search = extState.search.trim();
-      return api.listTransactions(args).then(function(d){
+      return Promise.all([
+        api.listTransactions(args),
+        api.getMonthlyEvolution({ session_token: session.token, month: currentMonth }).catch(function(){ return null; })
+      ]).then(function(res){
+        var d = res[0];
+        var evolution = res[1];
         var filtering = extState.category !== null || extState.search.trim() !== '';
         var h = '<div class="stack">';
         h += monthSwitcherHTML(currentMonth);
-        h += '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center">'
-          + '<section class="card-sm" style="padding:12px"><p style="font-size:12px; font-weight:700; color:var(--dim)">ENTRADAS ANOTADAS</p><p style="font-size:14px; font-weight:800; overflow-wrap:anywhere; color:var(--accent)">'+fmtBRL(d.month_income_cents)+'</p></section>'
-          + '<section class="card-sm" style="padding:12px"><p style="font-size:12px; font-weight:700; color:var(--dim)">GASTOS DO MÊS</p><p style="font-size:14px; font-weight:800; overflow-wrap:anywhere; color:var(--danger)">'+fmtBRL(d.month_spent_cents)+'</p></section>'
-          + '<section class="card-sm" style="padding:12px"><p style="font-size:12px; font-weight:700; color:var(--dim)">SALDO DO MÊS</p><p style="font-size:14px; font-weight:800; overflow-wrap:anywhere">'+fmtBRL(d.month_balance_cents)+'</p></section></div>';
-        h += nextBillCardHTML(d);
-        if (!d.expense_by_category.length || d.month_spent_cents === 0){
+        /* Total unificado do mês (v55, linha compacta na v56): o mesmo
+           número do Início e de Contas — fixas + parcelas + fatura do
+           cartão. */
+        h += monthTotalCardHTML(d.month_total, currentMonth);
+        /* v56: entradas, gastos e saldo do mês numa linha só, sem três
+           cartões lado a lado repetindo o que a lista já mostra. */
+        h += '<p style="padding:0 4px; font-size:14px; font-weight:600; color:var(--dim)">Entraram '+fmtBRL(d.month_income_cents)+' · Saíram '+fmtBRL(d.month_spent_cents)+' · Saldo '+fmtBRL(d.month_balance_cents)+'</p>';
+        /* v56: pizza e evolução numa seção própria "Ver gráficos", atrás
+           de um toque — sem empilhar cartões. A próxima fatura já está
+           dentro do total unificado acima e os itens do crédito aparecem
+           na lista; o cartão "Próxima fatura" não se repete aqui. */
+        h += '<button type="button" data-act="ext-charts-toggle" aria-expanded="'+extState.charts+'" style="display:flex; width:100%; align-items:center; gap:8px; border-radius:24px; background:var(--surface); padding:16px 20px; text-align:left; font-size:18px; font-weight:800; color:var(--text)">'
+          + '<span style="flex:1">Ver gráficos</span>'
+          + '<span style="font-size:14px; font-weight:700; color:var(--dim)">pizza por categoria e evolução mensal</span>'
+          + '<span style="flex:none; color:var(--dim); display:inline-block; '+(extState.charts ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></button>';
+        if (extState.charts){
+        if (!d.expense_by_category.length || d.pie_total_cents === 0){
           h += '<section class="card"><h3 style="font-size:18px; font-weight:800">Para onde foi seu dinheiro</h3>'
             + '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Quando você anotar gastos neste mês, um gráfico de pizza aparece aqui mostrando a fatia de cada categoria.</p></section>';
         } else {
           h += '<section class="card"><h3 style="font-size:18px; font-weight:800">Para onde foi seu dinheiro</h3>'
-            + '<p style="font-size:14px; font-weight:600; color:var(--dim)">Toque numa fatia ou numa categoria para filtrar o extrato.</p>'
-            + pieSVGHTML(d.expense_by_category, d.month_spent_cents)
+            + '<p style="font-size:14px; font-weight:600; color:var(--dim)">Gastos anotados em '+esc(monthNameShortLocal(currentMonth))+', no débito e no crédito. Toque numa fatia ou numa categoria para filtrar o extrato.</p>'
+            + pieSVGHTML(d.expense_by_category, d.pie_total_cents)
             + '<ul style="list-style:none; margin:4px 0 0; padding:0" aria-label="Gastos por categoria">'
             + d.expense_by_category.map(function(s, i){
                 var active = extState.category === s.category;
@@ -4757,6 +5338,10 @@
             + '</ul>'
             + (extState.category ? '<button type="button" data-act="pie-clear" style="margin-top:4px; padding:0 12px; font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Limpar o filtro do gráfico</button>' : '')
             + '</section>';
+        }
+        /* Evolução mensal (v55): barras dos últimos 6 meses + a
+           comparação com o mês anterior. */
+        if (evolution && evolution.months) h += evolutionCardHTML(evolution.months);
         }
         h += '<div style="position:relative"><span style="position:absolute; top:50%; left:16px; transform:translateY(-50%); color:var(--dim); pointer-events:none">'+icon('search')+'</span>'
           + '<input id="extSearch" class="inp" style="padding-left:44px" placeholder="Buscar: mercado, pix, uber…" value="'+esc(extState.search)+'" aria-label="Buscar no extrato" /></div>';
@@ -4785,6 +5370,9 @@
       }).catch(function(){ return errorCardHTML('Não consegui carregar o extrato.'); });
     }
     function wireExtrato(root){
+      /* "Ver gráficos" (v56): abre/fecha a seção da pizza + evolução. */
+      var chartsBtn = root.querySelector('[data-act="ext-charts-toggle"]');
+      if (chartsBtn) chartsBtn.addEventListener('click', function(){ extState.charts = !extState.charts; rerenderTab(true); });
       var searchEl = root.querySelector('#extSearch');
       if (searchEl){
         searchEl.addEventListener('input', function(){
@@ -4856,10 +5444,11 @@
     function renderContas(){
       var token = session.token;
       return api.getMonthSummary({ session_token: token, month: currentMonth }).then(function(d){
-        var activeBills = d.bills.filter(function(b){ return b.active_this_month; });
         var finishedBills = d.bills.filter(function(b){ return b.kind === 'parcela' && b.finished; });
-        var total = activeBills.reduce(function(a,b){ return a + b.amount_cents; }, 0);
-        var pctIncome = d.monthly_income_cents > 0 ? Math.round((total/d.monthly_income_cents)*100) : null;
+        /* % da renda agora sobre o TOTAL UNIFICADO do mês (fixas +
+           parcelas + fatura do cartão) — o mesmo número grande do
+           Início e do Extrato. */
+        var pctIncome = d.monthly_income_cents > 0 ? Math.round((d.month_total.total_cents/d.monthly_income_cents)*100) : null;
         var parcelaRemaining = d.bills.filter(function(b){ return b.kind === 'parcela' && !b.finished; }).reduce(function(a,b){ return a + (b.remaining_cents||0); }, 0);
         var parcelaRemainingCount = d.bills.filter(function(b){ return b.kind === 'parcela' && !b.finished; }).reduce(function(a,b){ return a + (b.remaining_installments||0); }, 0);
         var today = new Date();
@@ -4884,11 +5473,18 @@
         ].filter(function(g){ return g.bills.length > 0; });
         var h = '<div class="stack">';
         h += monthSwitcherHTML(currentMonth);
-        h += '<section class="card"><p style="font-size:14px; font-weight:700; color:var(--dim)">SUAS CONTAS FIXAS E PARCELAS SOMAM</p>'
-          + '<p style="font-size:36px; font-weight:900">'+fmtBRL(total)+'<span style="font-size:18px; font-weight:700; color:var(--dim)"> /mês</span></p>'
-          + (pctIncome !== null ? '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Isso é <strong style="color:var(--text)">'+pctIncome+'% da sua renda</strong>. '+(pctIncome > 50 ? 'Passou da metade — vale olhar com carinho para essas contas.' : 'Está sob controle.')+'</p>' : '')
-          + (parcelaRemaining > 0 ? '<p style="margin-top:4px; color:var(--dim); line-height:1.5">Nas compras parceladas, ainda faltam <strong style="color:var(--text)">'+parcelaRemainingCount+' '+(parcelaRemainingCount===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(parcelaRemaining)+'</strong> no total, até acabar.</p>' : '')
-          + '</section>';
+        /* Total unificado do mês (v55, linha compacta na v56): o mesmo
+           número do Início e do Extrato — fixas + parcelas + fatura do
+           cartão. % da renda e o que falta nas parcelas ficam dentro
+           do "Detalhes" da linha, não soltos na tela. */
+        var totalExtra = '';
+        if (pctIncome !== null){
+          totalExtra += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Isso é <strong style="color:#fff">'+pctIncome+'% da sua renda</strong>. '+(pctIncome > 50 ? 'Passou da metade — vale olhar com carinho para essas contas.' : 'Está sob controle.')+'</p>';
+        }
+        if (parcelaRemaining > 0){
+          totalExtra += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Nas compras parceladas, ainda faltam <strong style="color:#fff">'+parcelaRemainingCount+' '+(parcelaRemainingCount===1?'parcela':'parcelas')+'</strong> — <strong style="color:#fff">'+fmtBRL(parcelaRemaining)+'</strong> no total, até acabar.</p>';
+        }
+        h += monthTotalCardHTML(d.month_total, currentMonth, totalExtra);
         /* Muita conta? Busca pelo nome e a lista filtra na hora. Só
            aparece quando há conta suficiente para valer a pena. (v52) */
         if (d.bills.length > 3){
@@ -4898,15 +5494,14 @@
         if (billSearching && billGroups.length === 0 && d.bills.length > 0){
           h += '<p style="border-radius:24px; background:var(--surface); padding:24px 16px; text-align:center; color:var(--dim)">Nenhuma conta com esse nome. Confira a escrita ou limpe a busca para ver todas.</p>';
         }
-        /* Jeito mais fácil primeiro: falar a conta na conversa do Início.
-           O formulário aqui embaixo é só outra opção, não a obrigação. */
-        h += '<section class="card" style="background:var(--accent-soft); padding:16px"><p style="font-weight:600; line-height:1.5"><strong>Jeito mais fácil:</strong> fale a conta no Início — “adiciona a conta de luz, 250 reais, vence dia 10”.</p>'
-          + '<button type="button" data-act="goto-inicio" style="margin-top:8px; font-weight:700; color:var(--accent); text-decoration:underline; min-height:40px">Falar no Início</button></section>';
-        /* Uma conta por linha, só o essencial: nome, valor, dia e, se for
-           parcelada, "parcela X de Y". O resto (quanto falta, quando
-           termina, apagar) só aparece ao tocar na conta. Cada grupo
-           mostra 3 de cada vez — com muitas contas, a tela não vira um
-           paredão. */
+        /* v56: a dica de falar a conta no Início era um cartão inteiro
+           no meio da lista — agora é só uma linha sob o botão de
+           adicionar, sem ocupar bloco. */
+        /* v57: uma conta por cartão escuro espaçoso — nome, valor bem
+           grande, vencimento e, se for parcelada, "parcela X de Y", com
+           selo verde quando paga. O resto (quanto falta, quando
+           termina, apagar) só aparece em "Detalhes". Cada grupo mostra
+           3 de cada vez — com muitas contas, a tela não vira um paredão. */
 
         if (d.bills.length === 0){
           h += '<section class="card-sm" style="padding:4px 16px"><p style="padding:24px 0; text-align:center; color:var(--dim); line-height:1.5">Nenhuma conta ainda. Fale no Início ou toque em “Adicionar conta” aqui embaixo.</p></section>';
@@ -4917,47 +5512,63 @@
                "Ver mais" é para a lista inteira, não para o resultado. */
             var shown = expanded || billSearching ? g.bills : g.bills.slice(0, 3);
             var groupTotal = g.bills.reduce(function(a, b){ return a + b.amount_cents; }, 0);
-            h += '<section class="card-sm" style="padding:4px 16px"><h3 style="padding-top:12px; font-size:18px; font-weight:800">' + esc(g.title) + ' (' + g.bills.length + ') · ' + fmtBRL(groupTotal) + '</h3>'
-              + '<ul class="divider-list">' + shown.map(function(b){
+            h += '<div><h3 style="display:flex; flex-wrap:wrap; align-items:baseline; column-gap:8px; padding:0 4px; font-size:20px; font-weight:900; letter-spacing:-.02em">' + esc(g.title)
+              + '<span style="font-size:14px; font-weight:700; color:var(--dim)">' + g.bills.length + ' ' + (g.bills.length === 1 ? 'conta' : 'contas') + ' · ' + fmtBRL(groupTotal) + '</span></h3>'
+              /* v57: cada conta é um cartão escuro e espaçoso, com o
+                 valor bem grande em destaque, vencimento/parcela numa
+                 linha legível e o selo verde de confirmação quando
+                 está paga. O resto continua atrás do toque. */
+              + '<ul style="margin:12px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px">' + shown.map(function(b){
                   var isParcela = b.kind === 'parcela' && b.total_installments !== null;
                   var pctPaid = isParcela ? Math.round((b.paid_installments/(b.total_installments||1))*100) : 0;
                   var isOpen = billExpandedId === b.id;
                   var sub;
                   if (isParcela){
-                    if (b.current_installment !== null) sub = 'Parcela '+b.current_installment+' de '+b.total_installments+' · '+fmtBRL(b.amount_cents)+' · Dia '+b.due_day;
-                    else if (b.start_month && currentMonth < b.start_month) sub = 'Parcela de '+fmtBRL(b.amount_cents)+' · Começa em '+monthLabel(b.start_month);
-                    else sub = 'Parcela de '+fmtBRL(b.amount_cents)+' · Dia '+b.due_day;
-                  } else sub = 'Dia '+b.due_day+' · '+fmtBRL(b.amount_cents);
-                  var row = '<li style="padding:12px 0"><div style="display:flex; align-items:center; gap:12px">'
-                    + '<button type="button" data-bill-row="'+b.id+'" aria-expanded="'+isOpen+'" style="flex:1; min-width:0; text-align:left; background:none; border:none; padding:0"><p style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+esc(b.name)+'</p>'
-                    + '<p style="font-size:14px; color:var(--dim)">'+esc(sub)+'</p></button>';
+                    if (b.current_installment !== null) sub = 'Parcela '+b.current_installment+' de '+b.total_installments+' · Vence dia '+b.due_day;
+                    else if (b.start_month && currentMonth < b.start_month) sub = 'Parcela mensal · Começa em '+monthLabel(b.start_month);
+                    else sub = 'Parcela mensal · Vence dia '+b.due_day;
+                  } else sub = 'Vence dia '+b.due_day+' · Todo mês';
+                  var row = '<li class="ink-card" style="padding:20px">'
+                    + '<div style="display:flex; align-items:flex-start; gap:12px">'
+                    + '<p style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:18px; font-weight:800">'+esc(b.name)+'</p>'
+                    + (b.paid && b.active_this_month
+                        ? '<span class="check-badge" style="width:36px; height:36px" role="img" aria-label="Conta paga">'+icon('check',20)+'</span>'
+                        : '<span style="display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:999px; background:rgb(255 255 255 / .1); color:var(--gold-bright)" aria-hidden="true">'+icon('calendar',20)+'</span>')
+                    + '</div>'
+                    + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(b.amount_cents)+'</p>'
+                    + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .7)">'+esc(sub)+'</p>'
+                    + '<div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:8px">';
                   if (b.active_this_month){
-                    row += '<button type="button" class="chip-btn" data-toggle-bill="'+b.id+'" data-paid="'+(b.paid?1:0)+'" aria-pressed="'+b.paid+'" style="flex:none; '+(b.paid ? 'background:var(--accent); color:var(--accent-text)' : 'background:var(--surface-alt); box-shadow:none')+'">'+(b.paid ? icon('check',16)+' Paga' : 'Marcar paga')+'</button>';
+                    row += '<button type="button" data-toggle-bill="'+b.id+'" data-paid="'+(b.paid?1:0)+'" aria-pressed="'+b.paid+'" style="border-radius:999px; padding:10px 20px; font-weight:800; '+(b.paid ? 'background:var(--check); color:var(--check-ink)' : 'background:var(--gold); color:var(--on-gold)')+'">'+(b.paid ? icon('check',16)+' Paga' : 'Marcar paga')+'</button>';
                   } else if (isParcela){
-                    row += '<span style="flex:none; border-radius:999px; background:var(--surface-alt); padding:8px 12px; font-size:14px; font-weight:700; color:var(--dim)">'+(b.start_month && currentMonth < b.start_month ? 'Ainda não começou' : 'Fora deste mês')+'</span>';
+                    row += '<span style="border-radius:999px; background:rgb(255 255 255 / .1); padding:10px 16px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .7)">'+(b.start_month && currentMonth < b.start_month ? 'Ainda não começou' : 'Fora deste mês')+'</span>';
                   }
-                  row += '<span style="flex:none; color:var(--dim); display:inline-block; '+(isOpen ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></div>';
+                  row += '<button type="button" data-bill-row="'+b.id+'" aria-expanded="'+isOpen+'" aria-label="Detalhes de '+esc(b.name)+'" style="display:flex; align-items:center; gap:4px; border-radius:999px; background:rgb(255 255 255 / .1); padding:10px 16px; font-weight:800; color:#fff">Detalhes'
+                    + '<span style="display:inline-block; '+(isOpen ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',16)+'</span></button></div>';
                   if (isOpen){
-                    row += '<div style="margin-top:8px">';
+                    row += '<div style="margin-top:16px; border-top:1px solid rgb(255 255 255 / .1); padding-top:16px">';
                     if (isParcela){
                       row += progressBarHTML(pctPaid)
-                        + '<p style="margin-top:6px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Você já pagou <strong style="color:var(--text)">'+b.paid_installments+' de '+b.total_installments+'</strong>. Faltam <strong style="color:var(--text)">'+b.remaining_installments+' '+(b.remaining_installments===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(b.remaining_cents||0)+'</strong> no total'
-                        + (b.end_month ? ', e termina em <strong style="color:var(--text)">'+monthLabel(b.end_month)+'</strong>' : '')+'.</p>';
+                        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .7); line-height:1.5">Você já pagou <strong style="color:#fff">'+b.paid_installments+' de '+b.total_installments+'</strong>. Faltam <strong style="color:#fff">'+b.remaining_installments+' '+(b.remaining_installments===1?'parcela':'parcelas')+'</strong> — <strong style="color:#fff">'+fmtBRL(b.remaining_cents||0)+'</strong> no total'
+                        + (b.end_month ? ', e termina em <strong style="color:#fff">'+monthLabel(b.end_month)+'</strong>' : '')+'.</p>';
                     }
-                    row += '<button type="button" data-del-bill="'+b.id+'" style="margin-top:8px; display:flex; align-items:center; gap:4px; border-radius:999px; background:var(--surface-alt); padding:8px 12px; font-size:14px; font-weight:700; color:var(--danger)">'+icon('trash',16)+' Apagar esta conta</button></div>';
+                    row += '<button type="button" data-del-bill="'+b.id+'" style="margin-top:12px; display:flex; align-items:center; gap:4px; border-radius:999px; background:rgb(255 255 255 / .1); padding:8px 16px; font-size:14px; font-weight:700; color:#f87171">'+icon('trash',16)+' Apagar esta conta</button></div>';
                   }
                   return row + '</li>';
                 }).join('') + '</ul>'
               + (g.bills.length > 3 && !billSearching ? '<button type="button" data-bill-group-more="'+g.key+'" aria-expanded="'+expanded+'" style="width:100%; padding:12px 0; text-align:center; font-weight:700; color:var(--accent)">'+(expanded ? 'Ver menos' : 'Ver mais ' + (g.bills.length - 3) + ' ' + (g.bills.length - 3 === 1 ? 'conta' : 'contas'))+'</button>' : '')
-              + '</section>';
+              + '</div>';
           });
         }
         if (finishedBills.length){
-          h += '<section class="card-sm" style="padding:4px 16px"><button type="button" data-bill-finished-toggle="1" aria-expanded="'+billShowFinished+'" style="display:flex; width:100%; align-items:center; gap:8px; padding-top:12px; padding-bottom:12px; text-align:left; font-size:18px; font-weight:800; color:var(--text)"><span style="color:var(--accent)">'+icon('check')+'</span><span style="flex:1">Parcelas terminadas ('+finishedBills.length+')</span><span style="color:var(--dim); display:inline-block; '+(billShowFinished ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></button>';
+          h += '<section class="card-sm" style="padding:4px 16px"><button type="button" data-bill-finished-toggle="1" aria-expanded="'+billShowFinished+'" style="display:flex; width:100%; align-items:center; gap:8px; padding-top:12px; padding-bottom:12px; text-align:left; font-size:18px; font-weight:800; color:var(--text)"><span style="color:var(--gold-text)">'+icon('check')+'</span><span style="flex:1">Parcelas terminadas ('+finishedBills.length+')</span><span style="color:var(--dim); display:inline-block; '+(billShowFinished ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></button>';
           if (billShowFinished){
-            h += '<ul class="divider-list">' + finishedBills.map(function(b){
-              return '<li class="txrow"><div class="tmid"><b>'+esc(b.name)+'</b><span style="color:var(--accent); font-weight:600">Quitada! '+b.total_installments+' parcelas de '+fmtBRL(b.amount_cents)+' — acabou.</span></div>'
-                + '<button type="button" class="round-btn" style="border:none; background:none" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></li>';
+            h += '<ul style="margin:0; padding:0 0 16px; list-style:none; display:flex; flex-direction:column; gap:12px">' + finishedBills.map(function(b){
+              return '<li class="ink-card ink-flat" style="display:flex; align-items:center; gap:12px; border-radius:24px; padding:20px">'
+                + '<span class="check-badge" style="width:40px; height:40px" aria-hidden="true">'+icon('check',20)+'</span>'
+                + '<div style="flex:1; min-width:0"><p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:18px; font-weight:800">'+esc(b.name)+'</p>'
+                + '<p style="font-size:14px; font-weight:600; color:var(--check)">Quitada! '+b.total_installments+' parcelas de '+fmtBRL(b.amount_cents)+' — acabou.</p></div>'
+                + '<button type="button" style="display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; color:rgb(255 255 255 / .6)" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></li>';
             }).join('') + '</ul>';
           }
           h += '</section>';
@@ -4980,7 +5591,8 @@
             + '<div style="display:flex; gap:8px"><button type="submit" class="btn btn-acc" style="flex:1">Salvar conta</button>'
             + '<button type="button" class="btn btn-alt" data-act="bill-cancel">Cancelar</button></div></form>';
         } else {
-          h += '<button type="button" class="btn btn-acc" data-act="bill-new" style="padding:16px; font-size:18px">'+icon('plus')+' Adicionar conta fixa ou parcelada</button>';
+          h += '<button type="button" class="btn btn-acc" data-act="bill-new" style="padding:16px; font-size:18px">'+icon('plus')+' Adicionar conta fixa ou parcelada</button>'
+            + '<p style="text-align:center; font-size:14px; font-weight:600; color:var(--dim)">Jeito mais fácil: <button type="button" data-act="goto-inicio" style="font-weight:700; color:var(--accent); text-decoration:underline">fale a conta no Início</button> — “conta de luz, 250, vence dia 10”.</p>';
         }
         h += '</div>';
         billFormState._bills = d.bills;
@@ -5238,9 +5850,9 @@
         messages: [{ role:'liberty', text: 'Oi! Eu sou a Liberty. Pergunte sobre o seu dinheiro deste mês ou sobre finanças em geral — como economizar, sair das dívidas, montar sua reserva ou começar a investir — que eu respondo usando os seus números de verdade. '
           + (canListen ? 'Escreva aqui embaixo ou toque no microfone para mandar um áudio' : 'É só escrever aqui embaixo')
           + (canSpeak ? ', ou ligue o “Conversar por áudio” aqui em cima para eu responder falando também. Sem ligar, eu não falo nada: é só texto' : '')
-          + '. E para anotar um gasto, use a caixinha “Anote como numa conversa” lá no Início: “gastei no mercado” ou “coloquei gasolina” que eu separo por categoria. Também cadastro conta aqui mesmo: “adiciona a conta de luz, 250 reais, vence dia 10” ou “comprei uma geladeira parcelada em 12 vezes de 116”.' }],
+          + '. E para anotar um gasto, pode falar aqui mesmo: “gastei 42 no mercado no débito” ou “comprei um sorvete no crédito ontem” que eu anoto na hora, no dia e na forma de pagamento certos. Também cadastro conta aqui mesmo: “adiciona a conta de luz, 250 reais, vence dia 10” ou “comprei uma geladeira parcelada em 12 vezes de 116”.' }],
         input:'', audioChat: session ? getAudioChatPref(session.id) : false,
-        speaking:false, listening:false, audioError:null, pending:false, pendingBill:null, billSaving:false
+        speaking:false, listening:false, audioError:null, pending:false, pendingBill:null, billSaving:false, pendingExpense:null, expenseSaving:false
       };
     }
     var QUICK_QUESTIONS = ['Quanto sobrou?','Quanto gastei?','Onde gasto mais?','Quanto posso gastar por dia até o salário?','Como estão minhas contas fixas?','Como estão minhas metas?'];
@@ -5302,6 +5914,18 @@
       }
       /* Salva a conta pela conversa, com a mesma ação do formulário de
          Contas — vale igual no app, na PWA e no APK. */
+      function saveExpenseFromChat(entry){
+        st.expenseSaving = true;
+        api.addTransaction({ session_token: session.token, kind: entry.kind, description: entry.description, category: entry.category, amount_cents: entry.amountCents, date: entry.entryDate, payment_method: entry.kind === 'despesa' ? entry.paymentMethod : 'debito' }).then(function(){
+          st.expenseSaving = false;
+          sayAsLiberty('Anotado! ' + expenseConfirmationText(entry));
+          rerenderTab(true);
+        }).catch(function(){
+          st.expenseSaving = false;
+          sayAsLiberty('Não consegui salvar o gasto. Tente de novo.');
+          rerenderTab(true);
+        });
+      }
       function createBillFromChat(bill){
         st.billSaving = true;
         var input = { session_token: session.token, name: bill.name, amount_cents: bill.amountCents, due_day: bill.dueDay, kind: bill.kind };
@@ -5318,12 +5942,26 @@
       }
       function send(text){
         var q = String(text||'').trim();
-        if (!q || st.pending || st.billSaving) return;
+        if (!q || st.pending || st.billSaving || st.expenseSaving) return;
         stopSpeaking();
         st.speaking = false;
         st.audioError = null;
         st.messages.push({ role:'user', text:q });
         st.input = '';
+        /* Resposta ao valor que faltava no gasto (“15”, “quinze reais”):
+           salva com a data e o crédito que já vieram na frase anterior. */
+        if (st.pendingExpense){
+          var centsPe = parseMoneyToCents(q);
+          if (centsPe === null) centsPe = parseNaturalPhrase(q).amountCents;
+          if (centsPe !== null){
+            var entryPe = st.pendingExpense;
+            entryPe.amountCents = centsPe;
+            st.pendingExpense = null;
+            saveExpenseFromChat(entryPe);
+            return;
+          }
+          st.pendingExpense = null;
+        }
         /* Conta pela conversa: a resposta ao que faltava (dia, valor ou parcelas). */
         if (st.pendingBill){
           var merged = mergeBillAnswer(st.pendingBill, q);
@@ -5351,6 +5989,23 @@
             sayAsLiberty(bill.missingQuestion || '');
             rerenderTab(true);
           }
+          return;
+        }
+        /* Gasto pela conversa, falado ou escrito (“gastei 42 no mercado no
+           débito”, “comprei um sorvete no crédito ontem”): anota direto,
+           com a forma de pagamento e a data da frase — igual à caixinha do
+           Início e ao Gasto rápido. Sem valor, pergunta só o valor e guarda
+           o resto (data e crédito) para a resposta. */
+        var expense = expenseFromPhrase(q);
+        if (expense){
+          saveExpenseFromChat(expense);
+          return;
+        }
+        if (isExpenseStatement(q)){
+          var parsedExp = parseNaturalPhrase(q);
+          st.pendingExpense = parsedExp;
+          sayAsLiberty('Anotado ' + parsedExp.description + (parsedExp.kind === 'despesa' && parsedExp.paymentMethod === 'credito' ? ' no crédito' : '') + (parsedExp.entryDate !== todayISO() ? ' de ' + formatDateBR(parsedExp.entryDate) : '') + ' — só falta o valor: quanto foi?');
+          rerenderTab(true);
           return;
         }
         st.pending = true;
@@ -5663,7 +6318,7 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
-        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v28</p>';
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v33</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -5952,6 +6607,7 @@
           if (parsed.description) state.description = parsed.description;
           state.category = parsed.category;
           if (parsed.kind === 'despesa' && parsed.paymentMethod) state.paymentMethod = parsed.paymentMethod;
+          state.date = parsed.entryDate;
           state.error = null;
         }
         if (phraseEl) phraseEl.addEventListener('input', function(){
@@ -6626,7 +7282,7 @@
         body.innerHTML = '<div class="anim-pop" style="display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:40px 0; text-align:center">'
           + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:#10b981; color:#032117">'+icon('check',40)+'</span>'
           + '<h1 style="margin-top:16px; font-size:24px; font-weight:900">Anotado!</h1>'
-          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:#6ee7b7">'+fmtBRL(sv.amountCents)+'</span> — '+(sv.paymentMethod === 'credito' ? 'cai na fatura do mês que vem.' : 'já entrou no seu extrato de hoje.')+'</p>'
+          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:#6ee7b7">'+fmtBRL(sv.amountCents)+'</span> — '+(sv.paymentMethod === 'credito' ? 'cai na fatura de '+monthNameShortLocal(shiftMonth((sv.date || todayISO()).slice(0,7), 1))+'.' : ((sv.date || todayISO()) === todayISO() ? 'já entrou no seu extrato de hoje.' : 'já entrou no seu extrato de '+formatDateBR(sv.date)+'.'))+'</p>'
           + (sv.alert ? '<p style="margin-top:16px; max-width:320px; display:flex; align-items:flex-start; gap:8px; border-radius:16px; background:rgb(251 191 36 / .15); padding:12px 16px; text-align:left; font-weight:600; color:#fde68a; line-height:1.5" role="alert"><span style="margin-top:2px">'+icon('alertTri',20)+'</span><span>'+esc(limitAlertMessage(sv.alert))+'</span></p>' : '')
           + '<div style="margin-top:24px; display:flex; flex-direction:column; gap:8px; width:100%">'
           + '<button type="button" class="gx-save" id="gxAgain">Anotar outro '+(sv.kind === 'despesa' ? 'gasto' : 'valor')+'</button>'
@@ -6882,11 +7538,11 @@
         var parsed = parseNaturalPhrase(st.what);
         var description = parsed.description || st.what.trim() || st.category;
         var amount = gxCents(), cat = st.category, kind = st.kind;
-        api.addTransaction({ session_token: session.token, kind: kind, description: description, category: cat, amount_cents: amount, date: todayISO(), payment_method: kind === 'despesa' ? st.paymentMethod : 'debito' }).then(function(data){
+        api.addTransaction({ session_token: session.token, kind: kind, description: description, category: cat, amount_cents: amount, date: parsed.entryDate, payment_method: kind === 'despesa' ? st.paymentMethod : 'debito' }).then(function(data){
           unlockAudio();
           if (getTypeSoundPref()) playSuccessChime();
           st.view = 'saved';
-          st.saved = { description: description, category: cat, amountCents: amount, kind: kind, paymentMethod: kind === 'despesa' ? st.paymentMethod : 'debito', alert: data.alert || null };
+          st.saved = { description: description, category: cat, amountCents: amount, kind: kind, paymentMethod: kind === 'despesa' ? st.paymentMethod : 'debito', date: parsed.entryDate, alert: data.alert || null };
           renderGx();
           if (stage === 'app') rerenderTab(true);
         }).catch(function(err){
