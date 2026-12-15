@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>LibertyMoney.IA — Instalável</title>
-    <meta name="description" content="Controle financeiro pessoal: saiba quanto sobra no mês e por dia, anote gastos falando, controle contas fixas e parcelas, metas e a assistente Liberty." />
+    <meta name="description" content="Controle financeiro pessoal fácil de ler: saiba quanto sobra no mês e por dia, anote gastos falando, escrevendo ou fotografando a notinha, controle contas fixas e parcelas, metas e a assistente Liberty." />
     <!-- PWA -->
     <link rel="manifest" href="assets/manifest.webmanifest" />
-    <meta name="theme-color" content="#063f38" />
+    <meta name="theme-color" content="#d9e6dc" />
     <meta name="mobile-web-app-capable" content="yes" />
     <!-- iPhone / iOS -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="LibertyMoney" />
     <link rel="apple-touch-icon" href="assets/icon-180.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
@@ -25,38 +25,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <style>
-      /* Paleta e tokens fiéis ao app principal (client/src/theme.css) */
+      /* Paleta meio-termo (PWA v40, casando com o principal): o fundo
+         escuro era "MT triste" e o menta clarinho da v39 ficou "MT
+         claro" (correção do usuário em 15/12/2026: "um pouco mais
+         escuro"). Fundo verde-acinzentado médio-claro em TODAS as
+         telas, mesmo com o celular no modo escuro; cartões branco
+         esverdeado suave com sombra leve; cartão de destaque/
+         cabeçalho em verde Liberdade profundo com texto claro;
+         tocha e destaques dourados mantidos. */
       :root{
-        color-scheme: light dark;
-        --bg:#faf9f6; --surface:#ffffff; --surface-alt:#f0ede6;
-        --text:#1a2e22; --dim:#5c6f63; --border:#e3ded2;
-        --accent:#0b6b5c; --accent-soft:#dcf2ec; --accent-text:#ffffff;
-        --liberty-deep:#063f38; --liberty:#0b6b5c; --liberty-bright:#12a594;
-        --gold:#f5b942; --gold-soft:#fdf0d0; --gold-text:#7a4d00;
-        --warn:#d97706; --warn-soft:#fdf0dd;
-        --danger:#dc2626; --danger-soft:#fdeaea;
-        /* v57 (teste visual, porte do principal): cartões fortes quase
-           pretos, com verde profundo, para as contas e os totais —
-           valor bem grande em cima e selo verde de confirmação quando
-           está pago. O ouro da tocha continua sendo o acento da casa. */
-        --ink-card:#0b120e; --ink-card-2:#122019;
-        --check:#2ee59d; --check-ink:#03251a;
-        --on-gold:#3a2a00; --gold-bright:#ffd34d;
-        --shadow-card:0 1px 2px rgb(26 46 34 / .05), 0 10px 28px -14px rgb(11 107 92 / .22);
-        --shadow-pop:0 2px 4px rgb(26 46 34 / .06), 0 18px 38px -16px rgb(11 107 92 / .35);
-      }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#101511; --surface:#1b211c; --surface-alt:#262d27;
-          --text:#eef4ee; --dim:#a3b3a7; --border:#333b34;
-          --accent:#2dd4bf; --accent-soft:#123a35; --accent-text:#04211c;
-          --liberty-deep:#04211c; --liberty:#0d9488; --liberty-bright:#2dd4bf;
-          --gold:#fbbf24; --gold-soft:#3a2c10; --gold-text:#fde68a;
-          --warn:#fbbf24; --warn-soft:#3a2c10;
-          --danger:#f87171; --danger-soft:#3a1d1d;
-          --shadow-card:0 1px 2px rgb(0 0 0 / .35), 0 10px 28px -14px rgb(0 0 0 / .55);
-          --shadow-pop:0 2px 4px rgb(0 0 0 / .4), 0 18px 38px -16px rgb(0 0 0 / .65);
-        }
+        color-scheme: light;
+        --bg:#d9e6dc; --surface:#f2f7f2; --surface-alt:#c9dccf;
+        --text:#14231a; --dim:#47604f; --border:#b7cdbd;
+        --accent:#1b6b3a; --accent-soft:#c8e2cf; --accent-text:#ffffff;
+        --liberty-deep:#14532d; --liberty:#1b6b3a; --liberty-bright:#1e7040;
+        --gold:#f5b942; --gold-soft:#f6dfa8; --gold-text:#7a4d00;
+        --warn:#b45309; --warn-soft:#f8dcb8;
+        --danger:#b91c1c; --danger-soft:#f6d3d3;
+        /* Cartões comuns: branco esverdeado suave sobre o fundo
+           médio-claro. Destaque/cabeçalho: verde profundo. */
+        --ink-card:#f2f7f2; --ink-card-2:#e3eee5;
+        --deep-1:#14532d; --deep-2:#1b6b3a;
+        --on-deep:#f2f7f2; --on-deep-dim:#d3e8d8;
+        --check:#177245; --check-ink:#ffffff;
+        --on-gold:#3a2a00; --gold-bright:#8a5a00;
+        --shadow-card:0 1px 2px rgb(20 35 26 / .07), 0 12px 28px -14px rgb(20 83 45 / .38);
+        --shadow-pop:0 2px 4px rgb(20 35 26 / .08), 0 18px 38px -16px rgb(20 83 45 / .45);
       }
       *{box-sizing:border-box}
       html,body{overflow-x:clip}
@@ -70,19 +64,37 @@
       .fd{font-family:'Nunito',system-ui,sans-serif}
       svg.ic{width:20px; height:20px; flex:none}
       /* ---------- peças ---------- */
-      .card{background:var(--surface); border-radius:24px; box-shadow:var(--shadow-card); padding:20px}
-      .card-sm{background:var(--surface); border-radius:24px; box-shadow:var(--shadow-card); padding:16px}
-      /* v57: cartão escuro espaçoso das contas e dos totais */
-      .ink-card{border-radius:28px; background:linear-gradient(155deg,var(--ink-card-2) 0%,var(--ink-card) 70%); padding:24px; color:#fff; box-shadow:var(--shadow-card), inset 0 0 0 1px rgb(255 255 255 / .1)}
+      .card{background:var(--surface); border:1px solid var(--border); border-radius:24px; box-shadow:var(--shadow-card); padding:20px}
+      .card-sm{background:var(--surface); border:1px solid var(--border); border-radius:24px; box-shadow:var(--shadow-card); padding:16px}
+      /* cartão espaçoso das contas e dos totais: superfície suave */
+      .ink-card{border-radius:28px; background:linear-gradient(155deg,var(--ink-card) 0%,var(--ink-card-2) 130%); border:1px solid var(--border); padding:24px; color:var(--text); box-shadow:var(--shadow-card)}
       .ink-flat{background:var(--ink-card)}
-      .ink-card .bar{background:rgb(255 255 255 / .15)}
-      .ink-card .bar>i{background:var(--gold)}
+      .ink-card .bar{background:#bfd6c5}
+      .ink-card .bar>i{background:var(--accent)}
+      /* cartão de destaque/cabeçalho (Sobrou do seu salário, topo do
+         Início, hoje pode gastar, total do mês, saldo livre): verde
+         Liberdade profundo, texto claro por cima. As variáveis locais
+         viram as versões claras para os estilos inline de dentro
+         (dim, bordas, pílulas, selo, botão dourado) continuarem
+         legíveis sem mudar nenhuma função. */
+      .deep-card{--text:var(--on-deep); --dim:var(--on-deep-dim);
+        --border:rgb(242 247 242 / .22); --surface-alt:rgb(242 247 242 / .16);
+        --accent:var(--gold); --accent-text:var(--on-gold);
+        --accent-soft:rgb(245 185 66 / .22);
+        --gold-soft:rgb(245 185 66 / .22); --gold-text:#ffd873; --gold-bright:#ffd873;
+        --check:#8fe3ae; --check-ink:#14532d; --danger:#ffb3b3;
+        background:linear-gradient(150deg,var(--deep-1) 0%,var(--deep-2) 100%);
+        border-color:transparent; color:var(--on-deep);
+        box-shadow:0 2px 4px rgb(20 35 26 / .10), 0 16px 34px -16px rgb(20 83 45 / .55)}
+      .deep-card .bar{background:rgb(242 247 242 / .25)}
+      .deep-card .bar>i{background:var(--gold)}
       .check-badge{display:grid; place-items:center; border-radius:999px; background:var(--check); color:var(--check-ink); flex:none}
       .big-value{font-size:48px; font-weight:900; letter-spacing:-.02em; line-height:1.1; overflow-wrap:anywhere}
       .big-value-sm{font-size:36px; font-weight:900; letter-spacing:-.02em; line-height:1.1; overflow-wrap:anywhere}
       @media (min-width:640px){ .big-value{font-size:60px} .big-value-sm{font-size:48px} }
       .inp{width:100%; border-radius:16px; border:1px solid var(--border); background:var(--surface); padding:12px 16px; font-size:18px; color:var(--text); outline:none}
       .inp:focus{border-color:var(--accent)}
+      .inp::placeholder{color:#5a7263}
       select.inp{appearance:auto}
       .lbl{display:block; margin-bottom:4px; font-size:14px; font-weight:700; color:var(--dim)}
       .ferr{margin-top:4px; font-size:14px; font-weight:600; color:var(--danger)}
@@ -125,7 +137,7 @@
          e ilumina uma trilha dourada que se desenha, três moedinhas
          acendem no caminho e só então o nome surge letra por letra.
          Sem barra, sem texto de carregamento, ~3 s, pulável com um toque. */
-      #splash{background:var(--liberty-deep); color:#fff; align-items:center; justify-content:center; position:relative; overflow:hidden; padding:24px; text-align:center; transition:opacity .3s}
+      #splash{background:var(--bg); color:var(--text); align-items:center; justify-content:center; position:relative; overflow:hidden; padding:24px; text-align:center; transition:opacity .3s}
       #splash.leaving{opacity:0}
       .splash-halo{position:absolute; top:50%; left:50%; width:128px; height:128px; margin:-64px 0 0 -64px; border-radius:50%; background:radial-gradient(circle, rgb(245 185 66 / .5), transparent 65%); animation:lm-glow-ignite 1.2s ease .65s both, lm-glow-breathe 3.4s ease-in-out 2s infinite}
       .splash-torch{position:relative}
@@ -135,59 +147,60 @@
       .splash-trail{margin-top:4px; max-width:100%; filter:drop-shadow(0 0 6px rgb(245 185 66 / .55))}
       .trail-draw{stroke-dasharray:100; animation:lm-path-draw .9s cubic-bezier(.4,0,.2,1) .9s both}
       .trail-coin{opacity:0; transform-box:fill-box; transform-origin:center; animation:lm-coin-pop .45s cubic-bezier(.22,1.4,.36,1) both}
-      #splashName{font-size:36px; font-weight:900; letter-spacing:-.02em; margin-top:16px; color:#ffd34d}
+      #splashName{font-size:36px; font-weight:900; letter-spacing:-.02em; margin-top:16px; color:var(--liberty-deep)}
       #splashName .anim-letter{display:inline-block; animation:lm-letter .42s cubic-bezier(.22,1.2,.36,1) both}
-      .splash-tag{margin-top:8px; font-size:16px; font-weight:700; color:rgb(255 255 255 / .7); animation:lm-fade-up .52s ease both; animation-delay:1.6s}
+      .splash-tag{margin-top:8px; font-size:16px; font-weight:700; color:var(--dim); animation:lm-fade-up .52s ease both; animation-delay:1.6s}
       /* apresentação */
-      #welcome{background:var(--liberty-deep); color:#fff; position:relative}
+      #welcome{background:var(--bg); color:var(--text); position:relative}
       .w-hero{position:relative; height:26dvh; min-height:176px; overflow:hidden; flex:none}
-      .w-hero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 18%; animation:lm-hero 1.4s ease both}
-      .w-hero .fade{position:absolute; left:0; right:0; bottom:0; height:112px; background:linear-gradient(to top, var(--liberty-deep), transparent)}
-      .w-skip{position:absolute; top:16px; right:16px; display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:rgb(0 0 0 / .45); color:#fff; padding:10px 20px; font-size:16px; font-weight:900; box-shadow:inset 0 0 0 1px rgb(255 255 255 / .25); backdrop-filter:blur(4px); min-height:44px}
+      .w-hero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 18%; filter:brightness(1.05) saturate(1.05); animation:lm-hero 1.4s ease both}
+      .w-hero .fade{position:absolute; left:0; right:0; bottom:0; height:112px; background:linear-gradient(to top, var(--bg), transparent)}
+      .w-skip{position:absolute; top:16px; right:16px; display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:rgb(242 247 242 / .94); color:var(--text); padding:10px 20px; font-size:16px; font-weight:900; box-shadow:var(--shadow-pop); min-height:44px}
       .w-body{position:relative; margin:0 auto; width:100%; max-width:448px; flex:1; display:flex; flex-direction:column; align-items:center; padding:0 24px 32px; text-align:center}
-      .w-logo{margin-top:-44px; border-radius:16px; box-shadow:var(--shadow-pop); outline:4px solid var(--liberty-deep)}
+      .w-logo{margin-top:-44px; border-radius:16px; box-shadow:var(--shadow-pop); outline:4px solid var(--bg)}
       .w-appname{margin-top:12px; font-size:30px; font-weight:900; letter-spacing:-.02em}
-      .w-appname .bright{color:var(--liberty-bright)} .w-appname .gold{color:var(--gold)}
-      .w-sound{margin-top:16px; display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 14px; font-size:14px; font-weight:700; background:rgb(255 255 255 / .1); color:rgb(255 255 255 / .75)}
+      .w-appname .bright{color:var(--liberty-bright)} .w-appname .gold{color:var(--gold-text)}
+      .w-sound{margin-top:16px; display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 14px; font-size:14px; font-weight:700; background:var(--surface); border:1px solid var(--border); color:var(--dim)}
       .w-sound.on{background:var(--gold); color:#3a2a00}
       .w-icon{margin-top:20px; display:grid; place-items:center; width:64px; height:64px; border-radius:999px; background:var(--gold); color:#3a2a00; box-shadow:var(--shadow-pop); animation:lm-pop .48s cubic-bezier(.22,1.4,.36,1) both}
       .w-icon svg{width:32px; height:32px}
-      .w-kicker{margin-top:16px; font-size:14px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); animation:lm-fade-up .52s ease both; animation-delay:.12s}
+      .w-kicker{margin-top:16px; font-size:14px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--gold-text); animation:lm-fade-up .52s ease both; animation-delay:.12s}
       .w-title{margin-top:6px; font-size:24px; line-height:1.35; font-weight:900; min-height:66px}
       .type-caret{display:inline-block; width:2.5px; height:1em; margin-left:2px; vertical-align:-.12em; background:var(--gold); animation:lm-caret .78s step-end infinite}
-      .w-text{margin-top:8px; min-height:96px; max-width:384px; font-weight:600; color:rgb(255 255 255 / .85); animation:lm-fade-up .52s ease both; animation-delay:.15s; line-height:1.5}
+      .w-text{margin-top:8px; min-height:96px; max-width:384px; font-weight:600; color:var(--dim); animation:lm-fade-up .52s ease both; animation-delay:.15s; line-height:1.5}
       .w-example{margin-top:20px; width:100%; display:flex; justify-content:center; animation:lm-pop .48s cubic-bezier(.22,1.4,.36,1) both}
-      .w-ex-card{width:100%; border-radius:16px; background:rgb(255 255 255 / .08); padding:12px 16px; text-align:left}
+      .w-ex-card{width:100%; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); padding:12px 16px; text-align:left}
       .w-bub{display:flex; flex-direction:column; gap:8px; width:100%; text-align:left}
       .w-bub .me{align-self:flex-end; border-radius:16px; border-bottom-right-radius:6px; background:var(--gold); padding:8px 14px; font-weight:600; color:#3a2a00}
-      .w-bub .lib{align-self:flex-start; border-radius:16px; border-bottom-left-radius:6px; background:rgb(255 255 255 / .12); padding:8px 14px; font-weight:600; color:rgb(255 255 255 / .9)}
-      .w-bub .lib b{color:var(--gold)}
+      .w-bub .lib{align-self:flex-start; border-radius:16px; border-bottom-left-radius:6px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); padding:8px 14px; font-weight:600; color:var(--text)}
+      .w-bub .lib b{color:var(--gold-text)}
       .w-bars{display:flex; flex-direction:column; gap:8px; width:100%; text-align:left}
       .w-bars .row{display:flex; align-items:center; gap:12px}
-      .w-bars .row .lb{width:96px; flex:none; font-size:14px; font-weight:700; color:rgb(255 255 255 / .8)}
-      .w-bars .row .tr{flex:1; height:10px; border-radius:999px; background:rgb(255 255 255 / .15); overflow:hidden}
+      .w-bars .row .lb{width:96px; flex:none; font-size:14px; font-weight:700; color:var(--dim)}
+      .w-bars .row .tr{flex:1; height:10px; border-radius:999px; background:var(--surface-alt); overflow:hidden}
       .w-bars .row .tr i{display:block; height:100%; border-radius:999px; background:var(--gold); transform-origin:left center; animation:lm-bar .95s cubic-bezier(.22,1,.36,1) .2s both}
-      .w-bars .row .pc{width:40px; flex:none; text-align:right; font-size:14px; font-weight:700; color:rgb(255 255 255 / .8)}
+      .w-bars .row .pc{width:40px; flex:none; text-align:right; font-size:14px; font-weight:700; color:var(--dim)}
       .w-dots{margin-top:24px; display:flex; align-items:center; gap:8px}
-      .w-dots button{height:10px; width:10px; min-height:10px; border-radius:999px; background:rgb(255 255 255 / .3); padding:0; transition:all .2s}
+      .w-dots button{height:10px; width:10px; min-height:10px; border-radius:999px; background:#9db8a6; padding:0; transition:all .2s}
       .w-dots button.on{width:32px; background:var(--gold)}
       .w-nav{margin-top:20px; display:flex; width:100%; align-items:center; gap:12px}
-      .w-back{display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:16px; background:rgb(255 255 255 / .1); color:#fff}
+      .w-back{display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:16px; background:var(--surface); border:1px solid var(--border); color:var(--text)}
       .w-next{flex:1; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; padding:16px; font-size:18px; font-weight:900; background:var(--gold); color:#3a2a00; box-shadow:var(--shadow-pop)}
-      .w-count{margin-top:12px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .6)}
+      .w-count{margin-top:12px; font-size:14px; font-weight:600; color:var(--dim)}
       /* login */
-      #login{background:var(--liberty-deep); color:#fff; position:relative}
-      #cloud{background:var(--liberty-deep); color:#fff; position:relative}
+      #login{background:var(--bg); color:var(--text); position:relative}
+      #cloud{background:var(--bg); color:var(--text); position:relative}
+      #recovery{background:var(--bg); color:var(--text); position:relative}
       .l-hero{position:relative; height:24dvh; min-height:176px; overflow:hidden; flex:none}
-      .l-hero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 18%}
-      .l-hero .fade{position:absolute; left:0; right:0; bottom:0; height:112px; background:linear-gradient(to top, var(--liberty-deep), transparent)}
+      .l-hero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 18%; filter:brightness(1.05) saturate(1.05)}
+      .l-hero .fade{position:absolute; left:0; right:0; bottom:0; height:112px; background:linear-gradient(to top, var(--bg), transparent)}
       .l-body{position:relative; margin:0 auto; width:100%; max-width:448px; flex:1; display:flex; flex-direction:column; padding:0 24px 40px}
-      .l-logo{margin:-48px auto 0; border-radius:16px; box-shadow:var(--shadow-pop); outline:4px solid var(--liberty-deep)}
-      .l-card{margin-top:24px; border-radius:24px; background:var(--surface); color:var(--text); padding:20px; box-shadow:var(--shadow-pop)}
+      .l-logo{margin:-48px auto 0; border-radius:16px; box-shadow:var(--shadow-pop); outline:4px solid var(--bg)}
+      .l-card{margin-top:24px; border-radius:24px; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:20px; box-shadow:var(--shadow-pop)}
       .l-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; border-radius:16px; background:var(--surface-alt); padding:4px}
       .l-tabs button{border-radius:12px; padding:10px; font-weight:800; color:var(--dim); min-height:44px}
       .l-tabs button.on{background:var(--surface); color:var(--accent); box-shadow:var(--shadow-card)}
-      .l-note{margin-top:16px; display:flex; gap:8px; align-items:flex-start; font-size:14px; font-weight:600; color:rgb(255 255 255 / .7); line-height:1.5}
+      .l-note{margin-top:16px; display:flex; gap:8px; align-items:flex-start; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5}
       .l-note svg{width:16px; height:16px; flex:none; margin-top:2px}
       /* app */
       #app{position:relative; background:var(--bg)}
@@ -199,13 +212,13 @@
       .month-sw{display:flex; align-items:center; justify-content:space-between; gap:8px}
       .month-sw .mb{font-size:18px; font-weight:800; text-transform:capitalize; line-height:1.2}
       .round-btn{display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text)}
-      .hero-home{position:relative; overflow:hidden; border-radius:24px; background:linear-gradient(150deg, var(--liberty) 0%, var(--liberty-deep) 62%); color:#fff; box-shadow:var(--shadow-card)}
-      .hero-home .himg{position:absolute; top:0; right:0; height:100%; width:176px; object-fit:cover; object-position:center 18%; opacity:.9; -webkit-mask-image:linear-gradient(to left, black 55%, transparent); mask-image:linear-gradient(to left, black 55%, transparent); pointer-events:none}
-      .saldo-chip{display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:rgb(255 255 255 / .1); padding:4px 12px; font-size:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--gold)}
+      .hero-home{position:relative; overflow:hidden; border-radius:24px; border:1px solid transparent}
+      .hero-home .himg{position:absolute; top:0; right:0; height:100%; width:176px; object-fit:cover; object-position:center 18%; opacity:.32; filter:brightness(1.02) saturate(1.05); -webkit-mask-image:linear-gradient(to left, black 55%, transparent); mask-image:linear-gradient(to left, black 55%, transparent); pointer-events:none}
+      .saldo-chip{display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:var(--gold-soft); padding:4px 12px; font-size:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-text)}
       .saldo-chip i{width:8px; height:8px; border-radius:50%; background:var(--gold)}
-      .hero-bar{height:12px; border-radius:999px; background:rgb(255 255 255 / .2); overflow:hidden}
+      .hero-bar{height:12px; border-radius:999px; background:rgb(242 247 242 / .25); overflow:hidden}
       .hero-bar i{display:block; height:100%; border-radius:999px; background:var(--gold)}
-      .nav{position:fixed; left:0; right:0; bottom:0; z-index:40; border-top:1px solid var(--border); background:var(--surface); padding-bottom:env(safe-area-inset-bottom); display:none}
+      .nav{position:fixed; left:0; right:0; bottom:0; z-index:40; border-top:1px solid var(--border); background:rgb(242 247 242 / .96); backdrop-filter:blur(8px); padding-bottom:env(safe-area-inset-bottom); display:none}
       .nav.on{display:block}
       .nav-in{margin:0 auto; max-width:672px; display:grid; grid-template-columns:repeat(6,1fr)}
       .nav-in.simple{grid-template-columns:repeat(3,1fr)}
@@ -215,7 +228,7 @@
       .nav button.on .ni{background:var(--accent-soft)}
       .nav button svg{width:24px; height:24px}
       /* folhas e diálogos */
-      .bk{display:none; position:fixed; inset:0; z-index:60; background:rgb(0 0 0 / .5); align-items:flex-end; justify-content:center}
+      .bk{display:none; position:fixed; inset:0; z-index:60; background:rgb(20 35 26 / .5); align-items:flex-end; justify-content:center}
       .bk.show{display:flex}
       .bk.center{align-items:center; padding:16px}
       .sheet{width:100%; max-width:512px; max-height:92dvh; overflow-y:auto; border-radius:24px 24px 0 0; background:var(--surface); color:var(--text); padding:20px 20px 32px; animation:lm-fade-up .3s ease both}
@@ -227,19 +240,19 @@
       .chat-list{display:flex; flex-direction:column; gap:12px; padding-bottom:96px}
       .chat-msg{max-width:88%; border-radius:24px; padding:12px 16px; font-size:18px; line-height:1.45}
       .chat-msg.me{align-self:flex-end; background:var(--accent); color:var(--accent-text)}
-      .chat-msg.lib{align-self:flex-start; background:var(--surface); color:var(--text); box-shadow:var(--shadow-card)}
+      .chat-msg.lib{align-self:flex-start; background:var(--surface); border:1px solid var(--border); color:var(--text); box-shadow:var(--shadow-card)}
       .chat-form{position:sticky; bottom:80px; display:flex; align-items:center; gap:8px}
       /* foto da notinha: câmera pequena e discreta, estilo WhatsApp,
          do ladinho do microfone — nada de botão grande chamando atenção */
       .receipt-cam-btn{display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; background:transparent; color:var(--dim)}
       .receipt-cam-btn:active{background:var(--surface-alt)}
-      .receipt-cam-btn.on-dark{color:rgb(255 255 255 / .8)}
-      .receipt-cam-btn.on-dark:active{background:rgb(255 255 255 / .12)}
-      .receipt-bk{display:none; position:fixed; inset:0; z-index:85; background:rgb(0 0 0 / .55); align-items:flex-end; justify-content:center}
+      .receipt-cam-btn.on-dark{color:var(--dim)}
+      .receipt-cam-btn.on-dark:active{background:var(--surface-alt)}
+      .receipt-bk{display:none; position:fixed; inset:0; z-index:85; background:rgb(20 35 26 / .5); align-items:flex-end; justify-content:center}
       .receipt-bk.show{display:flex}
       .receipt-sheet{width:100%; max-width:512px; max-height:92dvh; overflow-y:auto; border-radius:24px 24px 0 0; background:var(--surface); color:var(--text); padding:20px 20px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); animation:lm-fade-up .3s ease both}
       @media (min-width:640px){ .receipt-bk{align-items:center; padding:16px} .receipt-sheet{border-radius:24px} }
-      .receipt-loading{display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:88; align-items:center; gap:10px; border-radius:999px; background:var(--liberty-deep); color:#fff; padding:12px 20px; font-weight:800; box-shadow:var(--shadow-pop); pointer-events:none; max-width:92vw; text-align:center}
+      .receipt-loading{display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:88; align-items:center; gap:10px; border-radius:999px; background:var(--accent); color:#fff; padding:12px 20px; font-weight:800; box-shadow:var(--shadow-pop); pointer-events:none; max-width:92vw; text-align:center}
       .receipt-loading.show{display:flex}
       .receipt-spin{width:20px; height:20px; flex:none; border-radius:50%; border:3px solid rgb(255 255 255 / .3); border-top-color:var(--gold); animation:lm-spin .8s linear infinite}
       @keyframes lm-spin{to{transform:rotate(360deg)}}
@@ -247,34 +260,57 @@
       .eq i{width:4px; border-radius:2px; background:var(--accent); transform-origin:center bottom; animation:lm-eq .72s ease-in-out infinite}
       .eq i:nth-child(2){animation-delay:.12s} .eq i:nth-child(3){animation-delay:.24s}
       /* gasto rápido avulso */
-      #gx{position:fixed; inset:0; z-index:70; background:#070d0a; color:#fff; overflow-y:auto; display:none}
+      #gx{position:fixed; inset:0; z-index:70; background:var(--bg); color:var(--text); overflow-y:auto; display:none}
       #gx.show{display:block}
       .gx-in{position:relative; margin:0 auto; width:100%; max-width:448px; min-height:100dvh; display:flex; flex-direction:column; padding:20px 20px 24px}
-      .gx-pill{display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:rgb(255 255 255 / .1); padding:6px 12px; font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:rgb(255 255 255 / .85)}
+      .gx-pill{display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:var(--gold-soft); padding:6px 12px; font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--gold-text)}
       .gx-bust{position:relative; margin:16px auto 0; width:160px; flex:none; animation:lm-hero 1.4s ease both}
-      .gx-bust .glow{position:absolute; inset:0; transform:scale(1.1); border-radius:50%; background:rgb(52 211 153 / .25); filter:blur(24px)}
-      .gx-bust img{position:relative; width:160px; height:160px; border-radius:50%; object-fit:cover; object-position:top; box-shadow:0 0 55px rgb(16 185 129 / .45); outline:1px solid rgb(110 231 183 / .3)}
-      .gx-toggle{display:grid; grid-template-columns:1fr 1fr; gap:4px; border-radius:999px; background:rgb(255 255 255 / .1); padding:4px}
-      .gx-toggle button{border-radius:999px; padding:10px; font-weight:800; color:rgb(255 255 255 / .6)}
-      .gx-toggle button.out-on{background:#ef4444; color:#fff}
-      .gx-toggle button.in-on{background:#10b981; color:#032117}
+      .gx-bust .glow{position:absolute; inset:0; transform:scale(1.1); border-radius:50%; background:rgb(245 185 66 / .35); filter:blur(24px)}
+      .gx-bust img{position:relative; width:160px; height:160px; border-radius:50%; object-fit:cover; object-position:top; filter:brightness(1.05); box-shadow:var(--shadow-pop); outline:4px solid var(--surface)}
+      .gx-toggle{display:grid; grid-template-columns:1fr 1fr; gap:4px; border-radius:999px; background:var(--surface-alt); padding:4px}
+      .gx-toggle button{border-radius:999px; padding:10px; font-weight:800; color:var(--dim)}
+      .gx-toggle button.out-on{background:var(--danger); color:#fff}
+      .gx-toggle button.in-on{background:var(--accent); color:#fff}
       .gx-amount{text-align:center; font-size:48px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15; overflow-wrap:break-word; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
-      .gx-amount.zero{color:rgb(255 255 255 / .35)}
-      .gx-fieldbox{display:flex; align-items:center; gap:8px; border-radius:16px; border:1px solid rgb(255 255 255 / .12); background:rgb(255 255 255 / .07); padding:0 16px}
-      .gx-fieldbox:focus-within{border-color:rgb(52 211 153 / .7)}
-      .gx-fieldbox input{flex:1; min-width:0; background:transparent; border:none; padding:14px 0; font-size:16px; font-weight:600; color:#fff; outline:none}
-      .gx-fieldbox input::placeholder{color:rgb(255 255 255 / .35)}
-      .gx-catfield{width:100%; display:flex; align-items:center; justify-content:space-between; border-radius:16px; border:1px solid rgb(255 255 255 / .12); background:rgb(255 255 255 / .07); padding:14px 16px; font-size:16px; font-weight:600; color:#fff; text-align:left}
-      .gx-catfield .ph{color:rgb(255 255 255 / .35)}
+      .gx-amount.zero{color:#7e9a88}
+      .gx-fieldbox{display:flex; align-items:center; gap:8px; border-radius:16px; border:1px solid var(--border); background:var(--surface); padding:0 16px}
+      .gx-fieldbox:focus-within{border-color:var(--accent)}
+      .gx-fieldbox input{flex:1; min-width:0; background:transparent; border:none; padding:14px 0; font-size:16px; font-weight:600; color:var(--text); outline:none}
+      .gx-fieldbox input::placeholder{color:#5a7263}
+      .gx-catfield{width:100%; display:flex; align-items:center; justify-content:space-between; border-radius:16px; border:1px solid var(--border); background:var(--surface); padding:14px 16px; font-size:16px; font-weight:600; color:var(--text); text-align:left}
+      .gx-catfield .ph{color:#5a7263}
       .gx-pad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
-      .gx-pad button{display:grid; place-items:center; height:56px; border-radius:16px; background:rgb(255 255 255 / .06); font-size:24px; font-weight:800; color:#fff; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
-      .gx-pad button:active{background:rgb(255 255 255 / .16); transform:none}
-      .gx-save{width:100%; border-radius:16px; padding:16px; font-size:18px; font-weight:800; background:#10b981; color:#032117}
+      .gx-pad button{display:grid; place-items:center; height:56px; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); font-size:24px; font-weight:800; color:var(--text); touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+      .gx-pad button:active{background:var(--accent-soft); transform:none}
+      .gx-save{width:100%; border-radius:16px; padding:16px; font-size:18px; font-weight:800; background:var(--accent); color:#fff}
       .gx-save[disabled]{opacity:.6}
-      .dark-inp{width:100%; border-radius:16px; border:1px solid rgb(255 255 255 / .15); background:rgb(255 255 255 / .07); padding:14px 16px; font-size:16px; font-weight:600; color:#fff; outline:none}
-      .dark-inp::placeholder{color:rgb(255 255 255 / .35)}
-      .dark-inp:focus{border-color:rgb(52 211 153 / .7)}
-      #toast{position:fixed; left:50%; transform:translateX(-50%) translateY(16px); bottom:calc(92px + env(safe-area-inset-bottom)); z-index:90; background:var(--liberty-deep); color:#fff; padding:11px 18px; border-radius:999px; font-size:14.5px; font-weight:700; opacity:0; pointer-events:none; transition:.3s; box-shadow:var(--shadow-pop); max-width:92vw; text-align:center}
+      .dark-inp{width:100%; border-radius:16px; border:1px solid var(--border); background:var(--surface); padding:14px 16px; font-size:16px; font-weight:600; color:var(--text); outline:none}
+      .dark-inp::placeholder{color:#5a7263}
+      .dark-inp:focus{border-color:var(--accent)}
+      /* permissões iniciais do APK: passo a passo simples por cima do
+         app, só na primeira abertura depois do login */
+      #initialPermissions{position:fixed; inset:0; z-index:95; display:flex; overflow-y:auto; background:rgb(20 35 26 / .5); padding:20px 16px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+      .initial-permissions-card{width:100%; max-width:448px; margin:auto; border-radius:28px; background:var(--surface); color:var(--text); padding:24px; box-shadow:var(--shadow-pop)}
+      .initial-permissions-progress{display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:800; color:var(--dim)}
+      .initial-permissions-bar{height:8px; margin-top:10px; overflow:hidden; border-radius:999px; background:var(--surface-alt)}
+      .initial-permissions-bar>i{display:block; height:100%; border-radius:999px; background:var(--accent); transition:width .35s ease}
+      .initial-permissions-icon{display:grid; place-items:center; width:64px; height:64px; margin-top:24px; border-radius:999px; background:var(--accent-soft); color:var(--accent)}
+      .initial-permissions-icon svg{width:32px; height:32px}
+      .initial-permissions-title{margin-top:16px; font-size:28px; line-height:1.2; font-weight:900; letter-spacing:-.02em}
+      .initial-permissions-title:focus{outline:none}
+      .initial-permissions-text{margin-top:10px; font-size:18px; line-height:1.55; font-weight:600; color:var(--dim)}
+      .initial-permissions-steps{display:flex; flex-direction:column; gap:8px; margin:18px 0 0; padding:0; list-style:none; color:var(--dim); line-height:1.55; font-weight:600}
+      .initial-permissions-message{margin-top:18px; border-radius:16px; background:var(--warn-soft); padding:12px 16px; font-weight:700; line-height:1.5; color:var(--text)}
+      .initial-permissions-actions{display:flex; flex-direction:column; gap:10px; margin-top:24px}
+      .initial-permissions-primary{width:100%; padding:16px; font-size:18px}
+      .initial-permissions-skip{width:100%; padding:16px; font-size:18px}
+      .initial-permissions-summary{display:flex; flex-direction:column; gap:10px; margin:20px 0 0; padding:0; list-style:none}
+      .initial-permissions-summary li{display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:var(--bg); padding:14px 16px}
+      .initial-permissions-summary .state{display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--warn-soft); color:var(--warn)}
+      .initial-permissions-summary .state.ok{background:var(--accent-soft); color:var(--accent)}
+      .initial-permissions-summary b{display:block; font-size:17px}
+      .initial-permissions-summary span{display:block; margin-top:2px; font-weight:700; color:var(--dim); line-height:1.45}
+      #toast{position:fixed; left:50%; transform:translateX(-50%) translateY(16px); bottom:calc(92px + env(safe-area-inset-bottom)); z-index:90; background:var(--accent); color:#fff; padding:11px 18px; border-radius:999px; font-size:14.5px; font-weight:700; opacity:0; pointer-events:none; transition:.3s; box-shadow:var(--shadow-pop); max-width:92vw; text-align:center}
       #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
       /* animações (theme.css do app principal) */
       @keyframes lm-fade-up{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)}}
@@ -374,8 +410,8 @@
       </div>
       <div class="l-body">
         <span class="logo-slot l-logo" data-logo="76"></span>
-        <h1 style="margin-top:12px; text-align:center; font-size:30px; font-weight:900; letter-spacing:-.02em">Liberty<span style="color:var(--liberty-bright)">Money</span><span style="color:var(--gold)">.IA</span></h1>
-        <p id="loginSub" style="margin-top:4px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85)"></p>
+        <h1 style="margin-top:12px; text-align:center; font-size:30px; font-weight:900; letter-spacing:-.02em">Liberty<span style="color:var(--liberty-bright)">Money</span><span style="color:var(--gold-text)">.IA</span></h1>
+        <p id="loginSub" style="margin-top:4px; text-align:center; font-weight:600; color:var(--dim)"></p>
         <div class="l-card">
           <div class="l-tabs" role="tablist" aria-label="Entrar ou criar conta">
             <button id="tabEntrar" type="button" role="tab">Entrar</button>
@@ -390,7 +426,7 @@
               <label class="lbl" for="lfEmail">E-mail</label>
               <input class="inp" id="lfEmail" type="email" autocomplete="email" inputmode="email" placeholder="nome@exemplo.com" />
             </div>
-            <div>
+            <div id="lfPassWrap">
               <label class="lbl" for="lfPass">Senha</label>
               <div style="position:relative">
                 <input class="inp" id="lfPass" type="password" autocomplete="current-password" placeholder="Sua senha" style="padding-right:56px" />
@@ -406,10 +442,43 @@
             <button class="btn btn-acc" id="loginSubmit" type="submit" style="padding:14px; font-size:18px">Entrar no app</button>
           </form>
           <button type="button" id="loginForgot" style="margin-top:12px; width:100%; text-align:center; font-weight:700; color:var(--accent); text-decoration:underline; min-height:44px">Esqueci minha senha</button>
+          <button type="button" id="loginBackForgot" style="display:none; margin-top:12px; width:100%; text-align:center; font-weight:700; color:var(--accent); text-decoration:underline; min-height:44px">Lembrei a senha — voltar para entrar</button>
         </div>
         <p class="l-note"><span data-icon="lock"></span><span>Seus dados ficam guardados na sua conta, na nuvem — não neste aparelho. Sem entrar, o app não mostra nada; entrou, está tudo lá.</span></p>
-        <p class="l-note"><span data-icon="mail"></span><span>Guarde bem sua senha: ela é a chave dos seus dados e não dá para recuperar por e-mail. Sua senha fica guardada de forma segura no servidor da sua conta — nunca escrita neste aparelho.</span></p>
-        <button type="button" id="loginReplay" style="margin-top:16px; align-self:center; font-weight:700; color:rgb(255 255 255 / .8); text-decoration:underline">Ver a apresentação de novo</button>
+        <p class="l-note"><span data-icon="mail"></span><span>Guarde bem sua senha: ela é a chave dos seus dados. Se esquecer, dá para criar uma nova pelo link que mandamos para o seu e-mail. Sua senha fica guardada de forma segura no servidor da sua conta — nunca escrita neste aparelho.</span></p>
+        <button type="button" id="loginReplay" style="margin-top:16px; align-self:center; font-weight:700; color:var(--accent); text-decoration:underline; min-height:44px">Ver a apresentação de novo</button>
+        <button type="button" id="loginPrivacy" style="align-self:center; font-weight:700; color:var(--accent); text-decoration:underline; min-height:44px">Política de privacidade</button>
+      </div>
+    </section>
+
+    <!-- ============ SENHA NOVA (link do e-mail) ============ -->
+    <section id="recovery" class="screen" aria-label="Criar senha nova">
+      <div class="doodles-slot" data-doodles="light"></div>
+      <div class="l-body" style="justify-content:center">
+        <span class="logo-slot l-logo" data-logo="76" style="margin-top:0"></span>
+        <h1 style="margin-top:12px; text-align:center; font-size:30px; font-weight:900; letter-spacing:-.02em">Liberty<span style="color:var(--liberty-bright)">Money</span><span style="color:var(--gold-text)">.IA</span></h1>
+        <p id="recoverySub" style="margin-top:4px; text-align:center; font-weight:600; color:var(--dim)"></p>
+        <div class="l-card" style="margin-top:24px">
+          <div id="recoveryExpired" style="display:none">
+            <p style="font-weight:600">O link do e-mail vale por pouco tempo e esse já venceu. Sem problema: volte para a tela de entrar, toque em “Esqueci minha senha” e peça um link novo.</p>
+            <button type="button" id="recoveryBack" class="btn btn-acc" style="margin-top:16px; width:100%; padding:14px; font-size:18px">Voltar para entrar</button>
+          </div>
+          <form id="recoveryForm" novalidate style="display:flex; flex-direction:column; gap:16px">
+            <div>
+              <label class="lbl" for="rfPass">Senha nova</label>
+              <div style="position:relative">
+                <input class="inp" id="rfPass" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres" style="padding-right:56px" />
+                <button type="button" id="rfEye" aria-label="Mostrar a senha" aria-pressed="false" style="position:absolute; top:50%; right:4px; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:44px; border-radius:999px; color:var(--dim)"></button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="rfConfirm">Digite a senha nova de novo</label>
+              <input class="inp" id="rfConfirm" type="password" autocomplete="new-password" placeholder="A mesma senha" />
+            </div>
+            <p class="ferr" id="recoveryErr" style="display:none; margin:0"></p>
+            <button class="btn btn-acc" id="recoverySubmit" type="submit" style="padding:14px; font-size:18px">Salvar a senha nova</button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -419,12 +488,12 @@
       <div class="l-body">
         <span class="logo-slot l-logo" data-logo="76"></span>
         <h1 style="margin-top:12px; text-align:center; font-size:28px; font-weight:900; letter-spacing:-.02em">Falta um passo para a nuvem funcionar</h1>
-        <p style="margin-top:8px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.5">Seus dados ficam guardados na sua conta do Supabase, ligados ao seu e-mail. Para isso, o banco precisa das tabelas do app — e elas são criadas colando um código pronto lá no painel, <strong style="color:var(--gold)">uma vez só</strong>. Leva uns 2 minutos e você não precisa entender de código.</p>
+        <p style="margin-top:8px; text-align:center; font-weight:600; color:var(--dim); line-height:1.5">Seus dados ficam guardados na sua conta do Supabase, ligados ao seu e-mail. Para isso, o banco precisa das tabelas do app — e elas são criadas colando um código pronto lá no painel, <strong style="color:var(--gold-text)">uma vez só</strong>. Leva uns 2 minutos e você não precisa entender de código.</p>
         <ol style="margin-top:20px; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px">
-          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">1</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Toque no botão dourado abaixo para abrir o SQL Editor do seu projeto no Supabase (entre com a sua conta, se ele pedir).</span></li>
-          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">2</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Volte aqui, toque em “Copiar o código” e cole o código lá na área grande de texto.</span></li>
-          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">3</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Toque em “Run” (Executar), no canto da tela do Supabase. Vai aparecer um aviso de sucesso.</span></li>
-          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:rgb(255 255 255 / .06); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">4</span><span style="padding-top:4px; font-weight:600; color:rgb(255 255 255 / .9)">Volte para cá e toque em “Já fiz — verificar agora”.</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">1</span><span style="padding-top:4px; font-weight:600; color:var(--text)">Toque no botão dourado abaixo para abrir o SQL Editor do seu projeto no Supabase (entre com a sua conta, se ele pedir).</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">2</span><span style="padding-top:4px; font-weight:600; color:var(--text)">Volte aqui, toque em “Copiar o código” e cole o código lá na área grande de texto.</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">3</span><span style="padding-top:4px; font-weight:600; color:var(--text)">Toque em “Run” (Executar), no canto da tela do Supabase. Vai aparecer um aviso de sucesso.</span></li>
+          <li style="display:flex; align-items:flex-start; gap:12px; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); padding:16px"><span style="display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:999px; background:var(--gold); font-weight:900; color:#3a2a00">4</span><span style="padding-top:4px; font-weight:600; color:var(--text)">Volte para cá e toque em “Já fiz — verificar agora”.</span></li>
         </ol>
         <a href="https://supabase.com/dashboard/project/udrovpxnefzedwetmipn/sql/new" target="_blank" rel="noreferrer" class="btn btn-gold" style="margin-top:20px; width:100%; padding:16px; font-size:18px; text-decoration:none">Abrir o SQL Editor do meu projeto</a>
         <section class="l-card" style="margin-top:20px">
@@ -432,11 +501,11 @@
             <h2 style="font-size:16px; font-weight:800">O código — é só colar, sem mudar nada</h2>
             <button type="button" id="cloudCopy" class="btn" style="flex:none; border-radius:999px; background:var(--accent-soft); padding:8px 16px; font-size:14px; font-weight:800; color:var(--gold-text)">Copiar o código</button>
           </div>
-          <pre id="cloudSql" tabindex="0" aria-label="Código SQL de preparação da nuvem" style="margin-top:12px; max-height:224px; overflow:auto; border-radius:12px; background:rgb(0 0 0 / .5); padding:12px; font-family:ui-monospace,monospace; font-size:11px; line-height:1.6; color:rgb(255 255 255 / .85); white-space:pre-wrap; word-break:break-word"></pre>
+          <pre id="cloudSql" tabindex="0" aria-label="Código SQL de preparação da nuvem" style="margin-top:12px; max-height:224px; overflow:auto; border-radius:12px; background:var(--surface-alt); padding:12px; font-family:ui-monospace,monospace; font-size:11px; line-height:1.6; color:var(--dim); white-space:pre-wrap; word-break:break-word"></pre>
         </section>
         <button type="button" id="cloudVerify" class="btn btn-acc" style="margin-top:20px; width:100%; padding:16px; font-size:18px">Já fiz — verificar agora</button>
         <p id="cloudMsg" style="display:none; margin-top:12px; border-radius:16px; background:var(--danger-soft); padding:12px 16px; font-weight:600" role="alert"></p>
-        <p style="margin-top:20px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .7)">Isso é uma vez só: quando as tabelas existirem, esta tela nunca mais aparece e seus dados passam a ficar salvos na nuvem, na sua conta.</p>
+        <p style="margin-top:20px; text-align:center; font-size:14px; font-weight:600; color:var(--dim)">Isso é uma vez só: quando as tabelas existirem, esta tela nunca mais aparece e seus dados passam a ficar salvos na nuvem, na sua conta.</p>
       </div>
     </section>
 
@@ -452,7 +521,7 @@
       <div class="gx-in">
         <div style="display:flex; align-items:center; justify-content:space-between">
           <span class="gx-pill"><span data-icon="zap" data-icon-gold="1"></span> Gasto rápido</span>
-          <button type="button" id="gxClose" aria-label="Fechar e abrir o app completo" style="display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:rgb(255 255 255 / .1); color:#fff"></button>
+          <button type="button" id="gxClose" aria-label="Fechar e abrir o app completo" style="display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); color:var(--text)"></button>
         </div>
         <div class="gx-bust" aria-hidden="true"><div class="glow"></div><img src="assets/liberty-hero.webp" alt="" /></div>
         <div id="gxBody" style="display:flex; flex-direction:column; flex:1"></div>
@@ -465,14 +534,104 @@
     <div class="bk center" id="helpBk"><div class="sheet" role="dialog" aria-modal="true" id="helpBox" style="max-width:448px"></div></div>
     <div class="bk center" id="migBk"><div class="sheet" role="dialog" aria-modal="true" id="migBox" style="max-width:448px"></div></div>
 
+    <!-- ============ POLÍTICA DE PRIVACIDADE (v38) ============ -->
+    <div id="privacyScreen" role="dialog" aria-modal="true" aria-label="Política de privacidade" style="display:none; position:fixed; inset:0; z-index:60; flex-direction:column; background:var(--bg); color:var(--text)">
+      <div style="margin:0 auto; width:100%; max-width:672px; display:flex; align-items:center; gap:12px; padding:20px 20px 12px">
+        <h2 style="flex:1; font-size:24px; font-weight:900">Política de privacidade</h2>
+        <button type="button" id="privacyClose" aria-label="Fechar a política de privacidade" style="display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; background:var(--surface-alt); color:var(--text)"></button>
+      </div>
+      <div style="margin:0 auto; width:100%; max-width:672px; flex:1; overflow-y:auto; padding:0 20px 40px">
+        <p style="font-weight:600; color:var(--dim)">LibertyMoney.IA · Última atualização: 15 de dezembro de 2026.</p>
+        <p style="margin-top:12px; line-height:1.6">Esta política explica, em linguagem simples, o que o aplicativo guarda, onde guarda e o que ele não faz com os seus dados.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Resumo em poucas linhas</h3>
+          <p style="margin-top:8px; line-height:1.6">O LibertyMoney.IA guarda seus dados financeiros na sua conta, na nuvem, protegidos pelo seu e-mail e senha — assim você não perde nada ao trocar de celular. Não mostramos anúncios, não usamos rastreadores e não vendemos nem compartilhamos seus dados para propaganda. O app nunca pede a senha do seu banco e não entra na sua conta bancária.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Sua conta e a nuvem</h3>
+          <p style="margin-top:8px; line-height:1.6">Para usar o app você cria uma conta com nome, e-mail e senha. A conta e os dados ficam guardados num serviço de nuvem chamado Supabase, que cuida do banco de dados e da autenticação. A senha é guardada de forma protegida por esse serviço (nunca escrita de um jeito que dê para ler) e não fica salva no seu aparelho. Se você esquecer a senha, dá para criar uma nova pelo link que enviamos para o seu e-mail — é só tocar em “Esqueci minha senha” na tela de entrar.</p>
+          <p style="margin-top:8px; line-height:1.6">Cada conta só enxerga os próprios dados: o banco de dados tem uma trava por usuário, então mesmo que alguém tenha o aplicativo instalado, não consegue ver os lançamentos de outra pessoa. Tudo o que viaja entre o app e a nuvem vai criptografado (HTTPS).</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">O que fica guardado na sua conta</h3>
+          <p style="margin-top:8px; line-height:1.6">Guardamos só o que você anota e o que o app precisa para funcionar:</p>
+          <ul style="margin-top:8px; padding-left:20px; line-height:1.6; list-style:disc">
+            <li>Nome e e-mail da conta;</li>
+            <li>Renda mensal e dia do salário;</li>
+            <li>Lançamentos (gastos e entradas), com valor, descrição, categoria, data e forma de pagamento;</li>
+            <li>Contas fixas e parcelas, metas, limites saudáveis de gasto e avisos desses limites;</li>
+            <li>Preferências do app, como o modo simples.</li>
+          </ul>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Microfone e voz</h3>
+          <p style="margin-top:8px; line-height:1.6">O microfone só funciona quando você toca nele, para anotar um gasto falando ou perguntar à assistente Liberty. Quem transforma a fala em texto é o reconhecimento de voz do próprio aparelho/sistema (por exemplo, o serviço de voz do Google no Android), que pode processar a fala fora do celular, conforme as regras desse serviço. O LibertyMoney.IA não guarda gravação nenhuma da sua voz — só o texto entendido, que vira lançamento ou pergunta dentro do app.</p>
+          <p style="margin-top:8px; line-height:1.6">A voz da Liberty falando com você é opcional e desligada por padrão: ela só fala se você ligar o “Conversar por áudio”. Por padrão ela usa uma voz do próprio aparelho, e o texto falado não sai do celular; se você escolher uma voz online nos Ajustes, o texto falado é enviado ao provedor dessa voz para virar som.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Câmera e foto da notinha</h3>
+          <p style="margin-top:8px; line-height:1.6">Se você tocar no botão de câmera, pode fotografar a notinha de um gasto para o app ler o valor e os itens. A leitura acontece dentro do próprio celular: a foto não é enviada para servidor nenhum e não fica guardada no app. Só entra na sua conta o gasto que você conferir e confirmar na tela.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Assistente Liberty</h3>
+          <p style="margin-top:8px; line-height:1.6">Quando você faz uma pergunta à Liberty, a pergunta e um resumo dos números do seu mês (renda, gastos por categoria, contas, metas e fatura) são enviados a um serviço de inteligência artificial para montar a resposta. É só isso: a assistente não recebe sua senha nem dados do seu banco. Mesmo assim, não escreva senhas ou dados bancários nas perguntas.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">O que o app NÃO faz</h3>
+          <ul style="margin-top:8px; padding-left:20px; line-height:1.6; list-style:disc">
+            <li>Não lê as notificações do seu celular — nem as do banco, nem as de nenhum outro aplicativo;</li>
+            <li>Não acessa sua conta do banco, não pede senha ou código do banco e não movimenta dinheiro;</li>
+            <li>Não mostra anúncios e não usa rastreadores nem análise de uso (analytics);</li>
+            <li>Não vende, aluga nem compartilha seus dados para propaganda;</li>
+            <li>Não lê seus contatos, suas mensagens nem suas outras fotos e arquivos.</li>
+          </ul>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Backup (cópia de segurança)</h3>
+          <p style="margin-top:8px; line-height:1.6">O backup é um arquivo que você baixa quando quer, em Ajustes → Backup e seus dados, e guarda onde quiser. O app não envia esse arquivo para lugar nenhum sozinho. Quem tiver o arquivo do backup consegue ver os dados dele — guarde num lugar seguro.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Apagar seus dados e seus direitos</h3>
+          <p style="margin-top:8px; line-height:1.6">Você pode apagar todos os dados em Ajustes → Backup e seus dados → Apagar todos os dados, ou apagar a conta inteira (nome, e-mail, senha e todos os dados) em Ajustes → Conta → Apagar minha conta e meus dados. Apagou, acabou: não fica cópia escondida para recuperar depois — por isso o backup é importante se você quiser guardar uma cópia antes.</p>
+          <p style="margin-top:8px; line-height:1.6">Pela Lei Geral de Proteção de Dados (LGPD), você tem direito de acessar, corrigir, exportar (pelo backup) e apagar seus dados — tudo isso dá para fazer dentro do próprio app, sem precisar pedir para ninguém.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Crianças</h3>
+          <p style="margin-top:8px; line-height:1.6">O app não é dirigido a crianças e não coleta dados de crianças.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Permissões do Android</h3>
+          <p style="margin-top:8px; line-height:1.6">O aplicativo pode pedir estas permissões, sempre explicando o motivo na tela:</p>
+          <ul style="margin-top:8px; padding-left:20px; line-height:1.6; list-style:disc">
+            <li>Internet — para falar com a sua conta na nuvem;</li>
+            <li>Microfone — só quando você toca para falar com o app;</li>
+            <li>Câmera e fotos — só quando você toca para fotografar a notinha;</li>
+            <li>Atalho na tela inicial — só para criar o botão “Gasto rápido”, se você pedir.</li>
+          </ul>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Mudanças nesta política</h3>
+          <p style="margin-top:8px; line-height:1.6">Se esta política mudar, a nova versão aparece aqui e na página pública da política, com a data atualizada. Se um dia o app passar a coletar algo novo, isso será explicado antes, em linguagem simples.</p>
+          <h3 style="margin-top:24px; font-size:18px; font-weight:800">Fale com a gente</h3>
+          <p style="margin-top:8px; line-height:1.6">Dúvidas sobre privacidade: fale com o responsável pelo aplicativo pelo mesmo canal em que você o recebeu. Quando o app for publicado na Google Play, o e-mail de suporte ficará informado na ficha do app.</p>
+        <button type="button" id="privacyDone" class="btn btn-acc" style="margin-top:32px; width:100%; padding:14px; font-size:18px">Entendi, voltar</button>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
     <script>
     'use strict';
     /* =====================================================================
-       LibertyMoney.IA — versão instalável (PWA v34)
-       Porte fiel do app principal (base v59 — client/src/App.tsx,
+       LibertyMoney.IA — versão instalável (PWA v40)
+       Porte fiel do app principal (base v66 — client/src/App.tsx,
        QuickExpense.tsx, lib.ts e libertyFinance.ts): mesmas telas, mesmos
-       textos e mesmos comportamentos. v34: + foto da notinha — câmera
+       textos e mesmos comportamentos. v40: tom visual meio-termo
+       em todas as telas (correção do usuário em 15/12/2026: o
+       fundo menta clarinho da v39 ficou "MT claro, um pouco mais
+       escuro"; o escuro antigo era "MT triste") — fundo
+       verde-acinzentado médio-claro #d9e6dc, cartões branco
+       esverdeado suave #f2f7f2 com sombra leve, cartão de
+       destaque/cabeçalho em verde Liberdade profundo
+       #14532d → #1b6b3a com texto claro, texto principal #14231a
+       e secundário #47604f, tocha/destaques dourados mantidos e
+       papel de parede de dinheiro bem sutil. Tema sempre neste
+       tom, mesmo com o celular no modo escuro. Nenhuma função
+       mudou. v38: remoção completa da
+       leitura de notificações bancárias (decisão do usuário em
+       15/12/2026) — sem etapa de "Acesso a notificações" nas
+       permissões do primeiro acesso (ficam só microfone e
+       câmera/fotos), sem seção "Anotar sozinho pelo banco" nos
+       Ajustes, sem parser/fila/ponte de notificações e sem essa
+       parte na política de privacidade. Registro manual, voz e
+       foto da notinha continuam como estavam. v37: recuperação de senha por
+       e-mail de verdade — “Esqueci minha senha” manda o link do
+       Supabase (mensagem neutra, sem revelar se o e-mail tem conta);
+       ao voltar pelo link, esta página reconhece e mostra a tela de
+       criar a senha nova (link vencido pede um novo). É para cá que o
+       link do e-mail aponta, inclusive para quem usa o APK: troca a
+       senha no navegador e entra no aplicativo com a senha nova.
+       Permissões iniciais do APK: depois do login e já dentro do
+       app, a primeira abertura pede microfone e câmera/fotos num
+       passo a passo simples, com "Agora não" em cada etapa e
+       resumo no fim; na PWA/navegador/iPhone esse fluxo nunca
+       aparece. v34: + foto da notinha — câmera
        pequena e discreta, estilo WhatsApp, ao lado do microfone na
        conversa do Início e no Gasto rápido (nada de botão grande). A
        leitura é no próprio aparelho: no APK, pela ponte nativa
@@ -589,6 +748,7 @@
       message:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
       zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
       lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
       eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
       eyeOff:'<path d="M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>',
       logIn:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
@@ -600,6 +760,7 @@
       backspace:'<path d="M20 5H9L2 12l7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6M18 9l-6 6"/>',
       mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
       bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+      undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
       heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
       alertTri:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
       grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
@@ -631,7 +792,7 @@
       }).join('');
       return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" role="img" aria-label="Logo do LibertyMoney: a tocha dourada da Estátua da Liberdade" style="width:'+size+'px;height:'+size+'px;flex:none;display:block">'
         + '<defs>'
-        + '<linearGradient id="'+idBg+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#07573f"/><stop offset="100%" stop-color="#03382a"/></linearGradient>'
+        + '<linearGradient id="'+idBg+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b6b3a"/><stop offset="100%" stop-color="#14532d"/></linearGradient>'
         + '<linearGradient id="'+idFlame+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffedb0"/><stop offset="45%" stop-color="#ffd34d"/><stop offset="100%" stop-color="#f5a623"/></linearGradient>'
         + '<linearGradient id="'+idGold+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd873"/><stop offset="100%" stop-color="#eda921"/></linearGradient>'
         + '<radialGradient id="'+idGlow+'"><stop offset="0%" stop-color="#ffcf4d" stop-opacity="0.75"/><stop offset="100%" stop-color="#ffcf4d" stop-opacity="0"/></radialGradient>'
@@ -686,7 +847,7 @@
     document.querySelectorAll('.logo-slot').forEach(function(el){ el.innerHTML = libertyLogoSVG(Number(el.getAttribute('data-logo')||52)); });
     document.querySelectorAll('.doodles-slot').forEach(function(el){
       var kind = el.getAttribute('data-doodles');
-      el.innerHTML = moneyDoodlesSVG(kind==='accent' ? 'var(--accent)' : '#ffffff', kind==='accent' ? 0.06 : 0.05);
+      el.innerHTML = moneyDoodlesSVG('var(--liberty-deep)', kind==='accent' ? 0.08 : 0.07);
       el.style.cssText += ';position:absolute;inset:0;pointer-events:none';
       if (el.parentElement) el.parentElement.style.position = el.parentElement.style.position || 'relative';
     });
@@ -724,7 +885,7 @@
     function formatDateBR(iso){ var p=String(iso).split('-'); if (p.length<3) return ''; return p[2].padStart(2,'0')+'/'+p[1].padStart(2,'0')+'/'+p[0]; }
     var EXPENSE_CATEGORIES = ['Alimentação','Mercado','Transporte','Moradia','Saúde','Lazer','Compras','Outros'];
     var INCOME_CATEGORIES = ['Salário','Pix recebido','Vendas','Outros'];
-    var CHART_COLORS = ['#0b6b5c','#f5b942','#2563eb','#db2777','#7c3aed','#ea580c','#0891b2','#65a30d','#475569'];
+    var CHART_COLORS = ['#1b6b3a','#f5b942','#2563eb','#db2777','#7c3aed','#ea580c','#0891b2','#65a30d','#475569'];
 
     /* ================= lib.ts — sons de efeito (WebAudio) ================= */
     var typeAudioCtx = null, lastTickAt = 0, lastUiSoundAt = 0;
@@ -1029,9 +1190,12 @@
     }
     function voiceScore(v){
       var name = (v.name||'').toLowerCase(), score = 0;
+      /* Privacidade primeiro (v37): voz LOCAL do aparelho sempre na
+         frente — o texto falado não sai do celular. Voz online só se
+         a pessoa escolher uma nos Ajustes. */
+      if (v.localService) score += 100;
       if (/natural|neural|premium|enhanced|plus/.test(name)) score += 40;
       if (name.indexOf('google') >= 0) score += 30;
-      if (!v.localService) score += 10;
       if ((v.lang||'').toLowerCase() === 'pt-br') score += 10;
       return score;
     }
@@ -1320,13 +1484,13 @@
       if (!problem) return '';
       if (typeof problem === 'string') return '<p style="margin-top:8px; font-weight:600; color:var(--danger)" role="alert">'+esc(problem)+'</p>';
       var dark = tone === 'dark';
-      var h = '<div role="alert" style="margin-top:8px; border-radius:16px; padding:12px 16px; '+(dark ? 'background:rgb(239 68 68 / .2)' : 'background:var(--surface)')+'">'
-        + '<p style="font-weight:700; line-height:1.5; color:'+(dark ? '#fee2e2' : 'var(--danger)')+'">'+esc(problem.title)+'</p>';
+      var h = '<div role="alert" style="margin-top:8px; border-radius:16px; padding:12px 16px; '+(dark ? 'background:var(--danger-soft)' : 'background:var(--surface)')+'">'
+        + '<p style="font-weight:700; line-height:1.5; color:'+(dark ? 'var(--danger)' : 'var(--danger)')+'">'+esc(problem.title)+'</p>';
       if (problem.steps && problem.steps.length){
-        h += '<ol style="margin:8px 0 0; padding-left:20px; font-size:14px; font-weight:600; line-height:1.6; color:'+(dark ? '#fff' : 'var(--text)')+'">'
+        h += '<ol style="margin:8px 0 0; padding-left:20px; font-size:14px; font-weight:600; line-height:1.6; color:'+(dark ? 'var(--text)' : 'var(--text)')+'">'
           + problem.steps.map(function(step){ return '<li>'+esc(step)+'</li>'; }).join('') + '</ol>';
       }
-      h += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:'+(dark ? 'rgb(255 255 255 / .6)' : 'var(--dim)')+'">Escrever funciona igual — é só digitar.</p></div>';
+      h += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:'+(dark ? 'var(--dim)' : 'var(--dim)')+'">Escrever funciona igual — é só digitar.</p></div>';
       return h;
     }
     /* Junta o que já ficou pronto com o que ainda está sendo
@@ -1803,6 +1967,347 @@
     function isExpenseStatement(raw){ var normalized = normalizeText(raw); if (!normalized || normalized.indexOf('?') >= 0) return false; if (QUESTION_START.test(normalized)) return false; return EXPENSE_VERBS.test(normalized); }
     function expenseFromPhrase(raw, now){ if (!isExpenseStatement(raw)) return null; var parsed = parseNaturalPhrase(raw, now); if (parsed.amountCents === null) return null; return parsed; }
     function expenseConfirmationText(entry){ var base = entry.description + ' — ' + fmtBRL(entry.amountCents || 0) + ' · ' + entry.category; var creditNote = entry.kind === 'despesa' && entry.paymentMethod === 'credito' ? ' · Crédito — fatura de ' + monthNameShortLocal(shiftMonth(entry.entryDate.slice(0, 7), 1)) : ''; var dateNote = entry.entryDate !== todayISO() ? ' · ' + formatDateBR(entry.entryDate) : ''; return base + creditNote + dateNote; }
+    /* Ponte nativa do APK (só para microfone/câmera/fotos nas
+       permissões iniciais; voz e OCR têm as próprias pontes). */
+    function libertyNativeBridge(){
+      if (typeof window === 'undefined') return null;
+      var bridge = window.LibertyBridge;
+      return bridge && (typeof bridge === 'object' || typeof bridge === 'function') ? bridge : null;
+    }
+    function initialPermissionsStatus(){
+      var status = { microphone:false, camera:false, photos:false };
+      try{
+        var b = libertyNativeBridge();
+        if (b && typeof b.getInitialPermissionsStatus === 'function'){
+          var raw = b.getInitialPermissionsStatus();
+          var parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (parsed && typeof parsed === 'object'){
+            status.microphone = parsed.microphone === true;
+            status.camera = parsed.camera === true;
+            status.photos = parsed.photos === true;
+          }
+        }
+      }catch(e){}
+      return status;
+    }
+    /* ---------- Permissões iniciais do APK (microfone e câmera/fotos) ----------
+       Só dentro do aplicativo Android (ponte LibertyBridge presente),
+       depois do login e já dentro do app. Na PWA de verdade, no
+       navegador e no iPhone, este fluxo nunca aparece e nenhuma
+       permissão é fingida. A marca é deste aparelho, não da conta:
+       fechar no meio retoma na mesma etapa; terminar — liberando ou
+       tocando "Agora não" até o fim — nunca mostra de novo, mesmo se
+       alguma permissão continuar faltando ou for tirada depois. */
+    var INITIAL_PERMISSIONS_KEY = 'liberty-initial-permissions-v1';
+    var INITIAL_PERMISSION_STEPS = ['microphone','cameraPhotos'];
+    var initialPermissionsState = {
+      active:false, queue:[], step:null, message:'', busy:false,
+      waitingKind:null, waitingSince:0, timer:null, summarySig:'',
+      onFocus:null, onVisibility:null
+    };
+    function initialPermissionGranted(step, status){
+      status = status || initialPermissionsStatus();
+      if (step === 'microphone') return status.microphone === true;
+      if (step === 'cameraPhotos') return status.camera === true && status.photos === true;
+      return false;
+    }
+    function readInitialPermissionsSaved(){
+      try{
+        var raw = lsGet(INITIAL_PERMISSIONS_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return {
+          step: (INITIAL_PERMISSION_STEPS.indexOf(parsed.step) >= 0 || parsed.step === 'summary') ? parsed.step : null,
+          done: parsed.done === true
+        };
+      }catch(e){ return null; }
+    }
+    function saveInitialPermissions(step, done){
+      lsSet(INITIAL_PERMISSIONS_KEY, JSON.stringify({
+        step: step,
+        done: done === true
+      }));
+    }
+    function initialPermissionsMigrationBlocking(){
+      var bk = $('migBk');
+      if (bk && bk.classList.contains('show')) return true;
+      return !!((typeof migState !== 'undefined' && migState && migState.running)
+        || (typeof migPending !== 'undefined' && migPending));
+    }
+    function initialPermissionDeniedMessage(step){
+      if (step === 'microphone') return 'Tudo bem — o microfone ainda não foi liberado. Você pode tentar de novo ou tocar em “Agora não”.';
+      return 'Tudo bem — a câmera e as fotos ainda não foram liberadas. Você pode tentar de novo ou tocar em “Agora não”.';
+    }
+    function cleanupInitialPermissionsWatchers(){
+      var st = initialPermissionsState;
+      if (st.timer){ clearInterval(st.timer); st.timer = null; }
+      if (st.onFocus) window.removeEventListener('focus', st.onFocus);
+      if (st.onVisibility) document.removeEventListener('visibilitychange', st.onVisibility);
+      st.onFocus = null;
+      st.onVisibility = null;
+    }
+    function hideInitialPermissions(){
+      var st = initialPermissionsState;
+      cleanupInitialPermissionsWatchers();
+      var el = $('initialPermissions');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      st.active = false;
+      st.message = '';
+      st.busy = false;
+      st.waitingKind = null;
+      st.waitingSince = 0;
+      st.summarySig = '';
+      if (document.body) document.body.style.overflow = '';
+    }
+    function advanceInitialPermission(){
+      var st = initialPermissionsState;
+      if (!st.active) return;
+      var status = initialPermissionsStatus();
+      var start = st.queue.indexOf(st.step);
+      var next = null;
+      for (var i = start + 1; i < st.queue.length; i++){
+        if (!initialPermissionGranted(st.queue[i], status)){ next = st.queue[i]; break; }
+      }
+      st.step = next || 'summary';
+      st.message = '';
+      st.busy = false;
+      st.waitingKind = null;
+      st.waitingSince = 0;
+      st.summarySig = '';
+      saveInitialPermissions(st.step, false);
+      renderInitialPermissions();
+    }
+    function initialPermissionsSummarySig(status){
+      return [status.microphone, status.camera, status.photos].join('|');
+    }
+    function checkInitialPermissionGranted(){
+      var st = initialPermissionsState;
+      if (!st.active) return false;
+      var status = initialPermissionsStatus();
+      if (st.step === 'summary'){
+        var sig = initialPermissionsSummarySig(status);
+        if (sig !== st.summarySig) renderInitialPermissions();
+        return false;
+      }
+      if (initialPermissionGranted(st.step, status)){
+        advanceInitialPermission();
+        return true;
+      }
+      return false;
+    }
+    function initialPermissionReturned(){
+      var st = initialPermissionsState;
+      if (!st.active || document.visibilityState === 'hidden') return;
+      if (checkInitialPermissionGranted()) return;
+      if (st.waitingKind === 'settings'
+          && Date.now() - st.waitingSince > 600){
+        st.message = initialPermissionDeniedMessage(st.step);
+        st.busy = false;
+        st.waitingKind = null;
+        st.waitingSince = 0;
+        renderInitialPermissions();
+      }
+    }
+    function startInitialPermissionsWatchers(){
+      var st = initialPermissionsState;
+      cleanupInitialPermissionsWatchers();
+      st.onFocus = initialPermissionReturned;
+      st.onVisibility = function(){
+        if (document.visibilityState === 'visible') initialPermissionReturned();
+      };
+      window.addEventListener('focus', st.onFocus);
+      document.addEventListener('visibilitychange', st.onVisibility);
+      st.timer = setInterval(checkInitialPermissionGranted, 500);
+    }
+    function requestInitialPermission(step){
+      var st = initialPermissionsState;
+      if (!st.active || st.busy) return;
+      if (initialPermissionGranted(step)){
+        advanceInitialPermission();
+        return;
+      }
+      var bridge = libertyNativeBridge();
+      var method = step === 'microphone' ? 'requestMicrophonePermission' : 'requestCameraPhotosPermission';
+      if (!bridge || typeof bridge[method] !== 'function'){
+        st.message = 'Este aparelho não abriu o pedido agora. Você pode tocar em “Agora não” e continuar usando o app.';
+        renderInitialPermissions();
+        return;
+      }
+      var result;
+      try{ result = bridge[method](); }
+      catch(e){ result = 'unsupported'; }
+      if (result === 'granted' || result === true){
+        advanceInitialPermission();
+      } else if (result === 'requested'){
+        st.busy = true;
+        st.waitingKind = 'requested';
+        st.waitingSince = Date.now();
+        st.message = 'O Android vai perguntar agora. É só responder por lá.';
+        renderInitialPermissions();
+      } else if (result === 'settings'){
+        st.busy = true;
+        st.waitingKind = 'settings';
+        st.waitingSince = Date.now();
+        st.message = 'Abrimos as configurações do Android. Libere por lá e volte para cá.';
+        renderInitialPermissions();
+      } else {
+        st.busy = false;
+        st.waitingKind = null;
+        st.message = 'Este aparelho não abriu o pedido agora. Você pode tentar de novo ou tocar em “Agora não”.';
+        renderInitialPermissions();
+      }
+    }
+    /* O Android avisa aqui quando o pedido assíncrono termina. Se a
+       pessoa já tiver pulado a etapa, o aviso atrasado é ignorado. */
+    window.__libertyPermissionResult = function(kind, granted){
+      var st = initialPermissionsState;
+      if (!st.active || kind !== st.step) return;
+      st.busy = false;
+      st.waitingKind = null;
+      st.waitingSince = 0;
+      if (granted === true){
+        advanceInitialPermission();
+      } else {
+        st.message = initialPermissionDeniedMessage(st.step);
+        renderInitialPermissions();
+      }
+    };
+    function finishInitialPermissions(){
+      var st = initialPermissionsState;
+      saveInitialPermissions('summary', true);
+      hideInitialPermissions();
+      if (stage === 'app' && currentTab === 'ajustes') rerenderTab(true);
+      /* Se a migração ficou esperando este passo a passo, ela pode
+         começar agora — nunca ao mesmo tempo. */
+      maybeMigrateLegacy();
+    }
+    function initialPermissionStepHTML(step, status){
+      var B = '<strong style="color:var(--text)">';
+      if (step === 'microphone'){
+        return '<span class="initial-permissions-icon" aria-hidden="true">' + icon('mic', 32) + '</span>'
+          + '<h2 class="initial-permissions-title" tabindex="-1" data-permission-title>Anotar falando</h2>'
+          + '<p class="initial-permissions-text">Libere o ' + B + 'microfone</strong> para anotar um gasto falando, sem precisar digitar. O app só ouve quando você toca no microfone.</p>';
+      }
+      return '<span class="initial-permissions-icon" aria-hidden="true">' + icon('camera', 32) + '</span>'
+        + '<h2 class="initial-permissions-title" tabindex="-1" data-permission-title>Fotografar a notinha</h2>'
+        + '<p class="initial-permissions-text">Libere a ' + B + 'câmera e as fotos</strong> para fotografar a notinha do gasto ou escolher uma foto que já está no celular. A foto é lida no aparelho e não fica guardada.</p>';
+    }
+    function initialPermissionsSummaryHTML(status){
+      function row(ok, title, detail){
+        return '<li><span class="state' + (ok ? ' ok' : '') + '" aria-hidden="true">' + icon(ok ? 'check' : 'bell', 18) + '</span>'
+          + '<div style="min-width:0"><b>' + esc(title) + '</b><span>' + esc(detail) + '</span></div></li>';
+      }
+      var cameraOk = status.camera === true && status.photos === true;
+      var cameraDetail = cameraOk
+        ? 'Liberado'
+        : 'Falta liberar — câmera ' + (status.camera ? 'liberada' : 'faltando') + ', fotos ' + (status.photos ? 'liberadas' : 'faltando') + '.';
+      return '<span class="initial-permissions-icon" aria-hidden="true">' + icon('check', 32) + '</span>'
+        + '<h2 class="initial-permissions-title" tabindex="-1" data-permission-title>Tudo pronto para começar</h2>'
+        + '<p class="initial-permissions-text">Isto é o que ficou liberado neste aparelho. O que faltar, você pode liberar depois nas configurações do Android.</p>'
+        + '<ul class="initial-permissions-summary">'
+        + row(status.microphone, 'Microfone', status.microphone ? 'Liberado' : 'Falta liberar')
+        + row(cameraOk, 'Câmera e fotos', cameraDetail)
+        + '</ul>';
+    }
+    function renderInitialPermissions(){
+      var st = initialPermissionsState;
+      if (!st.active) return;
+      var status = initialPermissionsStatus();
+      if (st.step === 'summary') st.summarySig = initialPermissionsSummarySig(status);
+      var el = $('initialPermissions');
+      if (!el){
+        el = document.createElement('div');
+        el.id = 'initialPermissions';
+        document.body.appendChild(el);
+      }
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      el.setAttribute('aria-label', 'Permissões do LibertyMoney');
+      el.setAttribute('data-permission-step', st.step);
+      var isSummary = st.step === 'summary';
+      var total = Math.max(1, st.queue.length);
+      var position = isSummary ? total : Math.max(1, st.queue.indexOf(st.step) + 1);
+      var pct = Math.round((position / total) * 100);
+      var primary = '';
+      if (!isSummary){
+        var act = st.step === 'microphone' ? 'permission-microphone' : 'permission-camera-photos';
+        var label = st.step === 'microphone' ? 'Liberar o microfone' : 'Liberar câmera e fotos';
+        if (st.busy) label = 'Aguardando o Android…';
+        primary = '<button type="button" class="btn btn-acc initial-permissions-primary" data-act="' + act + '"' + (st.busy ? ' disabled' : '') + '>' + esc(label) + '</button>'
+          + '<button type="button" class="btn btn-alt initial-permissions-skip" data-act="permission-skip">Agora não</button>';
+      } else {
+        primary = '<button type="button" class="btn btn-acc initial-permissions-primary" data-act="permission-finish">Entrar no app</button>';
+      }
+      el.innerHTML = '<div class="initial-permissions-card">'
+        + '<div class="initial-permissions-progress"><span>' + (isSummary ? 'Resumo' : 'Passo ' + position + ' de ' + total) + '</span><span>Permissões</span></div>'
+        + '<div class="initial-permissions-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+        + (isSummary ? initialPermissionsSummaryHTML(status) : initialPermissionStepHTML(st.step, status))
+        + (st.message ? '<p class="initial-permissions-message" role="status">' + esc(st.message) + '</p>' : '')
+        + '<div class="initial-permissions-actions">' + primary + '</div>'
+        + '</div>';
+      var primaryBtn = el.querySelector('[data-act="permission-microphone"], [data-act="permission-camera-photos"]');
+      if (primaryBtn) primaryBtn.addEventListener('click', function(){ requestInitialPermission(st.step); });
+      var skipBtn = el.querySelector('[data-act="permission-skip"]');
+      if (skipBtn) skipBtn.addEventListener('click', advanceInitialPermission);
+      var finishBtn = el.querySelector('[data-act="permission-finish"]');
+      if (finishBtn) finishBtn.addEventListener('click', finishInitialPermissions);
+      var title = el.querySelector('[data-permission-title]');
+      if (title && title.focus){
+        try{ title.focus({ preventScroll:true }); }catch(e){ title.focus(); }
+      }
+    }
+    function maybeShowInitialPermissions(){
+      var st = initialPermissionsState;
+      if (st.active) return true;
+      /* Só no APK, depois do login e já dentro do app — nunca na
+         apresentação, no login, na preparação da nuvem, na migração
+         ou na tela avulsa de Gasto rápido. */
+      if (!libertyNativeBridge() || !session || stage !== 'app') return false;
+      var gx = $('gx');
+      if (gx && gx.classList.contains('show')) return false;
+      if (initialPermissionsMigrationBlocking()) return false;
+      var saved = readInitialPermissionsSaved();
+      if (saved && saved.done) return false;
+      var status = initialPermissionsStatus();
+      var missing = INITIAL_PERMISSION_STEPS.filter(function(step){
+        return !initialPermissionGranted(step, status);
+      });
+      var queue = missing.slice(), step;
+      if (!saved || !saved.step){
+        if (!missing.length){
+          saveInitialPermissions('summary', true);
+          return false;
+        }
+        step = queue[0];
+      } else if (saved.step === 'summary'){
+        step = 'summary';
+      } else if (missing.indexOf(saved.step) >= 0){
+        step = saved.step;
+      } else {
+        /* Fechou no meio e liberou aquela permissão por fora: retoma
+           na próxima que ainda falta, sem voltar às já puladas. */
+        var savedIndex = INITIAL_PERMISSION_STEPS.indexOf(saved.step);
+        step = 'summary';
+        for (var i = 0; i < missing.length; i++){
+          if (INITIAL_PERMISSION_STEPS.indexOf(missing[i]) > savedIndex){ step = missing[i]; break; }
+        }
+      }
+      st.active = true;
+      st.queue = queue;
+      st.step = step;
+      st.message = '';
+      st.busy = false;
+      st.waitingKind = null;
+      st.waitingSince = 0;
+      st.summarySig = '';
+      saveInitialPermissions(st.step, false);
+      if (document.body) document.body.style.overflow = 'hidden';
+      renderInitialPermissions();
+      startInitialPermissionsWatchers();
+      return true;
+    }
+
     /* ---------- Conta fixa / parcelada pela conversa (lib.ts, v50) ----------
        A pessoa também cadastra conta falando ou escrevendo, sem abrir o
        formulário de Contas: "adiciona a conta de luz, 250 reais, vence dia
@@ -2086,6 +2591,8 @@
       if (/user already registered/i.test(msg)) return 'Este e-mail já tem uma conta. Toque em “Entrar” e use a sua senha.';
       if (/email not confirmed/i.test(msg)) return 'Confirme seu e-mail antes de entrar — enviamos um link para você.';
       if (/password should be at least/i.test(msg)) return 'A senha precisa de pelo menos 6 caracteres.';
+      if (/same password|different from the old/i.test(msg)) return 'A senha nova precisa ser diferente da antiga.';
+      if (/otp.*expired|token.*expired|link.*expired/i.test(msg)) return 'Este link já venceu. Peça um link novo em “Esqueci minha senha”.';
       if (/expired|invalid.*token|jwt/i.test(msg) || status === 401) return 'Entre na sua conta para ver seus dados.';
       if (msg) return msg;
       return 'Não consegui falar com o servidor. Confira sua conexão e tente de novo.';
@@ -2215,6 +2722,25 @@
         var s = sessionFromAuth(body);
         if (!s) throw SbError('Entre na sua conta para ver seus dados.', 401);
         return s;
+      });
+    }
+    /* Recuperação de senha por e-mail (v37): o link volta para a
+       página pública do app (esta), que reconhece e mostra a tela de
+       senha nova. A URL precisa estar cadastrada no painel do
+       Supabase (Authentication → URL Configuration → Redirect URLs). */
+    var PASSWORD_RECOVERY_REDIRECT_URL = 'https://2002mika43-cell.github.io/Libertymoney-ia-pwa/';
+    function requestPasswordRecoverySb(email){
+      return sbCall('/auth/v1/recover?redirect_to=' + encodeURIComponent(PASSWORD_RECOVERY_REDIRECT_URL), {
+        method: 'POST',
+        headers: anonHeaders(),
+        body: JSON.stringify({ email: email })
+      });
+    }
+    function updatePasswordSb(accessToken, newPassword){
+      return sbCall('/auth/v1/user', {
+        method: 'PUT',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: newPassword })
       });
     }
     function signOutSb(accessToken){
@@ -2749,7 +3275,13 @@
 
     /* ---------- tela da migração (progresso, escolha, erro) ---------- */
     function migShow(html){ var box = $('migBox'); if (!box) return; box.innerHTML = html; $('migBk').classList.add('show'); }
-    function migHide(){ var bk = $('migBk'); if (bk) bk.classList.remove('show'); }
+    function migHide(){
+      var bk = $('migBk');
+      if (bk) bk.classList.remove('show');
+      /* As permissões iniciais só aparecem depois que a migração sai
+         da tela — nunca por cima dela. */
+      setTimeout(function(){ maybeShowInitialPermissions(); }, 0);
+    }
     function migProgressHTML(step){
       return '<h2 style="font-size:20px; font-weight:900">Trazendo seus dados antigos para a nuvem…</h2>'
         + '<p style="margin-top:8px; color:var(--dim); line-height:1.55">Achei os dados do app antigo neste aparelho. Estou subindo tudo para a sua conta na nuvem — não feche o app.</p>'
@@ -2840,6 +3372,8 @@
     function maybeMigrateLegacy(){
       if (migState.running || migState.skipped || isMigrated()) return;
       if (!session || stage !== 'app') return;
+      if (initialPermissionsState.active) return; /* permissões primeiro; migração espera */
+
       var gx = $('gx');
       if (gx && gx.classList.contains('show')) return; /* Gasto rápido aberto: tenta na próxima entrada */
       var raw = lsGet(LEGACY_DB_KEY);
@@ -4961,7 +5495,8 @@
     }
 
     function showScreen(id){
-      ['splash','welcome','login','cloud','app'].forEach(function(s){ $(s).classList.toggle('on', s === id); });
+      if (id !== 'app') hideInitialPermissions();
+      ['splash','welcome','login','recovery','cloud','app'].forEach(function(s){ $(s).classList.toggle('on', s === id); });
       $('mainNav').classList.toggle('on', id === 'app');
       window.scrollTo(0,0);
     }
@@ -4998,29 +5533,29 @@
       var balance = d.salary_balance;
       if (!balance) return '';
       var negative = balance.left_cents < 0;
-      var h = '<section class="ink-card" aria-label="Sobrou do seu salário">'
+      var h = '<section class="ink-card deep-card" aria-label="Sobrou do seu salário">'
         + '<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">'
-        + '<p style="font-size:20px; font-weight:800; color:rgb(255 255 255 / .85)">'+(negative ? 'Faltou do seu salário' : 'Sobrou do seu salário')+'</p>'
+        + '<p style="font-size:20px; font-weight:800; color:var(--dim)">'+(negative ? 'Faltou do seu salário' : 'Sobrou do seu salário')+'</p>'
         + (!negative ? '<span class="check-badge" style="width:36px; height:36px" aria-hidden="true">'+icon('check',20)+'</span>' : '')
         + '</div>'
         + '<p class="big-value" style="margin-top:4px; white-space:nowrap'+(negative ? '; color:var(--danger)' : '')+'">'+fmtBRL(Math.abs(balance.left_cents))+'</p>';
       if (balance.income_cents > 0){
-        h += '<p style="margin-top:16px; font-size:18px; font-weight:600; color:rgb(255 255 255 / .8); line-height:1.5">Salário '+fmtBRL(balance.income_cents)+' · Já pagou '+fmtBRL(balance.already_paid_cents)+' · '
+        h += '<p style="margin-top:16px; font-size:18px; font-weight:600; color:var(--dim); line-height:1.5">Salário '+fmtBRL(balance.income_cents)+' · Já pagou '+fmtBRL(balance.already_paid_cents)+' · '
           + (balance.still_to_pay_cents > 0
               ? 'Ainda falta pagar '+fmtBRL(balance.still_to_pay_cents)+' de contas'
               : '<span style="font-weight:700; color:var(--check)">Todas as contas deste mês estão pagas</span>')
           + '</p>';
       } else {
         h += '<div style="margin-top:16px">'
-          + '<p style="font-size:18px; font-weight:600; color:rgb(255 255 255 / .8); line-height:1.5">Coloque quanto você ganha por mês e o app desconta cada conta paga do seu salário, na hora.</p>'
+          + '<p style="font-size:18px; font-weight:600; color:var(--dim); line-height:1.5">Coloque quanto você ganha por mês e o app desconta cada conta paga do seu salário, na hora.</p>'
           + '<button type="button" data-act="goto-ajustes" style="margin-top:12px; width:100%; border-radius:16px; background:var(--accent); padding:16px; font-size:18px; font-weight:800; color:var(--accent-text)">Colocar meu salário</button>'
           + '</div>';
       }
       if (d.next_bill_cents > 0){
-        h += '<p style="margin-top:12px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">No crédito deste mês: '+fmtBRL(d.next_bill_cents)+' — cai na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+', não sai do salário de agora.</p>';
+        h += '<p style="margin-top:12px; font-weight:600; color:var(--dim); line-height:1.5">No crédito deste mês: '+fmtBRL(d.next_bill_cents)+' — cai na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+', não sai do salário de agora.</p>';
       }
       if (!negative && d.days_left_in_month !== null && d.daily_cents > 0){
-        h += '<p style="margin-top:12px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Dá para gastar uns '+fmtBRL(d.daily_cents)+' por dia até o fim do mês.</p>';
+        h += '<p style="margin-top:12px; font-weight:600; color:var(--dim); line-height:1.5">Dá para gastar uns '+fmtBRL(d.daily_cents)+' por dia até o fim do mês.</p>';
       }
       return h + '</section>';
     }
@@ -5049,7 +5584,7 @@
             return '<li class="ink-card" style="padding:20px">'
               + '<p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:20px; font-weight:800">'+esc(b.name)+'</p>'
               + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(b.amount_cents)+'</p>'
-              + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .7)">'
+              + '<p style="margin-top:8px; font-weight:600; color:var(--dim)">'
               + (b.kind === 'parcela' && b.current_installment !== null && b.total_installments !== null
                   ? 'Parcela '+b.current_installment+' de '+b.total_installments+' · Vence dia '+b.due_day
                   : 'Vence dia '+b.due_day)
@@ -5061,7 +5596,7 @@
         h += '<li class="ink-card ink-flat" style="padding:20px">'
           + '<p style="display:flex; align-items:center; gap:8px; font-size:20px; font-weight:800"><span style="flex:none; color:var(--gold-bright)">'+icon('creditCard',24)+'</span> Fatura do cartão</p>'
           + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(creditBillCents)+'</p>'
-          + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .7); line-height:1.5">Vence neste mês — já está no “ainda falta pagar”.</p>'
+          + '<p style="margin-top:8px; font-weight:600; color:var(--dim); line-height:1.5">Vence neste mês — já está no “ainda falta pagar”.</p>'
           + '</li>';
       }
       h += paid.map(function(b){
@@ -5071,7 +5606,7 @@
               + '<p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:18px; font-weight:800">'+esc(b.name)+'</p>'
               + '<p style="font-weight:600; color:var(--check)">Pago · '+fmtBRL(b.amount_cents)+'</p>'
               + '</div>'
-              + '<button type="button" data-unpay-bill="'+b.id+'" aria-label="Desfazer pagamento de '+esc(b.name)+'"'+(homePaying ? ' disabled' : '')+' style="flex:none; border-radius:999px; background:rgb(255 255 255 / .1); padding:10px 16px; font-weight:800; color:#fff'+(homePaying ? '; opacity:.6' : '')+'">Desfazer</button>'
+              + '<button type="button" data-unpay-bill="'+b.id+'" aria-label="Desfazer pagamento de '+esc(b.name)+'"'+(homePaying ? ' disabled' : '')+' style="flex:none; border-radius:999px; background:var(--surface-alt); padding:10px 16px; font-weight:800; color:var(--text)'+(homePaying ? '; opacity:.6' : '')+'">Desfazer</button>'
               + '</li>';
           }).join('')
         + '</ul>'
@@ -5087,20 +5622,20 @@
     function dailyBudgetHTML(d){
       /* v57: cartão escuro de destaque — valor bem grande, selo verde
          de confirmação e "por dia" em pílula dourada. */
-      var h = '<section class="ink-card" aria-label="Quanto você pode gastar hoje">';
+      var h = '<section class="ink-card deep-card" aria-label="Quanto você pode gastar hoje">';
       if (d.daily_cents > 0){
         h += '<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">'
-          + '<p style="font-size:18px; font-weight:800; color:rgb(255 255 255 / .85)">Hoje você pode gastar</p>'
+          + '<p style="font-size:18px; font-weight:800; color:var(--dim)">Hoje você pode gastar</p>'
           + '<span class="check-badge" style="width:36px; height:36px" aria-hidden="true">'+icon('check',20)+'</span></div>'
           + '<p class="big-value" style="margin-top:4px">'+fmtBRL(d.daily_cents)+'</p>'
-          + '<p style="margin-top:8px; display:inline-flex; border-radius:999px; background:rgb(255 255 255 / .1); padding:4px 12px; font-size:14px; font-weight:900; color:var(--gold-bright)">por dia</p>'
-          + '<p style="margin-top:16px; font-weight:600; color:rgb(255 255 255 / .75)">Sobra '+fmtBRL(d.remaining_cents)+' no mês, faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
+          + '<p style="margin-top:8px; display:inline-flex; border-radius:999px; background:var(--surface-alt); padding:4px 12px; font-size:14px; font-weight:900; color:var(--gold-bright)">por dia</p>'
+          + '<p style="margin-top:16px; font-weight:600; color:var(--dim)">Sobra '+fmtBRL(d.remaining_cents)+' no mês, faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
       } else if (d.remaining_cents > 0){
         h += '<p style="font-size:30px; font-weight:900; letter-spacing:-.02em">Hoje é melhor não gastar</p>'
-          + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .75)">Sobra só '+fmtBRL(d.remaining_cents)+' no mês, e faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
+          + '<p style="margin-top:8px; font-weight:600; color:var(--dim)">Sobra só '+fmtBRL(d.remaining_cents)+' no mês, e faltam '+d.days_left_in_month+' '+(d.days_left_in_month === 1 ? 'dia' : 'dias')+'.</p>';
       } else {
         h += '<p style="font-size:30px; font-weight:900; letter-spacing:-.02em">Hoje é melhor não gastar</p>'
-          + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .75)">Não sobra nada neste mês. Amanhã é um dia novo.</p>';
+          + '<p style="margin-top:8px; font-weight:600; color:var(--dim)">Não sobra nada neste mês. Amanhã é um dia novo.</p>';
       }
       return h + '</section>';
     }
@@ -5114,10 +5649,10 @@
       var h = '<section class="ink-card ink-flat" aria-label="Próxima fatura do cartão">'
         + '<h3 style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span style="color:var(--gold-bright)">'+icon('creditCard',20)+'</span> Próxima fatura</h3>'
         + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(d.next_bill_cents)+'</p>'
-        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .65)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, o saldo do mês não mexeu — mas o valor do dia já conta esse gasto.</p>'
-        + '<ul style="margin:12px 0 0; padding:0; list-style:none; border-top:1px solid rgb(255 255 255 / .1)">'
+        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim)">Gastos no crédito deste mês. Eles caem na fatura de '+esc(monthNameShortLocal(d.next_bill_due_month))+' — este mês, o saldo do mês não mexeu — mas o valor do dia já conta esse gasto.</p>'
+        + '<ul style="margin:12px 0 0; padding:0; list-style:none; border-top:1px solid var(--border)">'
         + d.next_bill_items.map(function(t){
-            return '<li style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgb(255 255 255 / .1)"><div style="flex:1; min-width:0"><p style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+esc(t.description)+'</p><p style="font-size:14px; color:rgb(255 255 255 / .6)">'+esc(t.category)+' · '+formatDateBR(t.date)+'</p></div><p style="flex:none; font-size:18px; font-weight:800">'+fmtBRL(t.amount_cents)+'</p></li>';
+            return '<li style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border)"><div style="flex:1; min-width:0"><p style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+esc(t.description)+'</p><p style="font-size:14px; color:var(--dim)">'+esc(t.category)+' · '+formatDateBR(t.date)+'</p></div><p style="flex:none; font-size:18px; font-weight:800">'+fmtBRL(t.amount_cents)+'</p></li>';
           }).join('')
         + '</ul></section>';
       return h;
@@ -5134,22 +5669,22 @@
     function monthTotalCardHTML(total, month, extraHTML){
       var name = monthNameShortLocal(month);
       if (!total || total.total_cents <= 0){
-        return '<section class="ink-card ink-flat" aria-label="Total a pagar em '+esc(name)+'">'
+        return '<section class="ink-card ink-flat deep-card" aria-label="Total a pagar em '+esc(name)+'">'
           + '<p style="display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800"><span class="check-badge" style="width:32px; height:32px" aria-hidden="true">'+icon('check',16)+'</span> Nada a pagar em '+esc(name)+'</p>'
-          + '<p style="margin-top:4px; font-weight:600; color:rgb(255 255 255 / .65)">Nenhuma conta fixa, parcela ou fatura do cartão neste mês.</p></section>';
+          + '<p style="margin-top:4px; font-weight:600; color:var(--dim)">Nenhuma conta fixa, parcela ou fatura do cartão neste mês.</p></section>';
       }
       var allPaid = total.unpaid_cents <= 0;
       function row(label, cents){
-        return '<li style="display:flex; justify-content:space-between; gap:8px"><span>'+label+'</span><span style="flex:none; font-weight:800; color:#fff">'+fmtBRL(cents)+'</span></li>';
+        return '<li style="display:flex; justify-content:space-between; gap:8px"><span>'+label+'</span><span style="flex:none; font-weight:800; color:var(--text)">'+fmtBRL(cents)+'</span></li>';
       }
-      var h = '<section class="ink-card ink-flat" aria-label="Total a pagar em '+esc(name)+'">'
-        + '<button type="button" data-act="toggle-month-total" aria-expanded="'+monthTotalOpen+'" style="display:flex; width:100%; align-items:flex-start; gap:12px; text-align:left; background:none; border:none; padding:0; color:#fff">'
-        + '<span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; color:rgb(255 255 255 / .6)">Total a pagar em '+esc(name)+'</span>'
+      var h = '<section class="ink-card ink-flat deep-card" aria-label="Total a pagar em '+esc(name)+'">'
+        + '<button type="button" data-act="toggle-month-total" aria-expanded="'+monthTotalOpen+'" style="display:flex; width:100%; align-items:flex-start; gap:12px; text-align:left; background:none; border:none; padding:0; color:var(--text)">'
+        + '<span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; color:var(--dim)">Total a pagar em '+esc(name)+'</span>'
         + '<span class="big-value-sm" style="display:block; margin-top:4px">'+fmtBRL(total.total_cents)+'</span>'
         + '<span style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px">'
         + (allPaid
             ? '<span style="display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:var(--check); padding:4px 12px; font-size:14px; font-weight:900; color:var(--check-ink)">'+icon('check',16)+' Tudo pago</span>'
-            : '<span style="display:inline-flex; border-radius:999px; background:rgb(255 255 255 / .1); padding:4px 12px; font-size:14px; font-weight:900; color:#fff">Falta pagar '+fmtBRL(total.unpaid_cents)+'</span>')
+            : '<span style="display:inline-flex; border-radius:999px; background:var(--gold-soft); padding:4px 12px; font-size:14px; font-weight:900; color:var(--gold-text)">Falta pagar '+fmtBRL(total.unpaid_cents)+'</span>')
         + (total.paid_cents > 0 && !allPaid
             ? '<span style="display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--check)">'+icon('check',16)+' Já pago '+fmtBRL(total.paid_cents)+'</span>'
             : '')
@@ -5157,13 +5692,13 @@
         + '<span style="flex:none; display:flex; align-items:center; gap:4px; padding-top:4px; font-size:14px; font-weight:900; color:var(--gold-bright)">'+(monthTotalOpen ? 'Esconder' : 'Detalhes')
         + '<span style="display:inline-block; '+(monthTotalOpen ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',20)+'</span></span></button>';
       if (monthTotalOpen){
-        h += '<div style="margin-top:16px; border-top:1px solid rgb(255 255 255 / .1); padding-top:16px">'
-          + '<ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-weight:600; color:rgb(255 255 255 / .65)">'
+        h += '<div style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px">'
+          + '<ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-weight:600; color:var(--dim)">'
           + row('Contas fixas', total.fixed_cents)
           + row('Parcelas do mês', total.installments_cents)
           + row('Fatura do cartão', total.credit_bill_cents)
           + '</ul>'
-          + '<p style="margin-top:12px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .6)">Já pago '+fmtBRL(total.paid_cents)+' · Falta pagar '+fmtBRL(total.unpaid_cents)+'</p>'
+          + '<p style="margin-top:12px; font-size:14px; font-weight:700; color:var(--dim)">Já pago '+fmtBRL(total.paid_cents)+' · Falta pagar '+fmtBRL(total.unpaid_cents)+'</p>'
           + (extraHTML || '')
           + '</div>';
       }
@@ -5370,10 +5905,10 @@
             + '</span></button>';
         }
         if (isEmpty){
-          h += '<section style="overflow:hidden; border-radius:24px; background:var(--liberty-deep); color:#fff; box-shadow:var(--shadow-card)">'
-            + '<img src="assets/liberty-hero.webp" alt="Estátua da Liberdade segurando a tocha dourada" style="height:208px; width:100%; object-fit:cover; object-position:center 18%; display:block" />'
+          h += '<section style="overflow:hidden; border-radius:24px; background:var(--surface); border:1px solid var(--border); color:var(--text); box-shadow:var(--shadow-card)">'
+            + '<img src="assets/liberty-hero.webp" alt="Estátua da Liberdade segurando a tocha dourada" style="height:208px; width:100%; object-fit:cover; object-position:center 18%; filter:brightness(1.05) saturate(1.05); display:block" />'
             + '<div style="padding:20px"><h2 style="font-size:24px; font-weight:900">Liberdade financeira começa com o primeiro passo</h2>'
-            + '<p style="margin-top:4px; font-weight:600; color:rgb(255 255 255 / .8)">Vamos começar em 3 passos — é rapidinho.</p></div>'
+            + '<p style="margin-top:4px; font-weight:600; color:var(--dim)">Vamos começar em 3 passos — é rapidinho.</p></div>'
             + '<div style="background:var(--surface); padding:20px; color:var(--text)">'
             + '<ol style="margin:12px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; font-size:18px">'
             + '<li><strong>1.</strong> Diga quanto você ganha por mês, nos Ajustes.</li>'
@@ -5382,17 +5917,17 @@
             + '<button type="button" class="btn btn-acc" data-act="goto-ajustes" style="margin-top:16px; width:100%; padding:16px; font-size:18px">Começar pelos Ajustes</button>'
             + '</div></section>';
         } else {
-          moreHTML += '<section class="hero-home"><img class="himg" src="assets/liberty-hero.webp" alt="" aria-hidden="true" />'
+          moreHTML += '<section class="hero-home deep-card"><img class="himg" src="assets/liberty-hero.webp" alt="" aria-hidden="true" />'
             + '<div style="position:relative; padding:20px; padding-right:112px">'
             + '<p class="saldo-chip"><i></i> Saldo livre</p>'
-            + '<p style="margin-top:12px; font-size:16px; font-weight:700; color:rgb(255 255 255 / .85)">Você ainda tem este mês</p>'
+            + '<p style="margin-top:12px; font-size:16px; font-weight:700; color:var(--dim)">Você ainda tem este mês</p>'
             + '<p style="font-size:36px; font-weight:900; letter-spacing:-.02em; overflow-wrap:anywhere">'+fmtBRL(d.available_cents)+'</p>'
-            + '<p style="margin-top:4px; max-width:224px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .75)">Já descontando as contas fixas que faltam pagar ('+fmtBRL(d.unpaid_bills_cents)+').</p></div>'
-            + '<div style="position:relative; border-top:1px solid rgb(255 255 255 / .15); background:rgb(0 0 0 / .2); padding:20px">'
+            + '<p style="margin-top:4px; max-width:224px; font-size:14px; font-weight:600; color:var(--dim)">Já descontando as contas fixas que faltam pagar ('+fmtBRL(d.unpaid_bills_cents)+').</p></div>'
+            + '<div style="position:relative; border-top:1px solid var(--border); background:rgb(10 45 24 / .28); padding:20px">'
             + '<div class="hero-bar" role="progressbar" aria-valuenow="'+d.pct_used+'" aria-valuemin="0" aria-valuemax="100" aria-label="Quanto do mês já foi usado"><i style="width:'+Math.min(100, d.pct_used)+'%"></i></div>'
             + '<div style="margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px">'
             + '<p style="font-size:14px; font-weight:700">Você já usou '+d.pct_used+'% do que entrou</p>'
-            + '<p style="font-size:14px; font-weight:700; color:var(--gold)">'+(d.days_until_payday === 0 ? 'Hoje é dia de pagamento!' : fmtBRL(d.per_day_cents)+'/dia até o salário')+'</p>'
+            + '<p style="font-size:14px; font-weight:700; color:var(--gold-text)">'+(d.days_until_payday === 0 ? 'Hoje é dia de pagamento!' : fmtBRL(d.per_day_cents)+'/dia até o salário')+'</p>'
             + '</div></div></section>';
           moreHTML += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
             + '<section class="card-sm"><p style="display:flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--dim)">'+icon('trendUp',16)+' Entrou</p><p style="font-size:24px; font-weight:800; color:var(--accent)">'+fmtBRL(d.income_cents)+'</p></section>'
@@ -6094,10 +6629,10 @@
            do "Detalhes" da linha, não soltos na tela. */
         var totalExtra = '';
         if (pctIncome !== null){
-          totalExtra += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Isso é <strong style="color:#fff">'+pctIncome+'% da sua renda</strong>. '+(pctIncome > 50 ? 'Passou da metade — vale olhar com carinho para essas contas.' : 'Está sob controle.')+'</p>';
+          totalExtra += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Isso é <strong style="color:var(--text)">'+pctIncome+'% da sua renda</strong>. '+(pctIncome > 50 ? 'Passou da metade — vale olhar com carinho para essas contas.' : 'Está sob controle.')+'</p>';
         }
         if (parcelaRemaining > 0){
-          totalExtra += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Nas compras parceladas, ainda faltam <strong style="color:#fff">'+parcelaRemainingCount+' '+(parcelaRemainingCount===1?'parcela':'parcelas')+'</strong> — <strong style="color:#fff">'+fmtBRL(parcelaRemaining)+'</strong> no total, até acabar.</p>';
+          totalExtra += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Nas compras parceladas, ainda faltam <strong style="color:var(--text)">'+parcelaRemainingCount+' '+(parcelaRemainingCount===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(parcelaRemaining)+'</strong> no total, até acabar.</p>';
         }
         h += monthTotalCardHTML(d.month_total, currentMonth, totalExtra);
         /* Muita conta? Busca pelo nome e a lista filtra na hora. Só
@@ -6148,26 +6683,26 @@
                     + '<p style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:18px; font-weight:800">'+esc(b.name)+'</p>'
                     + (b.paid && b.active_this_month
                         ? '<span class="check-badge" style="width:36px; height:36px" role="img" aria-label="Conta paga">'+icon('check',20)+'</span>'
-                        : '<span style="display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:999px; background:rgb(255 255 255 / .1); color:var(--gold-bright)" aria-hidden="true">'+icon('calendar',20)+'</span>')
+                        : '<span style="display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:999px; background:var(--surface-alt); color:var(--gold-bright)" aria-hidden="true">'+icon('calendar',20)+'</span>')
                     + '</div>'
                     + '<p class="big-value-sm" style="margin-top:4px">'+fmtBRL(b.amount_cents)+'</p>'
-                    + '<p style="margin-top:8px; font-weight:600; color:rgb(255 255 255 / .7)">'+esc(sub)+'</p>'
+                    + '<p style="margin-top:8px; font-weight:600; color:var(--dim)">'+esc(sub)+'</p>'
                     + '<div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:8px">';
                   if (b.active_this_month){
                     row += '<button type="button" data-toggle-bill="'+b.id+'" data-paid="'+(b.paid?1:0)+'" aria-pressed="'+b.paid+'" style="border-radius:999px; padding:10px 20px; font-weight:800; '+(b.paid ? 'background:var(--check); color:var(--check-ink)' : 'background:var(--gold); color:var(--on-gold)')+'">'+(b.paid ? icon('check',16)+' Paga' : 'Marcar paga')+'</button>';
                   } else if (isParcela){
-                    row += '<span style="border-radius:999px; background:rgb(255 255 255 / .1); padding:10px 16px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .7)">'+(b.start_month && currentMonth < b.start_month ? 'Ainda não começou' : 'Fora deste mês')+'</span>';
+                    row += '<span style="border-radius:999px; background:var(--surface-alt); padding:10px 16px; font-size:14px; font-weight:700; color:var(--dim)">'+(b.start_month && currentMonth < b.start_month ? 'Ainda não começou' : 'Fora deste mês')+'</span>';
                   }
-                  row += '<button type="button" data-bill-row="'+b.id+'" aria-expanded="'+isOpen+'" aria-label="Detalhes de '+esc(b.name)+'" style="display:flex; align-items:center; gap:4px; border-radius:999px; background:rgb(255 255 255 / .1); padding:10px 16px; font-weight:800; color:#fff">Detalhes'
+                  row += '<button type="button" data-bill-row="'+b.id+'" aria-expanded="'+isOpen+'" aria-label="Detalhes de '+esc(b.name)+'" style="display:flex; align-items:center; gap:4px; border-radius:999px; background:var(--surface-alt); padding:10px 16px; font-weight:800; color:var(--text)">Detalhes'
                     + '<span style="display:inline-block; '+(isOpen ? 'transform:rotate(180deg)' : '')+'">'+icon('chevD',16)+'</span></button></div>';
                   if (isOpen){
-                    row += '<div style="margin-top:16px; border-top:1px solid rgb(255 255 255 / .1); padding-top:16px">';
+                    row += '<div style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px">';
                     if (isParcela){
                       row += progressBarHTML(pctPaid)
-                        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .7); line-height:1.5">Você já pagou <strong style="color:#fff">'+b.paid_installments+' de '+b.total_installments+'</strong>. Faltam <strong style="color:#fff">'+b.remaining_installments+' '+(b.remaining_installments===1?'parcela':'parcelas')+'</strong> — <strong style="color:#fff">'+fmtBRL(b.remaining_cents||0)+'</strong> no total'
-                        + (b.end_month ? ', e termina em <strong style="color:#fff">'+monthLabel(b.end_month)+'</strong>' : '')+'.</p>';
+                        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Você já pagou <strong style="color:var(--text)">'+b.paid_installments+' de '+b.total_installments+'</strong>. Faltam <strong style="color:var(--text)">'+b.remaining_installments+' '+(b.remaining_installments===1?'parcela':'parcelas')+'</strong> — <strong style="color:var(--text)">'+fmtBRL(b.remaining_cents||0)+'</strong> no total'
+                        + (b.end_month ? ', e termina em <strong style="color:var(--text)">'+monthLabel(b.end_month)+'</strong>' : '')+'.</p>';
                     }
-                    row += '<button type="button" data-del-bill="'+b.id+'" style="margin-top:12px; display:flex; align-items:center; gap:4px; border-radius:999px; background:rgb(255 255 255 / .1); padding:8px 16px; font-size:14px; font-weight:700; color:#f87171">'+icon('trash',16)+' Apagar esta conta</button></div>';
+                    row += '<button type="button" data-del-bill="'+b.id+'" style="margin-top:12px; display:flex; align-items:center; gap:4px; border-radius:999px; background:var(--surface-alt); padding:8px 16px; font-size:14px; font-weight:700; color:var(--danger)">'+icon('trash',16)+' Apagar esta conta</button></div>';
                   }
                   return row + '</li>';
                 }).join('') + '</ul>'
@@ -6183,7 +6718,7 @@
                 + '<span class="check-badge" style="width:40px; height:40px" aria-hidden="true">'+icon('check',20)+'</span>'
                 + '<div style="flex:1; min-width:0"><p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:18px; font-weight:800">'+esc(b.name)+'</p>'
                 + '<p style="font-size:14px; font-weight:600; color:var(--check)">Quitada! '+b.total_installments+' parcelas de '+fmtBRL(b.amount_cents)+' — acabou.</p></div>'
-                + '<button type="button" style="display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; color:rgb(255 255 255 / .6)" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></li>';
+                + '<button type="button" style="display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; color:var(--dim)" data-del-bill="'+b.id+'" aria-label="Apagar conta '+esc(b.name)+'">'+icon('trash')+'</button></li>';
             }).join('') + '</ul>';
           }
           h += '</section>';
@@ -6319,8 +6854,8 @@
         { x:150, y:16, delay:1750 },
         { x:222, y:13, delay:2000 }
       ];
-      return '<div role="dialog" aria-modal="true" aria-label="Você conseguiu! Meta '+esc(c.name)+' concluída" style="position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; background:var(--liberty-deep); padding:24px; text-align:center; color:#fff">'
-        + moneyDoodlesSVG('#ffffff', 0.05)
+      return '<div role="dialog" aria-modal="true" aria-label="Você conseguiu! Meta '+esc(c.name)+' concluída" style="position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; background:var(--bg); padding:24px; text-align:center; color:var(--text)">'
+        + moneyDoodlesSVG('var(--accent)', 0.05)
         + '<div class="splash-torch"><span class="splash-halo" style="top:22%" aria-hidden="true"></span>'+libertyLogoSVG(110)+'</div>'
         + '<svg viewBox="0 0 280 28" width="280" height="28" style="margin-top:4px; max-width:100%; filter:drop-shadow(0 0 6px rgb(245 185 66 / 0.55))" aria-hidden="true">'
         + '<defs><linearGradient id="goal-trail-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#eda921"/><stop offset="50%" stop-color="#ffd34d"/><stop offset="100%" stop-color="#f5b942"/></linearGradient></defs>'
@@ -6330,9 +6865,9 @@
             return '<g class="trail-coin" style="animation-delay:'+coin.delay+'ms; filter:drop-shadow(0 0 5px rgb(245 185 66 / 0.9))"><circle cx="'+coin.x+'" cy="'+coin.y+'" r="9.5" fill="#f5b942" stroke="#c98a12" stroke-width="1"/><text x="'+coin.x+'" y="'+coin.y+'" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#3a2a00">$</text></g>';
           }).join('')
         + '</svg>'
-        + '<h2 class="anim-fade-up" style="animation-delay:500ms; margin-top:16px; font-size:36px; font-weight:900; color:#ffd34d">Você conseguiu!</h2>'
-        + '<p class="anim-fade-up" style="animation-delay:800ms; margin-top:8px; max-width:384px; font-size:18px; font-weight:700; color:rgb(255 255 255 / .85)">'+esc(c.name)+' — você guardou '+fmtBRL(c.savedCents)+' de '+fmtBRL(c.targetCents)+'.</p>'
-        + '<p class="anim-fade-up" style="animation-delay:1000ms; margin-top:4px; max-width:384px; font-weight:600; color:rgb(255 255 255 / .6)">A trilha acendeu até o fim. Que tal uma próxima meta?</p>'
+        + '<h2 class="anim-fade-up" style="animation-delay:500ms; margin-top:16px; font-size:36px; font-weight:900; color:var(--liberty-deep)">Você conseguiu!</h2>'
+        + '<p class="anim-fade-up" style="animation-delay:800ms; margin-top:8px; max-width:384px; font-size:18px; font-weight:700; color:var(--dim)">'+esc(c.name)+' — você guardou '+fmtBRL(c.savedCents)+' de '+fmtBRL(c.targetCents)+'.</p>'
+        + '<p class="anim-fade-up" style="animation-delay:1000ms; margin-top:4px; max-width:384px; font-weight:600; color:var(--dim)">A trilha acendeu até o fim. Que tal uma próxima meta?</p>'
         + '<button type="button" data-act="goal-celebration-close" class="anim-pop-in" style="margin-top:28px; border-radius:16px; background:var(--gold); padding:16px 32px; font-size:18px; font-weight:900; color:#3a2a00; box-shadow:var(--shadow-pop)">Que demais!</button>'
         + '</div>';
     }
@@ -6476,9 +7011,9 @@
       var st = chatState;
       var canSpeak = speechSupported(), canListen = micAvailable();
       var h = '<div style="display:flex; flex-direction:column; gap:16px">';
-      h += '<section style="border-radius:24px; background:var(--liberty-deep); padding:16px; color:#fff; box-shadow:var(--shadow-card)">'
+      h += '<section style="border-radius:24px; background:linear-gradient(135deg, var(--accent-soft), var(--gold-soft)); border:1px solid var(--border); padding:16px; color:var(--text); box-shadow:var(--shadow-card)">'
         + '<p style="display:flex; align-items:center; gap:12px; font-size:18px; font-weight:800">'+libertyLogoSVG(44)+' Liberty, sua assistente</p>'
-        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.5">Ela responde com os números de '+esc(monthLabel(currentMonth))+', direto aqui na conversa. Escreva sua pergunta'
+        + '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim); line-height:1.5">Ela responde com os números de '+esc(monthLabel(currentMonth))+', direto aqui na conversa. Escreva sua pergunta'
         + (canListen ? ', toque no microfone para mandar um áudio' : '')
         + (canSpeak ? ' — ou ligue o “Conversar por áudio” para ela responder falando também.' : '.')
         + '</p></section>';
@@ -6933,7 +7468,10 @@
           + '<button type="button" class="btn btn-danger-soft" data-act="delete-account">'+icon('trash')+' Apagar minha conta e meus dados</button>';
         h += settingsFoldHTML('conta', 'Conta', 'lock', contaInner);
         }
-        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v34</p>';
+        var privacidadeInner = '<p style="color:var(--dim); line-height:1.55">Seus dados ficam na sua conta, na nuvem, protegidos pelo seu e-mail e senha. Sem anúncios, sem rastreadores e sem vender seus dados. A política completa explica a nuvem, o microfone, a foto da notinha e a assistente.</p>'
+          + '<button type="button" class="btn btn-alt" data-act="show-privacy">Ler a política de privacidade</button>';
+        h += settingsFoldHTML('privacidade', 'Privacidade', 'lock', privacidadeInner);
+        h += '<p style="text-align:center; font-size:13px; font-weight:600; color:var(--dim)">LibertyMoney.IA · PWA v40</p>';
         h += '</div>';
         return h;
       }).catch(function(){ return errorCardHTML('Não consegui carregar os ajustes.'); });
@@ -7114,6 +7652,7 @@
         rerenderTab(true);
       });
       bindClick(root, '[data-act="show-presentation"]', function(){ startWelcome(true); });
+      bindClick(root, '[data-act="show-privacy"]', function(){ openPrivacyScreen(); });
       bindClick(root, '[data-act="logout"]', function(){ logoutToLogin(); });
       bindClick(root, '[data-act="delete-account"]', function(){
         openConfirm('Apagar sua conta e seus dados?', 'Sua conta (nome, e-mail e senha) e TODOS os seus dados — lançamentos, metas, contas fixas e ajustes — somem de vez, sem volta. Para usar o app de novo, você cria uma conta nova, do zero.', 'Apagar minha conta', function(){
@@ -7438,8 +7977,13 @@
       /* Migração única v38 → nuvem (v25): roda por conta própria, sem
          travar a entrada — o app já está na tela. */
       maybeMigrateLegacy();
+      /* Permissões iniciais do APK: só agora, depois do login e
+         já dentro do app. Se o Gasto rápido abriu ou a migração está
+         na tela, o passo a passo espera a pessoa voltar ao app. */
+      maybeShowInitialPermissions();
     }
     function leaveToLogin(){
+      hideInitialPermissions();
       stopSpeaking();
       if (session) api.endSession({ session_token: session.token }).catch(function(){});
       clearSession();
@@ -7497,7 +8041,7 @@
     var SLIDES = [
       { icon:'wallet', kicker:'Você sabe quanto ainda tem?', title:'O mês nem acabou e o dinheiro já sumiu?',
         text:'Sem anotar, ninguém sabe para onde o salário foi. O LibertyMoney mostra, em uma tela só, quanto entrou, quanto você já gastou e quanto ainda pode gastar — sem conta de cabeça.',
-        example:'<div class="w-ex-card"><p style="display:inline-flex; border-radius:999px; background:var(--gold); padding:2px 10px; font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:#3a2a00">Exemplo</p><p style="margin-top:8px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .6)">Hoje você pode gastar</p><p style="font-size:30px; font-weight:900; color:var(--gold)">R$ 82,00</p><p style="font-size:14px; font-weight:700; color:rgb(255 255 255 / .6)">por dia</p><p style="margin-top:4px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .8)">Sobra R$ 1.240,00 no mês. Os seus números aparecem aqui depois que você entrar.</p></div>' },
+        example:'<div class="w-ex-card"><p style="display:inline-flex; border-radius:999px; background:var(--gold); padding:2px 10px; font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:#3a2a00">Exemplo</p><p style="margin-top:8px; font-size:14px; font-weight:700; color:var(--dim)">Hoje você pode gastar</p><p style="font-size:30px; font-weight:900; color:var(--gold-text)">R$ 82,00</p><p style="font-size:14px; font-weight:700; color:var(--dim)">por dia</p><p style="margin-top:4px; font-size:14px; font-weight:600; color:var(--dim)">Sobra R$ 1.240,00 no mês. Os seus números aparecem aqui depois que você entrar.</p></div>' },
       { icon:'message', kicker:'Anotar não precisa ser chato', title:'Anote como numa conversa',
         text:'Escreva — ou fale no microfone — do seu jeito: “gastei no mercado”, “coloquei gasolina”, “comprei um lanche”. O app entende, separa na categoria certa e já desconta do seu saldo. Nada de planilha complicada.',
         example:'<div class="w-bub"><p class="me">gastei 42 no mercado</p><p class="lib">Anotado! <b>Mercado · R$ 42,00</b> — já saiu do seu saldo.</p></div>' },
@@ -7507,10 +8051,10 @@
           + [['Mercado',38],['Lazer',27],['Transporte',18]].map(function(r){ return '<div class="row"><span class="lb">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]*2.4)+'%"></i></span><span class="pc">'+r[1]+'%</span></div>'; }).join('') + '</div>' },
       { icon:'calendar', kicker:'Conta vencida, nunca mais', title:'Suas contas e parcelas sob controle',
         text:'Energia, carro, celular, aquela compra parcelada… O app lembra o vencimento, mostra o que já foi pago e, nas parcelas, quanto falta e quando termina. Sem susto no fim do mês.',
-        example:'<div class="w-ex-card"><div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px"><p style="font-weight:700; color:rgb(255 255 255 / .9)">Compra parcelada</p><p style="flex:none; font-size:14px; font-weight:700; color:var(--gold)">Parcela 7 de 12</p></div><span style="display:block; margin-top:8px; height:10px; overflow:hidden; border-radius:999px; background:rgb(255 255 255 / .15)"><span class="anim-bar" style="display:block; height:100%; width:58%; border-radius:999px; background:var(--gold); transform-origin:left center; animation:lm-bar .95s cubic-bezier(.22,1,.36,1) .2s both"></span></span><p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .8)">Faltam 5 parcelas — e você vê o valor total que falta.</p></div>' },
+        example:'<div class="w-ex-card"><div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px"><p style="font-weight:700; color:var(--text)">Compra parcelada</p><p style="flex:none; font-size:14px; font-weight:700; color:var(--gold-text)">Parcela 7 de 12</p></div><span style="display:block; margin-top:8px; height:10px; overflow:hidden; border-radius:999px; background:var(--surface-alt)"><span class="anim-bar" style="display:block; height:100%; width:58%; border-radius:999px; background:var(--gold); transform-origin:left center; animation:lm-bar .95s cubic-bezier(.22,1,.36,1) .2s both"></span></span><p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim)">Faltam 5 parcelas — e você vê o valor total que falta.</p></div>' },
       { icon:'piggy', kicker:'Sonho sem plano não sai do papel', title:'Guarde um pouquinho e chegue lá',
         text:'Reserva de emergência, viagem, celular novo: crie suas metas e acompanhe o progresso a cada real guardado. Ver a barra enchendo é o empurrão que faltava para não desistir.',
-        example:'<div class="w-ex-card"><div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px"><p style="font-weight:700; color:rgb(255 255 255 / .9)">Reserva de emergência</p><p style="flex:none; font-size:14px; font-weight:700; color:var(--gold)">35%</p></div><span style="display:block; margin-top:8px; height:10px; overflow:hidden; border-radius:999px; background:rgb(255 255 255 / .15)"><span style="display:block; height:100%; width:35%; border-radius:999px; background:var(--gold); transform-origin:left center; animation:lm-bar .95s cubic-bezier(.22,1,.36,1) .2s both"></span></span><p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .8)">Você já guardou R$ 3.500,00 de R$ 10.000,00.</p></div>' },
+        example:'<div class="w-ex-card"><div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px"><p style="font-weight:700; color:var(--text)">Reserva de emergência</p><p style="flex:none; font-size:14px; font-weight:700; color:var(--gold-text)">35%</p></div><span style="display:block; margin-top:8px; height:10px; overflow:hidden; border-radius:999px; background:var(--surface-alt)"><span style="display:block; height:100%; width:35%; border-radius:999px; background:var(--gold); transform-origin:left center; animation:lm-bar .95s cubic-bezier(.22,1,.36,1) .2s both"></span></span><p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim)">Você já guardou R$ 3.500,00 de R$ 10.000,00.</p></div>' },
       { icon:'sparkles', kicker:'Pergunte, ela responde', title:'A Liberty, sua assistente, faz as contas por você',
         text:'Pergunte escrevendo ou mandando um áudio: “quanto gastei este mês?”, “quanto posso gastar por dia?”, “quantas parcelas faltam?”. Ela responde na hora, com os seus números de verdade — e, se você ligar o “Conversar por áudio”, ela responde falando também. Sem ligar, é só texto: você escolhe.',
         example:'<div class="w-bub"><p class="me">onde eu gasto mais?</p><p class="lib">Onde você mais gastou foi em <b>Mercado</b>. Quer ver o resumo do mês?</p></div>' }
@@ -7528,7 +8072,7 @@
       goSlide(0, true);
     }
     function renderWelcomeAppName(){
-      $('wAppName').innerHTML = '<h1 class="w-appname">Liberty<span class="bright">Money</span><span class="gold">.IA</span></h1><p style="margin-top:4px; text-align:center; font-size:14px; font-weight:700; color:rgb(255 255 255 / .6)">Assuma o controle do seu dinheiro</p>';
+      $('wAppName').innerHTML = '<h1 class="w-appname">Liberty<span class="bright">Money</span><span class="gold">.IA</span></h1><p style="margin-top:4px; text-align:center; font-size:14px; font-weight:700; color:var(--dim)">Assuma o controle do seu dinheiro</p>';
       $('wAppName').style.display = wState.slide === 0 ? '' : 'none';
     }
     function refreshWelcomeSoundBtn(){
@@ -7574,7 +8118,7 @@
          (principal v35): quem quer entrar direto, entra direto. */
       $('wNext').innerHTML = (last ? 'Começar a usar' : 'Continuar') + (last ? '' : ' ' + icon('chevR'));
       $('wCount').textContent = last
-        ? 'Logo depois, você entra com sua conta — ou cria uma em segundos. Seus dados ficam guardados nela, neste aparelho.'
+        ? 'Logo depois, você entra com sua conta — ou cria uma em segundos. Seus dados ficam guardados nela, na nuvem.'
         : 'Tela '+(target+1)+' de '+total+' — deslize ou toque em Continuar';
       /* digitação: SÓ o título, 55ms/letra, toque macio a cada 2 letras */
       var typedEl = box.querySelector('#wTyped');
@@ -7663,9 +8207,15 @@
       $('tabCriar').setAttribute('aria-selected', String(mode === 'criar'));
       $('lfNameWrap').style.display = mode === 'criar' ? '' : 'none';
       $('lfConfirmWrap').style.display = mode === 'criar' ? '' : 'none';
+      $('lfPassWrap').style.display = mode === 'recuperar' ? 'none' : '';
       $('loginForgot').style.display = mode === 'entrar' ? '' : 'none';
-      $('loginSub').textContent = mode === 'entrar' ? 'Que bom te ver de novo! Entre para continuar.' : 'Crie sua conta e comece agora.';
-      $('loginSubmit').textContent = mode === 'entrar' ? 'Entrar no app' : 'Criar conta e entrar';
+      $('loginBackForgot').style.display = mode === 'recuperar' ? '' : 'none';
+      $('loginSub').textContent = mode === 'entrar' ? 'Que bom te ver de novo! Entre para continuar.'
+        : mode === 'criar' ? 'Crie sua conta e comece agora.'
+        : 'Sem problema: a gente manda um link para o seu e-mail e você cria uma senha nova.';
+      $('loginSubmit').textContent = mode === 'entrar' ? 'Entrar no app'
+        : mode === 'criar' ? 'Criar conta e entrar'
+        : 'Enviar o link para o meu e-mail';
       $('lfPass').placeholder = mode === 'criar' ? 'Pelo menos 6 caracteres' : 'Sua senha';
       $('lfPass').setAttribute('autocomplete', mode === 'criar' ? 'new-password' : 'current-password');
       loginError('');
@@ -7695,15 +8245,16 @@
       $('lfEye').setAttribute('aria-label', passVisible ? 'Esconder a senha' : 'Mostrar a senha');
       $('lfEye').setAttribute('aria-pressed', String(passVisible));
     });
-    $('loginForgot').addEventListener('click', function(){
-      loginError('');
-      openConfirm('Esqueceu a senha?', 'Não dá para recuperar por e-mail: seus dados ficam presos à sua conta, e só a senha prova que ela é sua. Sem a senha, a conta antiga fica guardada e inacessível — ninguém entra nela, nem apaga os dados dela. Para voltar a usar o app, crie uma conta nova, com outro e-mail.', 'Criar uma conta nova', function(){
-        setupLoginMode('criar');
-        $('lfName').value = '';
-        loginNotice('Sem a senha, a conta antiga fica guardada e inacessível — ninguém entra nela, nem apaga. Crie uma conta nova aqui em cima para começar a usar o app de novo.');
-      });
-    });
+    $('loginForgot').addEventListener('click', function(){ setupLoginMode('recuperar'); });
+    $('loginBackForgot').addEventListener('click', function(){ setupLoginMode('entrar'); });
     $('loginReplay').addEventListener('click', function(){ startWelcome(false); });
+    /* Política de privacidade (v37): abre por cima, rola por dentro. */
+    function openPrivacyScreen(){ $('privacyScreen').style.display = 'flex'; }
+    function closePrivacyScreen(){ $('privacyScreen').style.display = 'none'; }
+    $('privacyClose').innerHTML = icon('x');
+    $('privacyClose').addEventListener('click', closePrivacyScreen);
+    $('privacyDone').addEventListener('click', closePrivacyScreen);
+    $('loginPrivacy').addEventListener('click', openPrivacyScreen);
     $('cloudVerify').addEventListener('click', verifyCloudNow);
     $('cloudCopy').addEventListener('click', function(){
       var btn = $('cloudCopy');
@@ -7735,6 +8286,19 @@
       var password = $('lfPass').value;
       var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRe.test(email)){ loginError('Digite um e-mail válido, por exemplo nome@exemplo.com.'); return; }
+      if (loginMode === 'recuperar'){
+        /* Mensagem neutra de propósito: igual exista ou não conta
+           com esse e-mail — ninguém descobre quem tem conta. */
+        var rBtn = $('loginSubmit');
+        rBtn.disabled = true;
+        rBtn.textContent = 'Um instante…';
+        requestPasswordRecoverySb(email).catch(function(){}).then(function(){
+          rBtn.disabled = false;
+          rBtn.textContent = 'Enviar o link para o meu e-mail';
+          loginNotice('Se esse e-mail tiver uma conta aqui, enviamos um link para você criar uma senha nova. Abra o link do e-mail (confira também a caixa de spam) e siga os passos. O link vale por pouco tempo.');
+        });
+        return;
+      }
       if (password.length < 6){ loginError('A senha precisa de pelo menos 6 caracteres.'); return; }
       var fullName = $('lfName').value.trim();
       if (loginMode === 'criar'){
@@ -7793,6 +8357,7 @@
       }catch(e){ return false; }
     }
     function openQuickExpense(){
+      if (initialPermissionsState.active) return; /* permissões primeiro, sem abrir por cima */
       if (!gxState) gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
       if (!session){
         var s = loadSession();
@@ -7810,7 +8375,11 @@
           history.replaceState(null, '', window.location.pathname + window.location.search);
         }
       }catch(e){}
-      if (session && stage === 'app') rerenderTab();
+      if (session && stage === 'app'){
+        rerenderTab();
+        maybeMigrateLegacy();
+        maybeShowInitialPermissions();
+      }
       else if (session) enterApp(undefined, true);
       else if (stage !== 'login' && stage !== 'welcome'){ stage = 'login'; setupLoginMode(getLastEmail() ? 'entrar' : 'criar'); showScreen('login'); }
     }
@@ -7826,7 +8395,7 @@
        Gasto rápido” nos Ajustes, que faz a abertura do app cair direto
        aqui. */
     function gxHomeHintHTML(){
-      return '<p style="margin-top:16px; border-radius:16px; background:rgb(255 255 255 / .1); padding:12px 16px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">Para abrir de novo: adicione o atalho — segure o ícone do app e arraste <strong style="color:#fff">“Gasto rápido”</strong> para a tela inicial, ou coloque o widget 1x1 <strong style="color:#fff">“Gasto rápido”</strong>. Ou ligue a opção de 2 cliques nos Ajustes.</p>';
+      return '<p style="margin-top:16px; border-radius:16px; background:var(--surface-alt); padding:12px 16px; text-align:center; font-weight:600; color:var(--dim); line-height:1.55">Para abrir de novo: adicione o atalho — segure o ícone do app e arraste <strong style="color:var(--text)">“Gasto rápido”</strong> para a tela inicial, ou coloque o widget 1x1 <strong style="color:var(--text)">“Gasto rápido”</strong>. Ou ligue a opção de 2 cliques nos Ajustes.</p>';
     }
     function renderGx(){
       var body = $('gxBody');
@@ -7834,16 +8403,16 @@
       if (!session){
         body.innerHTML = gxHomeHintHTML() + '<div class="anim-fade-up" style="margin-top:24px; display:flex; flex-direction:column; flex:1">'
           + '<h1 style="text-align:center; font-size:24px; font-weight:900">Entre para anotar o gasto</h1>'
-          + '<p style="margin:8px auto 0; max-width:320px; text-align:center; font-weight:600; color:rgb(255 255 255 / .65); line-height:1.5">Esta tela salva o gasto direto na sua conta. Entre uma vez neste aparelho e, das próximas vezes, ela já abre direto no gasto — sem login, sem menu.</p>'
-          + (st.loginNotice ? '<p style="margin-top:16px; border-radius:16px; background:rgb(255 255 255 / .1); padding:12px 16px; text-align:center; font-weight:600; color:rgb(255 255 255 / .85)" role="status">'+esc(st.loginNotice)+'</p>' : '')
+          + '<p style="margin:8px auto 0; max-width:320px; text-align:center; font-weight:600; color:var(--dim); line-height:1.5">Esta tela salva o gasto direto na sua conta. Entre uma vez neste aparelho e, das próximas vezes, ela já abre direto no gasto — sem login, sem menu.</p>'
+          + (st.loginNotice ? '<p style="margin-top:16px; border-radius:16px; background:var(--surface-alt); padding:12px 16px; text-align:center; font-weight:600; color:var(--dim)" role="status">'+esc(st.loginNotice)+'</p>' : '')
           + '<form id="gxLoginForm" style="margin-top:24px; display:flex; flex-direction:column; gap:12px">'
-          + '<div><label for="gxEmail" style="display:block; margin-bottom:6px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .7)">Seu e-mail</label>'
+          + '<div><label for="gxEmail" style="display:block; margin-bottom:6px; font-size:14px; font-weight:700; color:var(--dim)">Seu e-mail</label>'
           + '<input id="gxEmail" type="email" autocomplete="email" class="dark-inp" placeholder="nome@exemplo.com" value="'+esc(st.loginEmail)+'" /></div>'
-          + '<div><label for="gxPass" style="display:block; margin-bottom:6px; font-size:14px; font-weight:700; color:rgb(255 255 255 / .7)">Sua senha</label>'
+          + '<div><label for="gxPass" style="display:block; margin-bottom:6px; font-size:14px; font-weight:700; color:var(--dim)">Sua senha</label>'
           + '<input id="gxPass" type="password" autocomplete="current-password" class="dark-inp" placeholder="Sua senha do LibertyMoney" /></div>'
-          + (st.loginError ? '<p style="border-radius:16px; background:rgb(239 68 68 / .2); padding:12px 16px; font-weight:600; color:#fee2e2" role="alert">'+esc(st.loginError)+'</p>' : '')
+          + (st.loginError ? '<p style="border-radius:16px; background:var(--danger-soft); padding:12px 16px; font-weight:600; color:var(--danger)" role="alert">'+esc(st.loginError)+'</p>' : '')
           + '<button type="submit" class="gx-save" '+(st.busy?'disabled':'')+'>'+icon('lock',18)+' '+(st.busy ? 'Entrando…' : 'Entrar e anotar o gasto')+'</button></form>'
-          + '<button type="button" id="gxGoApp" style="margin-top:16px; align-self:center; font-weight:700; color:rgb(255 255 255 / .75); text-decoration:underline">Ainda não tem conta? Abra o app completo</button></div>';
+          + '<button type="button" id="gxGoApp" style="margin-top:16px; align-self:center; font-weight:700; color:var(--dim); text-decoration:underline">Ainda não tem conta? Abra o app completo</button></div>';
         body.querySelector('#gxGoApp').addEventListener('click', function(){ closeQuickExpense(false); });
         body.querySelector('#gxLoginForm').addEventListener('submit', function(ev){
           ev.preventDefault();
@@ -7871,13 +8440,13 @@
       if (st.savedBill){
         var sb = st.savedBill;
         body.innerHTML = '<div class="anim-pop" style="display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:40px 0; text-align:center">'
-          + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:#10b981; color:#032117">'+icon('check',40)+'</span>'
+          + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:var(--accent); color:#fff">'+icon('check',40)+'</span>'
           + '<h1 style="margin-top:16px; font-size:24px; font-weight:900">Anotado!</h1>'
-          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sb.text.replace(/^Anotado! /, ''))+'</p>'
+          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:var(--dim); line-height:1.55">'+esc(sb.text.replace(/^Anotado! /, ''))+'</p>'
           + '<div style="margin-top:24px; display:flex; flex-direction:column; gap:8px; width:100%">'
-          + '<button type="button" id="gxUndoBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Desfazer</button>'
-          + '<button type="button" id="gxAgainBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:#34d399; color:#032117">Anotar outro gasto</button>'
-          + '<button type="button" id="gxOpenAppBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Abrir o app</button></div></div>';
+          + '<button type="button" id="gxUndoBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:var(--surface-alt); color:var(--text)">Desfazer</button>'
+          + '<button type="button" id="gxAgainBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:var(--accent); color:#fff">Anotar outro gasto</button>'
+          + '<button type="button" id="gxOpenAppBill" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:var(--surface-alt); color:var(--text)">Abrir o app</button></div></div>';
         body.querySelector('#gxUndoBill').addEventListener('click', function(){
           api.deleteBill({ session_token: session.token, id: sb.id }).then(function(){
             st.savedBill = null;
@@ -7895,14 +8464,14 @@
       if (st.view === 'saved' && st.saved){
         var sv = st.saved;
         body.innerHTML = '<div class="anim-pop" style="display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:40px 0; text-align:center">'
-          + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:#10b981; color:#032117">'+icon('check',40)+'</span>'
+          + '<span style="display:grid; place-items:center; width:80px; height:80px; border-radius:999px; background:var(--accent); color:#fff">'+icon('check',40)+'</span>'
           + '<h1 style="margin-top:16px; font-size:24px; font-weight:900">Anotado!</h1>'
-          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:rgb(255 255 255 / .85); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:#6ee7b7">'+fmtBRL(sv.amountCents)+'</span> — '+(sv.paymentMethod === 'credito' ? 'cai na fatura de '+monthNameShortLocal(shiftMonth((sv.date || todayISO()).slice(0,7), 1))+'.' : ((sv.date || todayISO()) === todayISO() ? 'já entrou no seu extrato de hoje.' : 'já entrou no seu extrato de '+formatDateBR(sv.date)+'.'))+'</p>'
-          + (sv.alert ? '<p style="margin-top:16px; max-width:320px; display:flex; align-items:flex-start; gap:8px; border-radius:16px; background:rgb(251 191 36 / .15); padding:12px 16px; text-align:left; font-weight:600; color:#fde68a; line-height:1.5" role="alert"><span style="margin-top:2px">'+icon('alertTri',20)+'</span><span>'+esc(limitAlertMessage(sv.alert))+'</span></p>' : '')
+          + '<p style="margin-top:8px; max-width:320px; font-weight:600; color:var(--dim); line-height:1.55">'+esc(sv.description)+' · '+esc(sv.category)+' · <span style="color:var(--accent)">'+fmtBRL(sv.amountCents)+'</span> — '+(sv.paymentMethod === 'credito' ? 'cai na fatura de '+monthNameShortLocal(shiftMonth((sv.date || todayISO()).slice(0,7), 1))+'.' : ((sv.date || todayISO()) === todayISO() ? 'já entrou no seu extrato de hoje.' : 'já entrou no seu extrato de '+formatDateBR(sv.date)+'.'))+'</p>'
+          + (sv.alert ? '<p style="margin-top:16px; max-width:320px; display:flex; align-items:flex-start; gap:8px; border-radius:16px; background:var(--warn-soft); padding:12px 16px; text-align:left; font-weight:600; color:var(--text); line-height:1.5" role="alert"><span style="margin-top:2px">'+icon('alertTri',20)+'</span><span>'+esc(limitAlertMessage(sv.alert))+'</span></p>' : '')
           + '<div style="margin-top:24px; display:flex; flex-direction:column; gap:8px; width:100%">'
-          + (sv.id ? '<button type="button" id="gxUndo" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Desfazer</button>' : '')
+          + (sv.id ? '<button type="button" id="gxUndo" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:var(--surface-alt); color:var(--text)">Desfazer</button>' : '')
           + '<button type="button" class="gx-save" id="gxAgain">Anotar outro '+(sv.kind === 'despesa' ? 'gasto' : 'valor')+'</button>'
-          + '<button type="button" id="gxOpenApp2" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:rgb(255 255 255 / .1); color:#fff">Abrir o app</button></div></div>';
+          + '<button type="button" id="gxOpenApp2" style="border-radius:16px; padding:14px; font-size:18px; font-weight:800; background:var(--surface-alt); color:var(--text)">Abrir o app</button></div></div>';
         body.querySelector('#gxAgain').addEventListener('click', function(){
           gxState = { view:'form', kind:'despesa', kindTouched:false, paymentMethod:'debito', digits:'', what:'', category:null, categoryTouched:false, pickerOpen:false, error:null, saved:null, installment:null, savedBill:null, loginError:null, loginNotice:null, loginEmail:getLastEmail(), busy:false, pinMessage:null, pinWaiting:false };
           renderGx();
@@ -7928,32 +8497,32 @@
         + (st.kind === 'despesa' ? '<div class="gx-toggle" role="group" aria-label="Forma de pagamento" style="margin-top:12px">'
         + '<button type="button" data-gx-pay="debito" aria-pressed="'+(st.paymentMethod==='debito')+'" class="'+(st.paymentMethod==='debito'?'in-on':'')+'">Débito</button>'
         + '<button type="button" data-gx-pay="credito" aria-pressed="'+(st.paymentMethod==='credito')+'" class="'+(st.paymentMethod==='credito'?'in-on':'')+'">Crédito à vista</button></div>'
-        + (st.paymentMethod === 'credito' ? '<p style="margin-top:8px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .6)">Cai na fatura do mês que vem, não mexe no dinheiro de agora.</p>' : '') : '')
-        + '<p style="margin-top:24px; text-align:center; font-size:12px; font-weight:900; letter-spacing:.25em; text-transform:uppercase; color:rgb(110 231 183 / .9)">Quanto foi?</p>'
+        + (st.paymentMethod === 'credito' ? '<p style="margin-top:8px; text-align:center; font-size:14px; font-weight:600; color:var(--dim)">Cai na fatura do mês que vem, não mexe no dinheiro de agora.</p>' : '') : '')
+        + '<p style="margin-top:24px; text-align:center; font-size:12px; font-weight:900; letter-spacing:.25em; text-transform:uppercase; color:var(--accent)">Quanto foi?</p>'
         + '<p class="gx-amount'+(cents===0?' zero':'')+'" aria-live="polite" aria-label="Valor: '+fmtBRL(cents)+'">'+fmtBRL(cents)+'</p>'
         + '<div class="gx-fieldbox" style="margin-top:24px; padding-right:6px"><input id="gxWhat" placeholder="O que foi? Ex.: almoço" value="'+esc(st.what)+'" aria-label="O que foi?" />'
         + receiptCameraButtonHTML('gx', true)
-        + micButtonHTML('Falar o que foi', 'display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:rgb(255 255 255 / .1); color:#fff; flex:none')
+        + micButtonHTML('Falar o que foi', 'display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:var(--surface-alt); color:var(--text); flex:none')
         + '</div>'
-        + (st.installment ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:#6ee7b7">Compra parcelada — vou criar a conta em Contas, não um gasto avulso.</p>' : '')
+        + (st.installment ? '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--accent)">Compra parcelada — vou criar a conta em Contas, não um gasto avulso.</p>' : '')
         + '<button type="button" id="gxCatField" class="gx-catfield" style="margin-top:12px" aria-expanded="'+st.pickerOpen+'" aria-label="'+(st.category ? 'Categoria: '+esc(st.category)+'. Toque para trocar.' : 'Escolher a categoria')+'">'
-        + (st.category ? '<span>'+esc(st.category)+'</span>' : '<span class="ph">Categoria</span>') + '<span style="color:rgb(255 255 255 / .6); '+(st.pickerOpen?'transform:rotate(180deg); display:inline-block':'')+'">'+icon('chevD',20)+'</span></button>';
+        + (st.category ? '<span>'+esc(st.category)+'</span>' : '<span class="ph">Categoria</span>') + '<span style="color:var(--dim); '+(st.pickerOpen?'transform:rotate(180deg); display:inline-block':'')+'">'+icon('chevD',20)+'</span></button>';
       if (st.pickerOpen){
         h += '<div class="anim-fade-up" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px" role="group" aria-label="Categorias">'
           + cats.map(function(c){
               var on = st.category === c;
-              return '<button type="button" data-gx-cat="'+esc(c)+'" aria-pressed="'+on+'" style="border-radius:999px; padding:10px 16px; font-weight:700; '+(on ? 'background:#34d399; color:#032117' : 'background:rgb(255 255 255 / .1); color:rgb(255 255 255 / .85)')+'">'+esc(c)+'</button>';
+              return '<button type="button" data-gx-cat="'+esc(c)+'" aria-pressed="'+on+'" style="border-radius:999px; padding:10px 16px; font-weight:700; '+(on ? 'background:var(--accent); color:#fff' : 'background:var(--surface-alt); color:var(--dim)')+'">'+esc(c)+'</button>';
             }).join('') + '</div>';
       } else if (st.category){
-        h += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:rgb(255 255 255 / .5)">Categoria escolhida sozinha pelo que você escreveu — toque nela se quiser trocar.</p>';
+        h += '<p style="margin-top:8px; font-size:14px; font-weight:600; color:var(--dim)">Categoria escolhida sozinha pelo que você escreveu — toque nela se quiser trocar.</p>';
       }
       h += '<div class="gx-pad" style="margin-top:20px" role="group" aria-label="Teclado numérico do valor">'
         + ['1','2','3','4','5','6','7','8','9','00','0'].map(function(k){ return '<button type="button" data-gx-key="'+k+'" aria-label="'+(k==='00'?'Zero zero':'Número '+k)+'">'+k+'</button>'; }).join('')
         + '<button type="button" data-gx-key="back" aria-label="Apagar o último número">'+icon('backspace',28)+'</button></div>'
-        + (st.error ? '<p data-gx-error="1" style="margin-top:16px; border-radius:16px; background:rgb(239 68 68 / .2); padding:12px 16px; font-weight:600; color:#fee2e2" role="alert">'+esc(st.error)+'</p>' : '')
+        + (st.error ? '<p data-gx-error="1" style="margin-top:16px; border-radius:16px; background:var(--danger-soft); padding:12px 16px; font-weight:600; color:var(--danger)" role="alert">'+esc(st.error)+'</p>' : '')
         + micProblemHTML(st.micProblem, 'dark')
         + '<button type="button" id="gxSaveBtn" class="gx-save" style="margin-top:20px">'+(st.installment ? 'Salvar conta parcelada' : st.category ? (st.kind === 'despesa' ? 'Anotar gasto' : 'Anotar entrada') : 'Escolha a categoria')+'</button>'
-        + '<p style="margin-top:12px; text-align:center; font-size:14px; font-weight:600; color:rgb(255 255 255 / .45)">Salvando na conta de '+esc(firstName)+' · entra no extrato de hoje</p>'
+        + '<p style="margin-top:12px; text-align:center; font-size:14px; font-weight:600; color:var(--dim)">Salvando na conta de '+esc(firstName)+' · entra no extrato de hoje</p>'
         + '</div>';
       body.innerHTML = h;
       body.querySelectorAll('[data-gx-kind]').forEach(function(b){
@@ -8293,6 +8862,79 @@
     /* =====================================================================
        BOOT
        ===================================================================== */
+    /* =====================================================================
+       SENHA NOVA PELO LINK DO E-MAIL (v37, principal v62)
+       O link do Supabase volta com #access_token=…&type=recovery, ou
+       com erro (#error=access_denied&error_code=otp_expired) se já
+       venceu. Esta tela entra antes de tudo; depois de trocar, o
+       token sai do endereço e a pessoa entra com a senha nova.
+       ===================================================================== */
+    function parseRecoveryLink(hash){
+      var raw = hash && hash.charAt(0) === '#' ? hash.slice(1) : (hash || '');
+      if (!raw || raw.indexOf('=') < 0) return null;
+      var params = new URLSearchParams(raw);
+      if (params.get('type') === 'recovery' && params.get('access_token')){
+        return { kind:'token', accessToken: params.get('access_token') };
+      }
+      var err = (params.get('error') || '') + ' ' + (params.get('error_code') || '');
+      if (/otp_expired|access_denied/.test(err)) return { kind:'expired' };
+      return null;
+    }
+    var recoveryLink = parseRecoveryLink(window.location.hash);
+    function recoveryError(msg){
+      var e = $('recoveryErr');
+      e.textContent = msg || '';
+      e.style.display = msg ? 'block' : 'none';
+    }
+    function finishRecovery(notice){
+      try{ window.history.replaceState(null, '', window.location.pathname + window.location.search); }
+      catch(e){ window.location.hash = ''; }
+      recoveryLink = null;
+      setupLoginMode(getLastEmail() ? 'entrar' : 'criar');
+      var le = getLastEmail();
+      if (le) $('lfEmail').value = le;
+      showScreen('login');
+      if (notice) loginNotice(notice);
+    }
+    function setupRecoveryScreen(){
+      var expired = recoveryLink.kind === 'expired';
+      $('recoverySub').textContent = expired ? 'Esse link já venceu.' : 'Quase lá! Crie sua senha nova aqui embaixo.';
+      $('recoveryExpired').style.display = expired ? '' : 'none';
+      $('recoveryForm').style.display = expired ? 'none' : 'flex';
+      recoveryError('');
+    }
+    $('rfEye').innerHTML = icon('eye');
+    var rfVisible = false;
+    $('rfEye').addEventListener('click', function(){
+      rfVisible = !rfVisible;
+      $('rfPass').type = rfVisible ? 'text' : 'password';
+      $('rfConfirm').type = rfVisible ? 'text' : 'password';
+      $('rfEye').innerHTML = icon(rfVisible ? 'eyeOff' : 'eye');
+      $('rfEye').setAttribute('aria-label', rfVisible ? 'Esconder a senha' : 'Mostrar a senha');
+      $('rfEye').setAttribute('aria-pressed', String(rfVisible));
+    });
+    $('recoveryBack').addEventListener('click', function(){ finishRecovery(''); });
+    $('recoveryForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      recoveryError('');
+      if (!recoveryLink || recoveryLink.kind !== 'token') return;
+      var password = $('rfPass').value;
+      if (password.length < 6){ recoveryError('A senha precisa de pelo menos 6 caracteres.'); return; }
+      if (password !== $('rfConfirm').value){ recoveryError('As duas senhas não conferem. Digite a mesma senha nos dois campos.'); return; }
+      var btn = $('recoverySubmit');
+      btn.disabled = true;
+      btn.textContent = 'Um instante…';
+      updatePasswordSb(recoveryLink.accessToken, password).then(function(){
+        btn.disabled = false;
+        btn.textContent = 'Salvar a senha nova';
+        finishRecovery('Senha nova criada! Agora é só entrar com ela.');
+      }).catch(function(err){
+        btn.disabled = false;
+        btn.textContent = 'Salvar a senha nova';
+        recoveryError(err && err.message ? err.message : 'Não consegui trocar a senha. O link pode ter vencido — peça um link novo em “Esqueci minha senha”.');
+      });
+    });
+
     (function boot(){
       /* sessão salva neste aparelho? A validade dela é conferida na
          primeira chamada à nuvem — token vencido renova sozinho. */
@@ -8308,6 +8950,12 @@
           return st;
         }).catch(function(){ return { ready:false, reachable:false, missing:[] }; });
       })();
+      if (recoveryLink){
+        splashDone = true;
+        setupRecoveryScreen();
+        showScreen('recovery');
+        return;
+      }
       if (quickExpenseRequested()){
         splashDone = true;
         openQuickExpense();
